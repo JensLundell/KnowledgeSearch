@@ -1,0 +1,142 @@
+[
+  {
+    "id": "KB-1042",
+    "title": "Reset a customer’s password",
+    "content": "Help customers regain access to their account using a password reset link, identity verification, and follow-up steps.\n\nVerify the customer’s identity using the approved account verification process. Confirm that they can still access the email address on file.\n\nFrom the account profile, select Send password reset. Ask the customer to open the most recent email and choose a new password. If the link has expired, send a fresh one and ask them to use it within 30 minutes.\n\nIf the customer cannot access their email, follow the account recovery procedure before updating any contact details.",
+    "category": "Account & Access",
+    "tags": [
+      "Password reset",
+      "Account recovery"
+    ],
+    "relevanceScore": 98,
+    "createdDate": "2026-05-18",
+    "lastUpdated": "2026-11-18",
+    "viewCount": 2842
+  },
+  {
+    "id": "KB-1086",
+    "title": "Process a refund for a completed order",
+    "content": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.\n\nOpen the order and verify the purchase date, payment status, and return eligibility. Select the items and quantities to refund and review the amount before submitting.\n\nSend the customer a confirmation with the refunded amount. Let them know their bank may take five to ten business days to post the credit.",
+    "category": "Billing",
+    "tags": [
+      "Refunds",
+      "Payments"
+    ],
+    "relevanceScore": 95,
+    "createdDate": "2026-04-22",
+    "lastUpdated": "2026-11-21",
+    "viewCount": 1976
+  },
+  {
+    "id": "KB-1031",
+    "title": "Track an order and check delivery status",
+    "content": "Find the latest shipment status, share the carrier’s tracking details, and help customers resolve delivery exceptions.\n\nLocate the order by its reference number and open its shipment record. Confirm the destination and review the date and location of the most recent carrier scan.\n\nIf the delivery window has passed, check for a carrier exception and explain when to expect the next update.",
+    "category": "Orders",
+    "tags": [
+      "Order tracking",
+      "Shipping"
+    ],
+    "relevanceScore": 93,
+    "createdDate": "2026-03-03",
+    "lastUpdated": "2026-11-07",
+    "viewCount": 3205
+  },
+  {
+    "id": "KB-1124",
+    "title": "Troubleshoot sign-in and verification errors",
+    "content": "Identify common sign-in errors, help customers receive a verification code, and escalate persistent access issues.\n\nCheck that the customer is using the correct email address and that their device clock is set automatically. Ask them to request a new verification code and use only the latest code received.\n\nRecord the exact error and the time it occurred before escalating a persistent sign-in issue.",
+    "category": "Technical Support",
+    "tags": [
+      "Sign-in",
+      "Verification"
+    ],
+    "relevanceScore": 91,
+    "createdDate": "2026-06-09",
+    "lastUpdated": "2026-11-12",
+    "viewCount": 1555
+  },
+  {
+    "id": "KB-1073",
+    "title": "Update a billing address",
+    "content": "Explain how to update the billing address on an account and when the change appears on future invoices.\n\nConfirm the customer has permission to manage billing. Open Billing settings, edit the address, and save the changes. Previously issued invoices retain the address recorded at the time of purchase.",
+    "category": "Billing",
+    "tags": [
+      "Invoices",
+      "Account settings"
+    ],
+    "relevanceScore": 88,
+    "createdDate": "2026-02-10",
+    "lastUpdated": "2026-10-14",
+    "viewCount": 735
+  },
+  {
+    "id": "KB-1108",
+    "title": "Change or cancel an unshipped order",
+    "content": "Review the order’s fulfillment status and help the customer change the delivery address or cancel eligible items.\n\nVerify the customer and locate the order. Check whether fulfillment has started. If it has, explain the available return or delivery options. Otherwise, confirm the requested changes before saving them.",
+    "category": "Orders",
+    "tags": [
+      "Cancellation",
+      "Order changes"
+    ],
+    "relevanceScore": 87,
+    "createdDate": "2026-05-08",
+    "lastUpdated": "2026-11-03",
+    "viewCount": 1064
+  },
+  {
+    "id": "KB-1116",
+    "title": "Recover access after losing a verification device",
+    "content": "Guide customers through account recovery when they no longer have access to their verification device.\n\nAsk whether a backup authentication method is available. If it is, help the customer use it to sign in and register a replacement device. Otherwise, start the identity verification workflow and log the recovery request.",
+    "category": "Account & Access",
+    "tags": [
+      "Account recovery",
+      "Verification"
+    ],
+    "relevanceScore": 84,
+    "createdDate": "2026-06-05",
+    "lastUpdated": "2026-10-29",
+    "viewCount": 647
+  },
+  {
+    "id": "KB-1150",
+    "title": "Resolve a payment that was declined",
+    "content": "Identify common reasons for declined payments and recommend the next step based on the payment status.\n\nConfirm whether the attempt failed or is still pending. Ask the customer to review the billing information and try an alternate payment method if needed. A pending authorization can remain visible until the card issuer releases it.",
+    "category": "Billing",
+    "tags": [
+      "Payments",
+      "Troubleshooting"
+    ],
+    "relevanceScore": 82,
+    "createdDate": "2026-07-11",
+    "lastUpdated": "2026-09-16",
+    "viewCount": 1251
+  },
+  {
+    "id": "KB-1167",
+    "title": "Clear saved browser data to resolve display issues",
+    "content": "Help customers troubleshoot slow or blank pages by testing a private window and clearing site data.\n\nAsk the customer to open the affected page in a private window. If the page works, clear data for the affected site, then reload and sign in again. If the issue persists, collect the browser version and a description of what happens.",
+    "category": "Technical Support",
+    "tags": [
+      "Browser",
+      "Troubleshooting"
+    ],
+    "relevanceScore": 79,
+    "createdDate": "2026-08-10",
+    "lastUpdated": "2026-10-04",
+    "viewCount": 503
+  },
+  {
+    "id": "KB-1192",
+    "title": "Start a return for a delivered order",
+    "content": "Review the return window, create a return request, and tell the customer how to prepare and ship the package.\n\nConfirm that the items are eligible for return and select a return reason for each item. Share the return label and packaging instructions. If a refund is due, explain when it will be issued after inspection.",
+    "category": "Orders",
+    "tags": [
+      "Returns",
+      "Shipping"
+    ],
+    "relevanceScore": 77,
+    "createdDate": "2026-08-27",
+    "lastUpdated": "2026-11-13",
+    "viewCount": 904
+  }
+]
