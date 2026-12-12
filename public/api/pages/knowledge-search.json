@@ -1,0 +1,7 @@
+{
+  "id": "knowledge-search",
+  "title": "Knowledge Article Search",
+  "description": "Find support articles, policies, and troubleshooting guides.",
+  "sections": ["header", "heading", "searchBar", "searchOptions", "recentSearches"],
+  "filters": ["category", "dateRange", "tags", "sort"]
+}

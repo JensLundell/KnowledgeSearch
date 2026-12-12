@@ -5,23 +5,25 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "tsc && vp build",
+    "build": "npm run lint && tsc && vp build",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" vite.config.ts",
     "preview": "vp preview",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@mantine/core": "9.8.0",
+    "@mantine/dates": "9.8.0",
     "@mantine/hooks": "9.8.0",
+    "dayjs": "^1.11.23",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@typescript-eslint/parser": "^8",
     "@vitejs/plugin-react": "^6.0.1",
-    "postcss": "^8.5.8",
-    "postcss-preset-mantine": "1.18.0",
-    "postcss-simple-vars": "^7.0.1",
+    "eslint": "^10",
     "typescript": "6.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"

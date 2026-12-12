@@ -1,5 +1,11 @@
-import { createTheme } from "@mantine/core";
+import { createTheme, type MantineThemeOverride } from "@mantine/core";
 
-export const theme = createTheme({
-  /* Put your mantine theme override here */
+const fontFamily: string = '"Segoe UI", system-ui, sans-serif';
+
+export const theme: MantineThemeOverride = createTheme({
+  fontFamily,
+  headings: { fontFamily },
+  primaryColor: "blue",
+  primaryShade: 7,
+  defaultRadius: "sm",
 });

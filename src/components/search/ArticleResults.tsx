@@ -1,0 +1,113 @@
+import { Alert, Badge, Button, Group, Paper, Progress, Skeleton, Stack, Text, Title, UnstyledButton } from "@mantine/core";
+import { memo, useId } from "react";
+import type { JSX, MouseEvent, NamedExoticComponent, Ref } from "react";
+import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount, type Article } from "../../api/articleApi";
+import { Icon } from "../shared/Icons";
+
+const RESULTS_LOADING_ROWS: number[] = [1, 2, 3];
+
+export const ARTICLE_DETAIL_ID: string = "selected-article";
+
+export function ArticleTags({ article }: { article: Article }): JSX.Element {
+  return (
+    <Group gap={6}>
+      <Badge variant="light" color="blue" radius="sm" className="article-tag">{article.category}</Badge>
+      {article.tags.map((tag: string): JSX.Element => (
+        <Badge key={tag} variant="light" color="gray" radius="sm" className="article-tag">{tag}</Badge>
+      ))}
+    </Group>
+  );
+}
+
+type ArticleResultsProps = {
+  articles?: Article[];
+  query: string;
+  error?: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+  onRetry: () => void;
+  selectedArticleId?: string;
+  onOpen: (article: Article, trigger: HTMLButtonElement) => void;
+};
+
+export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(function ArticleResults({
+  articles, query, error, selectedArticleId, headingRef, onOpen, onRetry,
+}: ArticleResultsProps): JSX.Element {
+  const headingId: string = useId();
+  const loading: boolean = articles === undefined;
+  const count: number = articles?.length ?? 0;
+
+  return (
+    <section aria-labelledby={headingId} aria-busy={loading}>
+      <Group justify="space-between" align="baseline" gap={8} className="results-header">
+        <Title order={2} id={headingId} ref={headingRef} tabIndex={-1}>Search results</Title>
+        <Text size="sm" role="status" className="result-count">
+          {loading && "Searching…"}
+          {articles && !error && (
+            <>{count} {count === 1 ? "article" : "articles"}{query && <> for “{query}”</>}</>
+          )}
+        </Text>
+      </Group>
+      {loading && (
+        <Paper withBorder p="lg" aria-hidden="true">
+          <Stack gap="lg">
+            {RESULTS_LOADING_ROWS.map((index: number): JSX.Element => (
+              <div key={index}>
+                <Skeleton height={18} width="43%" mb={10} />
+                <Skeleton height={12} width="85%" mb={8} />
+                <Skeleton height={12} width="60%" />
+              </div>
+            ))}
+          </Stack>
+        </Paper>
+      )}
+      {error && (
+        <Alert color="red" title="Search unavailable" role="alert">
+          <Text size="sm">{error}</Text>
+          <Button mt="sm" size="xs" variant="light" color="red"
+            onClick={onRetry}>Try again</Button>
+        </Alert>
+      )}
+      {articles && !error && count === 0 && (
+        <Paper withBorder className="empty-results">
+          <span className="article-icon"><Icon name="search" /></span>
+          <Title order={3} size="h4" mt="sm">No articles found</Title>
+          <Text size="sm" c="dimmed" mt={4}>Try a different keyword or broaden your search filters.</Text>
+        </Paper>
+      )}
+      {articles && count > 0 && (
+        <Paper withBorder className="result-list">
+          <ul>
+            {articles.map((article: Article): JSX.Element => (
+              <li key={article.id} className="result-row" data-selected={article.id === selectedArticleId ? "" : undefined}>
+                <span className="article-icon"><Icon name="file" size={21} /></span>
+                <div className="result-body">
+                  <Text component="div" className="article-id">{article.id}</Text>
+                  <Title order={3} className="result-title">
+                    <UnstyledButton
+                      aria-current={article.id === selectedArticleId || undefined}
+                      aria-controls={article.id === selectedArticleId ? ARTICLE_DETAIL_ID : undefined}
+                      onClick={(event: MouseEvent<HTMLButtonElement>): void => onOpen(article, event.currentTarget)}
+                    >
+                      {article.title}
+                    </UnstyledButton>
+                  </Title>
+                  <Text size="sm" className="result-preview" lineClamp={2}>{article.content.split(ARTICLE_PARAGRAPH_SEPARATOR, 1)[0]}</Text>
+                  <ArticleTags article={article} />
+                  <Group gap={15} mt={11} className="result-meta">
+                    <span><Icon name="calendar" size={14} /> Updated {formatDate(article.lastUpdated)}</span>
+                    <span><Icon name="eye" size={15} /> {formatViewCount(article.viewCount)} views</span>
+                  </Group>
+                </div>
+                <div className="relevance">
+                  <Text size="sm" fw={700} className="relevance-score">{article.relevanceScore}%</Text>
+                  <Progress value={article.relevanceScore} aria-label="Relevance score" size={4} />
+                  <Text size="xs" className="relevance-label">Relevance</Text>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Paper>
+      )}
+    </section>
+  );
+});
