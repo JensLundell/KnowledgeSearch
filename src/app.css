@@ -102,6 +102,7 @@ body {
 }
 
 .filter-panel {
+  --mantine-color-placeholder: var(--text-muted);
   padding: 16px 19px 19px;
 }
 
