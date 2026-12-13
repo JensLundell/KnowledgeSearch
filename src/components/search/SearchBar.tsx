@@ -52,7 +52,7 @@ export function SearchBar({ value, onChange, onSearch, loadSuggestions }: Search
         clearable
         clearButtonProps={{ "aria-label": "Clear search text" }}
       />
-      <Button type="submit" size="md" className="search-button">Search</Button>
+      <Button type="submit" size="md" color="blue.9" className="search-button">Search</Button>
     </form>
   );
 }
