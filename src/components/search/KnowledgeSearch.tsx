@@ -2,7 +2,7 @@ import { Paper, Skeleton, Splitter, Text, Title } from "@mantine/core";
 import { useLocalStorage, type SplitterPaneSize, type UseStorageReturnValue } from "@mantine/hooks";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, JSX, LazyExoticComponent, RefObject, SetStateAction } from "react";
-import { defaultOptions, searchArticles, suggestArticles, type Article, type ArticleSearchResult, type SearchOptions } from "../../api/articleApi";
+import { defaultOptions, searchArticles, suggestArticles, type Article, type SearchOptions } from "../../api/articleApi";
 import { ArticleResults } from "./ArticleResults";
 import { RecentSearches } from "./RecentSearches";
 import { SearchBar } from "./SearchBar";
@@ -13,8 +13,9 @@ const ArticleDetail: LazyExoticComponent<typeof import("../article/ArticleDetail
   lazy((): Promise<typeof import("../article/ArticleDetail")> => import("../article/ArticleDetail"));
 
 type SearchRequest = { query: string; options: SearchOptions };
-type SearchResponse = ArticleSearchResult & {
+type SearchResponse = {
   request: SearchRequest;
+  articles: Article[];
   error?: string;
 };
 
@@ -54,6 +55,7 @@ export function KnowledgeSearch({
     useState({ query: "", options: defaultOptions });
   const [response, setResponse]: [SearchResponse | undefined, Dispatch<SetStateAction<SearchResponse | undefined>>] =
     useState<SearchResponse>();
+  const [valuesReloadKey, setValuesReloadKey]: [number, Dispatch<SetStateAction<number>>] = useState(0);
   const [article, setArticle]: [Article | undefined, Dispatch<SetStateAction<Article | undefined>>] =
     useState<Article>();
   const [articlePaneSizes, setArticlePaneSizes]: [SplitterPaneSize[], Dispatch<SetStateAction<SplitterPaneSize[]>>] =
@@ -93,19 +95,18 @@ export function KnowledgeSearch({
   useEffect((): (() => void) => {
     const controller: AbortController = new AbortController();
     searchArticles(activeRequest.query, activeRequest.options, controller.signal)
-      .then((result: ArticleSearchResult): void => {
+      .then((articles: Article[]): void => {
         if (!controller.signal.aborted) {
-          setResponse({ request: activeRequest, ...result });
+          setResponse({ request: activeRequest, articles });
         }
       })
       .catch((): void => {
         if (!controller.signal.aborted) {
-          setResponse((previous: SearchResponse | undefined): SearchResponse => ({
+          setResponse({
             request: activeRequest,
             articles: [],
-            availableTags: previous?.availableTags ?? [],
             error: "The search could not be completed. Please try again.",
-          }));
+          });
         }
       });
     return (): void => controller.abort();
@@ -141,6 +142,7 @@ export function KnowledgeSearch({
 
   const retrySearch: () => void = useCallback((): void => {
     setRequest((previous: SearchRequest): SearchRequest => ({ ...previous }));
+    setValuesReloadKey((previous: number): number => previous + 1);
   }, []);
 
   const hasRightPane: boolean = Boolean(article) || showRecentSearches;
@@ -163,7 +165,7 @@ export function KnowledgeSearch({
       {(showCategory || showDateRange || showTags || showSort) && (
         <SearchFilters
           options={activeRequest.options}
-          availableTags={response?.availableTags ?? []}
+          valuesReloadKey={valuesReloadKey}
           visibleOptions={{ category: showCategory, dateRange: showDateRange, tags: showTags, sort: showSort }}
           onChange={(options: SearchOptions): void => setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, options }))}
         />

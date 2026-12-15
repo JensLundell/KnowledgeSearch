@@ -1,6 +1,6 @@
 import { Group, Paper, Title, UnstyledButton } from "@mantine/core";
 import { useId, type JSX } from "react";
-import { Icon } from "../shared/Icons";
+import { Icon } from "../shared/Icon";
 
 type RecentSearchesProps = {
   history: string[];

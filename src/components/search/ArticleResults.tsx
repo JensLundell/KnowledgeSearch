@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Group, Paper, Progress, Skeleton, Stack, Text, Ti
 import { memo, useId } from "react";
 import type { JSX, MouseEvent, NamedExoticComponent, Ref } from "react";
 import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount, type Article } from "../../api/articleApi";
-import { Icon } from "../shared/Icons";
+import { Icon } from "../shared/Icon";
 
 const RESULTS_LOADING_ROWS: number[] = [1, 2, 3];
 

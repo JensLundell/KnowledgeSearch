@@ -1,6 +1,6 @@
 import { Group, Text } from "@mantine/core";
 import type { JSX } from "react";
-import { Icon } from "../components/shared/Icons";
+import { Icon } from "../components/shared/Icon";
 
 export function Header(): JSX.Element {
   return (

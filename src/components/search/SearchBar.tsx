@@ -2,7 +2,7 @@ import { Autocomplete, Button, type OptionsFilter } from "@mantine/core";
 import { useDebouncedValue, type UseDebouncedValueReturnValue } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import type { Dispatch, JSX, SetStateAction, SubmitEvent } from "react";
-import { Icon } from "../shared/Icons";
+import { Icon } from "../shared/Icon";
 
 type SearchBarProps = {
   value: string;

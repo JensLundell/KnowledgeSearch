@@ -1,0 +1,2575 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Knowledge Search API",
+    "version": "1.0.0",
+    "description": "Director, Engineering | Coding Assessment | Part 3 | Jens Lundell\n\nThe proposed production API uses `/api/v1`. Within v1, clients should tolerate additional response fields. Breaking changes require a new major path. The `version` on each article tracks its revision independently.\n\nThe three **Local demo** requests serve static JSON to the Part 2 React app. The production policies below apply to the other operations.\n\n### Authentication and authorization\n\nSend `Authorization: Bearer <access_token>` over HTTPS after enterprise sign-in. Validate the OAuth 2.0 access token signature, issuer, audience and expiry. Derive the tenant and caller from verified claims and server-side membership. Reject identity overrides. Enforce both operation permissions and resource access on every request, including retries and cursor pages.\n\n| Role | Permissions |\n| --- | --- |\n| Agent | `knowledge.read`, `analytics.write` |\n| Author | Agent permissions plus `articles.write` |\n| Manager | Author permissions plus `articles.delete` when granted |\n| Analyst | `analytics.read` within the authorized reporting scope |\n\nPermissions are additive. Apply article, field and entitlement policies before ranking, snippets, counts, facets and article delivery. Apply the same restrictions to caches and pooled database sessions.\n\n### Request limits and errors\n\nSend UTF-8 JSON. The maximum request body is 16 KiB for search, 256 KiB for event batches and 1 MiB for article writes. Reject unknown request fields. Date bounds are inclusive UTC calendar dates.\n\nErrors use RFC 9457 `application/problem+json`. Match the `requestId` to `X-Request-Id` when diagnosing a failure. Malformed JSON, missing idempotency keys, and invalid parameter encoding return 400. Invalid field values and combinations return 422. A missing or invalid token returns 401, insufficient operation permission returns 403 and missing or inaccessible resources return 404.\n\n### Rate limits and retries\n\nThe gateway applies token buckets per tenant, caller and operation alongside shared tenant limits. Burst capacity is one quarter of the per-minute rate, rounded up. Each operation lists its caller rate. These initial limits require load testing.\n\n| Tenant bucket | Requests per minute |\n| --- | ---: |\n| Suggestions | 180,000 |\n| Search | 60,000 |\n| Article reads, page configuration and filter choices | 60,000 |\n| All article writes | 3,000 |\n| Event batches | 60,000 |\n| Reports | 600 |\n\nOn 429 or 503, wait at least the `Retry-After` delay in seconds. Use bounded exponential backoff with jitter. Preserve the idempotency key or event IDs when retrying. If an article edit or retirement has an uncertain outcome, read the latest revision before attempting another write.\n\n### Idempotency and pagination\n\nSupply an `Idempotency-Key` UUID for each new search, continuation page and article creation. Reserve the key atomically with the request hash per tenant, caller and operation. Replays with identical input reuse the result after access checks. Concurrent or mismatched requests return 409. Retain creation keys for 24 hours. Search keys expire with the original five-minute snapshot.\n\nSend `query` and an optional `pageSize` (default 10, maximum 50) on the first search. For each subsequent page, send only the previous `nextCursor` as `cursor` with a fresh key. Stop at `nextCursor: null`. On 410, discard the cursor and restart the search with a new key.\n\nAvoid logging raw search bodies or suggestion URLs. Retain only sanitized terms under the tenant retention policy."
+  },
+  "servers": [
+    {
+      "url": "https://knowledge.example.com/api/v1",
+      "description": "Illustrative production URL"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Search",
+      "description": "Typeahead, submitted search and browsing"
+    },
+    {
+      "name": "Articles",
+      "description": "Published knowledge and author revisions"
+    },
+    {
+      "name": "Analytics",
+      "description": "Event ingestion and tenant reporting"
+    },
+    {
+      "name": "Local demo",
+      "description": "Static JSON served from the app base URL. The demo runs without a backend. Recent searches stay in browser storage."
+    }
+  ],
+  "paths": {
+    "/search": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "operationId": "searchArticles",
+        "summary": "Search published articles",
+        "description": "Use POST to keep query text and context out of the URL. Check access to the optional interaction before looking up the customer. Inaccessible interactions return 404. If entitlements cannot be verified, fail closed. Combine Oracle Text with vector similarity over published content. Apply product context to ranking and verified entitlements to eligibility. Return the best passage per article. Empty text browses filtered articles. Use the base relevance score unless the caller selects date or popularity. Each supplied date bound applies independently. Reject inverted ranges.\n\nUse a five-minute cursor bound to the caller, tenant, interaction, snapshot, original options and last sort tuple. Page against that stable snapshot using the selected sort value and article ID, avoiding a complete copy per agent. Recheck access and publication on each page. A changed result version or authorization scope invalidates the snapshot (410). Reject malformed cursors with 400 and inaccessible snapshots with 404. Each continuation retains searchId. Retain the short-lived authorization mapping independently of asynchronous analytics delivery.\n\nRecord a submitted search on the server for each successful first page with nonblank text, including zero matches. Capture searchId, authenticated tenant and agent, submission time, sanitized terms, filters, sort, distinct result count and latency. For every page, record the returned article IDs, revisions, scores and ranks under the same searchId. Use stable event IDs per search and page to deduplicate retries. Queue these records for asynchronous processing alongside agent actions. Retry enqueue failures separately so telemetry delays do not block search results.\n\nRequired permission: knowledge.read. Proposed per-agent limit: 60 requests/minute.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Reuse for the same logical request on network retries. A new submission requires a new key.",
+            "example": "da1775fa-83d1-4163-bac8-a9d52a8e8483",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "A new query or a cursor-only continuation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              },
+              "examples": {
+                "contextual": {
+                  "summary": "Customer interaction with filters",
+                  "value": {
+                    "query": "refund",
+                    "interactionId": "INT-4821",
+                    "options": {
+                      "category": "Billing",
+                      "tags": [
+                        "Payments",
+                        "Refunds"
+                      ],
+                      "from": "2026-11-01",
+                      "to": "2026-11-30",
+                      "sort": "relevance"
+                    },
+                    "pageSize": 10
+                  }
+                },
+                "browse": {
+                  "summary": "Browse by popularity",
+                  "value": {
+                    "query": "",
+                    "options": {
+                      "sort": "popularity"
+                    },
+                    "pageSize": 1
+                  }
+                },
+                "continuation": {
+                  "summary": "Subsequent page for a search with more results",
+                  "value": {
+                    "cursor": "eyJzIjoiOGI2MyIsInAiOjJ9.a9vGz"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of authorized matches. An empty page is a successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                },
+                "examples": {
+                  "oneMatch": {
+                    "value": {
+                      "searchId": "srch_8b63",
+                      "articles": [
+                        {
+                          "id": "KB-1086",
+                          "version": 3,
+                          "title": "Process a refund for a completed order",
+                          "category": "Billing",
+                          "tags": [
+                            "Refunds",
+                            "Payments"
+                          ],
+                          "preview": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.",
+                          "relevanceScore": 99,
+                          "createdDate": "2026-04-22",
+                          "lastUpdated": "2026-11-21",
+                          "viewCount": 1976
+                        }
+                      ],
+                      "availableTags": [
+                        "Payments",
+                        "Refunds"
+                      ],
+                      "total": 1,
+                      "nextCursor": null
+                    }
+                  },
+                  "noMatches": {
+                    "value": {
+                      "searchId": "srch_empty",
+                      "articles": [],
+                      "availableTags": [],
+                      "total": 0,
+                      "nextCursor": null
+                    }
+                  },
+                  "morePages": {
+                    "value": {
+                      "searchId": "srch_8b63_paged",
+                      "articles": [
+                        {
+                          "id": "KB-1031",
+                          "version": 1,
+                          "title": "Track an order and check delivery status",
+                          "category": "Orders",
+                          "tags": [
+                            "Order tracking",
+                            "Shipping"
+                          ],
+                          "preview": "Find the latest shipment status, share the carrier’s tracking details, and help customers resolve delivery exceptions.",
+                          "relevanceScore": 93,
+                          "createdDate": "2026-03-03",
+                          "lastUpdated": "2026-11-07",
+                          "viewCount": 3205
+                        }
+                      ],
+                      "availableTags": [
+                        "Account recovery",
+                        "Account settings",
+                        "Browser",
+                        "Cancellation",
+                        "Invoices",
+                        "Order changes",
+                        "Order tracking",
+                        "Password reset",
+                        "Payments",
+                        "Refunds",
+                        "Returns",
+                        "Shipping",
+                        "Sign-in",
+                        "Troubleshooting",
+                        "Verification"
+                      ],
+                      "total": 10,
+                      "nextCursor": "eyJzIjoiOGI2MyIsInAiOjJ9.a9vGz"
+                    },
+                    "summary": "First page of the browse by popularity example"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "description": "Invalid input. One or more fields failed validation.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "https://knowledge.example.com/problems/validation-error",
+                  "title": "Invalid input",
+                  "status": 422,
+                  "code": "VALIDATION_ERROR",
+                  "detail": "The start date must be on or before the end date.",
+                  "requestId": "req_82df15",
+                  "field": "/options/from"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/suggestions": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "operationId": "suggestArticles",
+        "summary": "Suggest article titles",
+        "description": "Debounce input and cancel stale requests. Match query terms against the title, category, tags and body. Rank matches by relevance. Only return published and authorized titles. Empty matches return an empty array. Suppress query strings in logs. Suggestions do not create search history or submitted-search events.\n\nRequired permission: knowledge.read. Proposed per-agent limit: 240 requests/minute.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "description": "Trimmed search text.",
+            "example": "refu",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 5
+            },
+            "description": "Maximum suggestions.",
+            "example": 5,
+            "required": false
+          },
+          {
+            "name": "interactionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "description": "Optional authorized interaction context.",
+            "example": "INT-4821",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching titles ordered by relevance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Suggestions"
+                },
+                "example": [
+                  "Process a refund for a completed order",
+                  "Start a return for a delivered order"
+                ]
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/articles": {
+      "post": {
+        "tags": [
+          "Articles"
+        ],
+        "operationId": "createArticle",
+        "summary": "Create a draft",
+        "description": "Delegate article mutations to the existing knowledge management system. Generate the ID, version and ownership on the server. The tenant policy supplies the initial audience. Its approval workflow publishes drafts and triggers index maintenance. Read the draft via the Location URL.\n\nRequired permission: articles.write. Proposed per-agent limit: 30 requests/minute.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Reuse for the same logical request on network retries. A new submission requires a new key.",
+            "example": "da1775fa-83d1-4163-bac8-a9d52a8e8483",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Initial editable fields.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleInput"
+              },
+              "example": {
+                "title": "Check the status of a refund",
+                "content": "Open the order, select Payment history and locate the refund reference.",
+                "category": "Billing",
+                "tags": [
+                  "Payments",
+                  "Refunds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Draft created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftArticle"
+                },
+                "example": {
+                  "id": "KB-1201",
+                  "version": 1,
+                  "status": "draft",
+                  "title": "Check the status of a refund",
+                  "content": "Open the order, select Payment history and locate the refund reference.",
+                  "category": "Billing",
+                  "tags": [
+                    "Payments",
+                    "Refunds"
+                  ],
+                  "createdDate": "2026-12-14",
+                  "lastUpdated": "2026-12-14"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Location": {
+                "description": "Relative URL of the new working revision.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/api/v1/articles/KB-1201?view=latest",
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/articles/{articleId}": {
+      "get": {
+        "tags": [
+          "Articles"
+        ],
+        "operationId": "getArticle",
+        "summary": "Read an article",
+        "description": "Return the current published version by default. Authors may request the latest revision, including a draft, with articles.write. The latest view omits changing counters and supplies the strong revision validator needed for edits. Use interactionId and searchId only with view=published. Combining either with view=latest returns 422. Return 404 for an inaccessible or missing resource. For the published view, check current access even on a cache hit. The JSON content field holds plain text. If publication changed between search and open, serve only the current authorized revision and record its version with the supplied searchId. Fetching it does not count as an open until the UI confirms display.\n\nRequired permission: knowledge.read. Proposed per-agent limit: 120 requests/minute.",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "required": true,
+            "description": "Stable article ID, scoped to the authenticated tenant.",
+            "example": "KB-1086"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "latest"
+              ],
+              "default": "published"
+            },
+            "description": "Authors use latest before updates or retirement.",
+            "example": "published",
+            "required": false
+          },
+          {
+            "name": "interactionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "description": "Optional authorized interaction. Use the same context as the search for published content.",
+            "example": "INT-4821",
+            "required": false
+          },
+          {
+            "name": "searchId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "required": false,
+            "description": "When opening a search result, include its searchId. Verify that this caller received the article in this search, then associate the actual delivered version with that search.",
+            "example": "srch_8b63"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article with the requested visibility.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PublishedArticle"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LatestArticle"
+                    }
+                  ]
+                },
+                "examples": {
+                  "published": {
+                    "value": {
+                      "id": "KB-1086",
+                      "version": 3,
+                      "status": "published",
+                      "title": "Process a refund for a completed order",
+                      "category": "Billing",
+                      "tags": [
+                        "Refunds",
+                        "Payments"
+                      ],
+                      "content": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.\n\nOpen the order and verify the purchase date, payment status, and return eligibility. Select the items and quantities to refund and review the amount before submitting.\n\nSend the customer a confirmation with the refunded amount. Let them know their bank may take five to ten business days to post the credit.",
+                      "createdDate": "2026-04-22",
+                      "lastUpdated": "2026-11-21",
+                      "viewCount": 1976
+                    }
+                  },
+                  "latest": {
+                    "value": {
+                      "id": "KB-1086",
+                      "version": 3,
+                      "status": "published",
+                      "title": "Process a refund for a completed order",
+                      "category": "Billing",
+                      "tags": [
+                        "Refunds",
+                        "Payments"
+                      ],
+                      "content": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.\n\nOpen the order and verify the purchase date, payment status, and return eligibility. Select the items and quantities to refund and review the amount before submitting.\n\nSend the customer a confirmation with the refunded amount. Let them know their bank may take five to ten business days to post the credit.",
+                      "createdDate": "2026-04-22",
+                      "lastUpdated": "2026-11-21"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "description": "Strong validator for this representation. Use the ETag from view=latest for If-Match on PUT or DELETE. The published view has a distinct validator that also changes when viewCount changes.",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"KB-1086-r3\"",
+                "required": true
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Articles"
+        ],
+        "operationId": "replaceArticle",
+        "summary": "Replace editable fields in a new draft",
+        "description": "The knowledge management system checks the current latest revision and applies all editable fields atomically. The published revision remains available until approval. Repeating a request with an old ETag returns 412. Fetch the latest view before another edit. A workflow lock returns 409.\n\nRequired permission: articles.write. Proposed per-agent limit: 30 requests/minute.",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "required": true,
+            "description": "Stable article ID, scoped to the authenticated tenant.",
+            "example": "KB-1086"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[^\"]+\"$"
+            },
+            "description": "Copy the quoted ETag from GET with view=latest. A missing value returns 428, malformed, weak, wildcard or multiple validators return 400, and a nonmatching validator returns 412.",
+            "example": "\"KB-1086-r3\"",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Full replacement of editable fields. Omitted required fields return 422.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleInput"
+              },
+              "example": {
+                "title": "Process a refund for a completed order",
+                "category": "Billing",
+                "tags": [
+                  "Refunds",
+                  "Payments"
+                ],
+                "content": "Check the order and confirm refund eligibility. Refund the original payment method and give the customer the refund reference."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New draft revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftArticle"
+                },
+                "example": {
+                  "id": "KB-1086",
+                  "version": 4,
+                  "status": "draft",
+                  "title": "Process a refund for a completed order",
+                  "category": "Billing",
+                  "tags": [
+                    "Refunds",
+                    "Payments"
+                  ],
+                  "content": "Check the order and confirm refund eligibility. Refund the original payment method and give the customer the refund reference.",
+                  "createdDate": "2026-04-22",
+                  "lastUpdated": "2026-12-14"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/WorkflowLocked"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error412"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error428"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Articles"
+        ],
+        "operationId": "retireArticle",
+        "summary": "Retire an article",
+        "description": "Check the latest revision and retire the article and its drafts in the knowledge management system. Exclude it immediately from new reads, search and suggestions, even during cache or index refresh. Retain history for audit. Repeating a completed retirement returns 404. A workflow lock returns 409.\n\nRequired permission: articles.delete and articles.write. Proposed per-agent limit: 10 requests/minute.",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "required": true,
+            "description": "Stable article ID, scoped to the authenticated tenant.",
+            "example": "KB-1086"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[^\"]+\"$"
+            },
+            "description": "Copy the quoted ETag from GET with view=latest. A missing value returns 428, malformed, weak, wildcard or multiple validators return 400, and a nonmatching validator returns 412.",
+            "example": "\"KB-1086-r3\"",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Retired. No response body.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/WorkflowLocked"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error412"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error428"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/analytics/events": {
+      "post": {
+        "tags": [
+          "Analytics"
+        ],
+        "operationId": "recordEvents",
+        "summary": "Queue agent interactions",
+        "description": "Batch up to 100 events or 256 KiB, whichever comes first. Use one eventId per interaction. Validate the entire batch, event timestamps and the caller’s ownership of each search. Match the article ID to a returned result and the version to the authorized revision delivered to the agent. Accept events for up to 24 hours after the last page, allowing five minutes of clock skew. Retain the caller-to-result mapping for 25 hours from the last page. Return 404 for an unknown or inaccessible search or article. If verification is temporarily unavailable, return 503. Reject the whole batch on any failure. Never accept client-supplied tenant IDs, agent IDs or raw customer data.\n\nReturn 202 only after committing the batch to Oracle TxEventQ. On a timeout, retry with the original event IDs. Workers dequeue in batches and write to the analytics schema in the same transaction. A unique (tenantId, eventId) key suppresses duplicates before updating aggregates. Retain deduplication records through the full retry and replay window. Quarantine repeatedly failing messages and alert on queue lag. Partition work by tenant and searchId so workers can process different searches concurrently. Scale workers independently of interactive queries. If an action arrives before its search record, reconcile it by searchId when that record arrives.\n\nRequired permission: analytics.write. Proposed per-agent limit: 60 requests/minute.",
+        "requestBody": {
+          "required": true,
+          "description": "One or more confirmed actions. Preserve event IDs during retries.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              },
+              "example": {
+                "events": [
+                  {
+                    "eventId": "240be497-5bdf-4a63-a347-552fbd2cd187",
+                    "type": "article_opened",
+                    "occurredAt": "2026-12-14T16:03:11Z",
+                    "searchId": "srch_8b63",
+                    "articleId": "KB-1086",
+                    "version": 3
+                  },
+                  {
+                    "eventId": "96f61ae0-450a-40bb-9201-79b9f20f824b",
+                    "type": "helpful",
+                    "occurredAt": "2026-12-14T16:04:28Z",
+                    "searchId": "srch_8b63",
+                    "articleId": "KB-1086",
+                    "version": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably queued. Aggregation is asynchronous.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReceipt"
+                },
+                "example": {
+                  "batchId": "batch_8dc1",
+                  "accepted": 2
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/analytics/summary": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "operationId": "getSummary",
+        "summary": "Read search and interaction metrics",
+        "description": "Report on successful text searches submitted during the inclusive UTC date range, up to 31 days. Exclude suggestions, browsing and continuation requests from the search count. Attribute actions from all result pages to the original submission date, even when an action occurs later. Include each event ID once through asOf. A period without activity returns zero counts. Longer or reversed ranges return 422.\n\nOmit agentId to aggregate across the caller's authorized reporting scope. Use agentId to narrow the report to one agent within that scope. An unknown or inaccessible agent returns 404. The filter never changes the authenticated caller.\n\nRequired permission: analytics.read. Proposed per-agent limit: 10 requests/minute.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First UTC date.",
+            "example": "2026-12-01",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last UTC date.",
+            "example": "2026-12-07",
+            "required": true
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "required": false,
+            "description": "Optional tenant-scoped reporting filter.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "example": "agent_42"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One summary for the requested scope. No pagination is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                },
+                "examples": {
+                  "aggregate": {
+                    "summary": "All agents in the authorized scope",
+                    "value": {
+                      "from": "2026-12-01",
+                      "to": "2026-12-07",
+                      "asOf": "2026-12-14T16:05:00Z",
+                      "searches": 12500,
+                      "zeroResultSearches": 625,
+                      "searchesWithOpen": 9250,
+                      "articleOpens": 11750,
+                      "helpful": 950,
+                      "unhelpful": 50,
+                      "articleCopies": 3820
+                    }
+                  },
+                  "agent": {
+                    "summary": "Filtered by agentId",
+                    "value": {
+                      "from": "2026-12-01",
+                      "to": "2026-12-07",
+                      "asOf": "2026-12-14T16:05:00Z",
+                      "searches": 86,
+                      "zeroResultSearches": 3,
+                      "searchesWithOpen": 74,
+                      "articleOpens": 90,
+                      "helpful": 8,
+                      "unhelpful": 1,
+                      "agentId": "agent_42",
+                      "articleCopies": 32
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/pages/{pageId}": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "operationId": "loadPageConfiguration",
+        "summary": "Load the search page configuration",
+        "description": "Load the page before rendering the search controls. Return only data the caller can access.\n\nRequired permission: knowledge.read. Shares the article read limit of 120 requests/minute per agent and the tenant article read budget.",
+        "parameters": [
+          {
+            "name": "pageId",
+            "in": "path",
+            "required": true,
+            "description": "Page identifier without the .json extension.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "knowledge-search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page sections and filters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageConfiguration"
+                },
+                "example": {
+                  "id": "knowledge-search",
+                  "title": "Knowledge Article Search",
+                  "description": "Find support articles, policies, and troubleshooting guides.",
+                  "sections": [
+                    "header",
+                    "heading",
+                    "searchBar",
+                    "searchOptions",
+                    "recentSearches"
+                  ],
+                  "filters": [
+                    "category",
+                    "dateRange",
+                    "tags",
+                    "sort"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/list-of-values": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "operationId": "getSearchValues",
+        "summary": "List categories and tags",
+        "description": "Load choices when the category or tags filter is visible. Both lists are independent of the current query. Return only data the caller can access.\n\nRequired permission: knowledge.read. Shares the article read limit of 120 requests/minute per agent and the tenant article read budget.",
+        "responses": {
+          "200": {
+            "description": "Category choices and tag suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchFilterValues"
+                },
+                "example": {
+                  "categories": [
+                    "Account & Access",
+                    "Billing",
+                    "Orders",
+                    "Technical Support"
+                  ],
+                  "tags": [
+                    "Account recovery",
+                    "Account settings",
+                    "Browser",
+                    "Cancellation",
+                    "Invoices",
+                    "Order changes",
+                    "Order tracking",
+                    "Password reset",
+                    "Payments",
+                    "Refunds",
+                    "Returns",
+                    "Shipping",
+                    "Sign-in",
+                    "Troubleshooting",
+                    "Verification"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/pages/{pageId}.json": {
+      "get": {
+        "tags": [
+          "Local demo"
+        ],
+        "operationId": "mockLoadPageConfiguration",
+        "summary": "Load the search page configuration",
+        "description": "Load the page before rendering the search controls.",
+        "servers": [
+          {
+            "url": "../",
+            "description": "App base URL relative to this specification"
+          }
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "pageId",
+            "in": "path",
+            "required": true,
+            "description": "Page identifier without the .json extension.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "knowledge-search"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page sections and filters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageConfiguration"
+                },
+                "example": {
+                  "id": "knowledge-search",
+                  "title": "Knowledge Article Search",
+                  "description": "Find support articles, policies, and troubleshooting guides.",
+                  "sections": [
+                    "header",
+                    "heading",
+                    "searchBar",
+                    "searchOptions",
+                    "recentSearches"
+                  ],
+                  "filters": [
+                    "category",
+                    "dateRange",
+                    "tags",
+                    "sort"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/list-of-values.json": {
+      "get": {
+        "tags": [
+          "Local demo"
+        ],
+        "operationId": "mockGetSearchValues",
+        "summary": "List categories and tags",
+        "description": "Load choices when the category or tags filter is visible. Both lists are independent of the current query.",
+        "servers": [
+          {
+            "url": "../",
+            "description": "App base URL relative to this specification"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Category choices and tag suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchFilterValues"
+                },
+                "example": {
+                  "categories": [
+                    "Account & Access",
+                    "Billing",
+                    "Orders",
+                    "Technical Support"
+                  ],
+                  "tags": [
+                    "Account recovery",
+                    "Account settings",
+                    "Browser",
+                    "Cancellation",
+                    "Invoices",
+                    "Order changes",
+                    "Order tracking",
+                    "Password reset",
+                    "Payments",
+                    "Refunds",
+                    "Returns",
+                    "Shipping",
+                    "Sign-in",
+                    "Troubleshooting",
+                    "Verification"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/articles.json": {
+      "get": {
+        "tags": [
+          "Local demo"
+        ],
+        "operationId": "mockFetchArticles",
+        "summary": "Load the sample articles",
+        "description": "The browser fetches the full array for both searchArticles and suggestArticles. It matches every whitespace-separated term across title, category, tags and content, ignoring case. Suggestions start at two trimmed characters and return up to five titles. Search filters by exact category, every selected tag and a complete inclusive date range. Results sort by relevance, lastUpdated or viewCount in descending order.",
+        "servers": [
+          {
+            "url": "../",
+            "description": "App base URL relative to this specification"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Full article array. The example shows one entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MockArticle"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "KB-1086",
+                    "title": "Process a refund for a completed order",
+                    "content": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.\n\nOpen the order and verify the purchase date, payment status, and return eligibility. Select the items and quantities to refund and review the amount before submitting.\n\nSend the customer a confirmation with the refunded amount. Let them know their bank may take five to ten business days to post the credit.",
+                    "category": "Billing",
+                    "tags": [
+                      "Refunds",
+                      "Payments"
+                    ],
+                    "relevanceScore": 95,
+                    "createdDate": "2026-04-22",
+                    "lastUpdated": "2026-11-21",
+                    "viewCount": 1976
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use an OAuth 2.0 access token in Authorization: Bearer <token>."
+      }
+    },
+    "schemas": {
+      "SearchOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Exact category. Omit for all."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true,
+            "description": "Every selected tag must match. Trim and case-fold tags before comparison."
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Inclusive lower bound on lastUpdated, UTC."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Inclusive upper bound on lastUpdated, UTC."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "date",
+              "popularity"
+            ],
+            "description": "Descending score, lastUpdated or viewCount. Break ties by ascending article ID.",
+            "default": "relevance"
+          }
+        },
+        "description": "Map the UI dateRange control to from and to. The UI applies a range only after both dates are selected. Omit both dates while the range is incomplete and omit category for All categories. Never send empty strings for these fields. An empty tags array applies no tag filter."
+      },
+      "NewSearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Trim whitespace. Empty text browses published articles with the specified filters."
+          },
+          "interactionId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "description": "Optional CRM interaction. Resolve customer context only after checking access."
+          },
+          "options": {
+            "$ref": "#/components/schemas/SearchOptions"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10,
+            "description": "Maximum number of hits per page. The cursor retains this choice."
+          }
+        }
+      },
+      "NextPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cursor"
+        ],
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Opaque continuation token from nextCursor. Send only this field."
+          }
+        }
+      },
+      "SearchRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NewSearch"
+          },
+          {
+            "$ref": "#/components/schemas/NextPage"
+          }
+        ],
+        "description": "Submit a query or continue a search. The alternatives are mutually exclusive."
+      },
+      "SearchHit": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "title",
+          "category",
+          "tags",
+          "createdDate",
+          "lastUpdated",
+          "viewCount",
+          "preview",
+          "relevanceScore"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Monotonically increasing article revision."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date"
+          },
+          "viewCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Eventually consistent count of opens for this article."
+          },
+          "preview": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360,
+            "description": "Authorized plain-text excerpt."
+          },
+          "relevanceScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Relevance percentage for the query, or the base score when browsing without text."
+          }
+        },
+        "description": "List item with a preview. Open the article by ID to fetch its full content. The relevance score belongs to the search result."
+      },
+      "SearchResults": {
+        "type": "object",
+        "required": [
+          "searchId",
+          "articles",
+          "availableTags",
+          "total",
+          "nextCursor"
+        ],
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "description": "Stable across pages. Pass this ID to the article read and subsequent interaction events for attribution."
+          },
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "minItems": 0,
+            "maxItems": 50,
+            "description": "At most pageSize hits, ordered by the requested sort with article ID as the tie breaker."
+          },
+          "availableTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 0,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "description": "Up to 100 alphabetically ordered tags across the authorized results. The Tags control gets its initial choices from GET /list-of-values, independent of the current results."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distinct articles in the authorized result set before paging."
+          },
+          "nextCursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "nullable": true,
+            "description": "Opaque token for the next page. Null on the final page, including empty results. All pages share the initial five-minute expiry."
+          }
+        }
+      },
+      "Suggestions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "minItems": 0,
+        "maxItems": 5,
+        "uniqueItems": true,
+        "description": "Ranked, distinct authorized article titles."
+      },
+      "ArticleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "category",
+          "tags",
+          "content"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "\\S"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "\\S"
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200000,
+            "description": "Plain text. A blank title, category, content or tag is invalid.",
+            "pattern": "\\S"
+          }
+        },
+        "description": "Full set of editable fields. The existing knowledge system assigns ownership, workflow state, IDs and revision metadata."
+      },
+      "Article": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "title",
+          "category",
+          "tags",
+          "createdDate",
+          "lastUpdated",
+          "status",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Monotonically increasing article revision."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date"
+          },
+          "viewCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Present on the published read. Omitted on the author view to keep the edit validator stable when usage changes."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "draft"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200000,
+            "description": "Plain text. A blank title, category, content or tag is invalid."
+          }
+        }
+      },
+      "InteractionEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "type",
+          "occurredAt",
+          "searchId",
+          "articleId",
+          "version"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Client-generated UUID, stable across retries."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "article_opened",
+              "article_copied",
+              "helpful",
+              "unhelpful"
+            ],
+            "description": "Report article_opened after display and article_copied after a successful copy. Report helpful or unhelpful only on explicit feedback."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC event time. Accept events up to 24 hours old and allow five minutes of clock skew."
+          },
+          "searchId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "description": "Use the searchId from the page containing this article. The service verifies the tenant, caller and result membership."
+          },
+          "articleId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version actually displayed."
+          }
+        }
+      },
+      "EventBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "events"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InteractionEvent"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        }
+      },
+      "BatchReceipt": {
+        "type": "object",
+        "required": [
+          "batchId",
+          "accepted"
+        ],
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "accepted": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Number queued, before asynchronous deduplication."
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "asOf",
+          "searches",
+          "zeroResultSearches",
+          "searchesWithOpen",
+          "articleOpens",
+          "helpful",
+          "unhelpful",
+          "articleCopies"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC time at which the aggregate was calculated. Queued events may appear in a later report."
+          },
+          "searches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distinct successful submitted searches. Excludes browsing, suggestions and continuations."
+          },
+          "zeroResultSearches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distinct submitted searches with no authorized matches."
+          },
+          "searchesWithOpen": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Distinct searches with at least one confirmed article open."
+          },
+          "articleOpens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed article_opened events, including repeated opens with different event IDs."
+          },
+          "helpful": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Explicit helpful feedback events."
+          },
+          "unhelpful": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Explicit unhelpful feedback events."
+          },
+          "agentId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$",
+            "description": "Present only for a single-agent report."
+          },
+          "articleCopies": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Confirmed article_copied events."
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail",
+          "requestId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Stable application error identifier."
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Invalid field name or JSON pointer, when applicable."
+          }
+        }
+      },
+      "PageConfiguration": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "sections",
+          "filters"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Must match the requested pageId."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "header",
+                "heading",
+                "searchBar",
+                "searchOptions",
+                "recentSearches"
+              ]
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "category",
+                "dateRange",
+                "tags",
+                "sort"
+              ]
+            }
+          }
+        },
+        "description": "Visible sections and search controls. Filters appear only when searchOptions is enabled. Component props can override visibility."
+      },
+      "SearchFilterValues": {
+        "type": "object",
+        "required": [
+          "categories",
+          "tags"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Choices for Category and suggestions for Tags. The UI adds All categories and allows users to type additional tags."
+      },
+      "MockArticle": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "content",
+          "category",
+          "tags",
+          "relevanceScore",
+          "createdDate",
+          "lastUpdated",
+          "viewCount"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "relevanceScore": {
+            "type": "number",
+            "description": "Base percentage used for browsing and as part of the computed score for text matches."
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date"
+          },
+          "viewCount": {
+            "type": "number"
+          }
+        },
+        "description": "The React Article type combines list and detail data. The UI uses the first paragraph of content as the preview and shows the full text without another request."
+      },
+      "PublishedArticle": {
+        "description": "Default reader view. The published revision includes its current view count.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Article"
+          },
+          {
+            "type": "object",
+            "required": [
+              "viewCount"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "published"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "LatestArticle": {
+        "description": "Author view. The latest revision can be a draft or a published article and excludes changing counters.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Article"
+          },
+          {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "viewCount"
+              ]
+            }
+          }
+        ]
+      },
+      "DraftArticle": {
+        "description": "Working revision returned by creation or replacement. The approval workflow controls publication.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LatestArticle"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Bad request. The request contains malformed JSON or an invalid parameter.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/bad-request",
+              "title": "Bad request",
+              "status": 400,
+              "code": "BAD_REQUEST",
+              "detail": "The request contains malformed JSON or an invalid parameter.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Authentication required. Supply a valid access token.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "WWW-Authenticate": {
+            "description": "OAuth 2.0 bearer challenge.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer realm=\"knowledge\"",
+            "required": true
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/invalid-token",
+              "title": "Authentication required",
+              "status": 401,
+              "code": "INVALID_TOKEN",
+              "detail": "Supply a valid access token.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Access denied. The principal lacks permission for this operation.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/forbidden",
+              "title": "Access denied",
+              "status": 403,
+              "code": "FORBIDDEN",
+              "detail": "The principal lacks permission for this operation.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Resource unavailable. The requested resource does not exist or is inaccessible.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/not-found",
+              "title": "Resource unavailable",
+              "status": 404,
+              "code": "NOT_FOUND",
+              "detail": "The requested resource does not exist or is inaccessible.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "An identical request is still in progress or the key was reused with different input. Retry an in-progress request with the same key. Use a new key for a different request.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "examples": {
+              "differentRequest": {
+                "value": {
+                  "type": "https://knowledge.example.com/problems/conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "code": "IDEMPOTENCY_KEY_REUSED",
+                  "detail": "The idempotency key was already used with different input.",
+                  "requestId": "req_82df15"
+                }
+              },
+              "pending": {
+                "value": {
+                  "type": "https://knowledge.example.com/problems/conflict",
+                  "title": "Conflict",
+                  "status": 409,
+                  "code": "REQUEST_IN_PROGRESS",
+                  "detail": "A request with this key is still in progress. Retry the same request with the original key.",
+                  "requestId": "req_82df15"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error410": {
+        "description": "Search expired. The search snapshot expired. Submit a new search.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/cursor-expired",
+              "title": "Search expired",
+              "status": 410,
+              "code": "CURSOR_EXPIRED",
+              "detail": "The search snapshot expired. Submit a new search.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error412": {
+        "description": "Revision conflict. The latest revision has changed. Retrieve it and reconcile edits.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/stale-revision",
+              "title": "Revision conflict",
+              "status": 412,
+              "code": "STALE_REVISION",
+              "detail": "The latest revision has changed. Retrieve it and reconcile edits.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Request too large. The request exceeds the byte limit for this endpoint.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/payload-too-large",
+              "title": "Request too large",
+              "status": 413,
+              "code": "PAYLOAD_TOO_LARGE",
+              "detail": "The request exceeds the byte limit for this endpoint.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "Unsupported media type. Use application/json.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/unsupported-media-type",
+              "title": "Unsupported media type",
+              "status": 415,
+              "code": "UNSUPPORTED_MEDIA_TYPE",
+              "detail": "Use application/json.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "Invalid input. One or more fields failed validation.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/validation-error",
+              "title": "Invalid input",
+              "status": 422,
+              "code": "VALIDATION_ERROR",
+              "detail": "One or more fields failed validation.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error428": {
+        "description": "Precondition required. Supply the strong ETag from the latest revision in If-Match.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/if-match-required",
+              "title": "Precondition required",
+              "status": 428,
+              "code": "IF_MATCH_REQUIRED",
+              "detail": "Supply the strong ETag from the latest revision in If-Match.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Too many requests. The agent or tenant quota has been reached. Retry after the indicated delay.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/rate-limited",
+              "title": "Too many requests",
+              "status": 429,
+              "code": "RATE_LIMITED",
+              "detail": "The agent or tenant quota has been reached. Retry after the indicated delay.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "Internal error. An unexpected error occurred. Use requestId for support.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/internal-error",
+              "title": "Internal error",
+              "status": 500,
+              "code": "INTERNAL_ERROR",
+              "detail": "An unexpected error occurred. Use requestId for support.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Temporarily unavailable. A required dependency is unavailable. Retry after the indicated delay.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/unavailable",
+              "title": "Temporarily unavailable",
+              "status": 503,
+              "code": "UNAVAILABLE",
+              "detail": "A required dependency is unavailable. Retry after the indicated delay.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      },
+      "WorkflowLocked": {
+        "description": "The article is locked by an approval workflow.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "type": "https://knowledge.example.com/problems/conflict",
+              "title": "Conflict",
+              "status": 409,
+              "code": "WORKFLOW_LOCKED",
+              "detail": "The article is locked by an approval workflow.",
+              "requestId": "req_82df15"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "RequestId": {
+        "description": "Correlation ID for this attempt.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "req_82df15",
+        "required": true
+      },
+      "CacheControl": {
+        "description": "Do not retain agent-specific responses in shared or browser HTTP caches.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "no-store",
+        "required": true
+      },
+      "RetryAfter": {
+        "description": "Minimum seconds to wait before retrying.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 5,
+        "required": true
+      }
+    }
+  }
+}
