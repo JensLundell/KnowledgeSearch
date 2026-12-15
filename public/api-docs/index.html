@@ -14,7 +14,7 @@
   </head>
   <body>
     <header class="spec">
-      <a href="./Knowledge-Search-OpenAPI.json" download>Download OpenAPI JSON</a>
+      <a id="spec-download" href="/api-docs/Knowledge-Search-OpenAPI.json" download>Download OpenAPI JSON</a>
     </header>
     <main id="swagger-ui"></main>
     <p id="error" role="alert" hidden></p>
@@ -23,7 +23,7 @@
     <script>
       if (typeof SwaggerUIBundle === "function") {
         SwaggerUIBundle({
-          url: "./Knowledge-Search-OpenAPI.json",
+          url: document.getElementById("spec-download").href,
           dom_id: "#swagger-ui",
           deepLinking: true,
           supportedSubmitMethods: [],
