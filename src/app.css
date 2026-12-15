@@ -1,3 +1,5 @@
+/* Styles the search workspace, including responsive layouts for results and article details. */
+
 :root {
   --text-primary: #18243a;
   --text-secondary: #35445a;
@@ -25,27 +27,25 @@ body {
   padding-inline: clamp(18px, 4vw, 52px);
 }
 
-.brand-icon, .article-icon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
+.header-brand {
+  min-width: 0;
 }
 
 .brand-icon {
   width: 34px;
   height: 34px;
-  border-radius: 6px;
-  color: #292615;
-  background: #ffdc36;
+  flex: none;
 }
 
-.brand-name {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.45px;
+.brand-wordmark {
+  width: 195px;
+  min-width: 0;
+  height: auto;
+  margin-top: 3px;
 }
 
 .utility-icons {
+  flex: none;
   color: var(--text-muted);
 }
 
@@ -241,6 +241,9 @@ body {
 }
 
 .article-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
   background: #eaf3fe;
   color: #2565a9;
   border-radius: 6px;

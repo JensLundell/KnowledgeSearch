@@ -24,25 +24,44 @@ Open the **Local** URL printed by Vite. Press **Ctrl+C** in the terminal to stop
 
 ## Try the search
 
-- Type `reset` and pause to see debounced suggestions. Select one, or press Search to submit your own query.
+- Type `delivery` and pause to see debounced suggestions. Select one, or press Search to submit your own query.
 - Use the icon beside Search options to collapse or expand the filters. Filter by category and choose an inclusive date range from the Last updated calendar. Sort by relevance, newest first, or most viewed.
 - Under Tags, choose a suggestion or type a tag and press Enter. Results must match every selected tag.
 - Open an article title to read the full article in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
 - Add `?mockError=1` to the local URL to make the first search request fail. Select **Try again** to recover.
 
-The app fetches ten sample articles from `GET /api/articles.json`. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
+Local mode loads 45 entries across eight categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library.json` and uses its summary as the article text. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
 
-The category and tag choices come from `GET /api/list-of-values.json`. Edit `public/api/list-of-values.json` to change the choices.
+By default, the category and tag choices come from `GET /api/list-of-values.json`. Edit `public/api/list-of-values.json` to change the choices.
+
+The app's `listOfValuesService` shares these choices across components in the same tab for five minutes. The next lookup after expiration fetches fresh values. Reloading the page clears the in-memory cache. To change the duration, set `VITE_LIST_OF_VALUES_CACHE_SECONDS=300` in `.env.local` and restart Vite or rebuild for production. Set it to `0` to disable caching.
 
 ## Configure a search page
 
-The app fetches `GET /api/pages/knowledge-search.json` on startup. Edit the mock response in `public/api/pages/knowledge-search.json` and reload to preview changes.
+By default, the app fetches `GET /api/pages/knowledge-search.json` on startup. Edit the mock response in `public/api/pages/knowledge-search.json` and reload to preview changes.
 
 - `title` and `description` set the page heading copy.
 - `sections` lists visible sections. Supported IDs are `header`, `heading`, `searchBar`, `searchOptions`, and `recentSearches`.
 - `filters` lists controls to show in Search options. Supported IDs are `category`, `dateRange`, `tags`, and `sort`.
 
 To configure a second page, add another JSON file in `public/api/pages/` with an `id` that matches its filename. Pass that ID as the `pageId` prop to `App`.
+
+## Switch mock data sources
+
+Set `VITE_API_MODE` in `.env.local` at the project root and restart Vite. Local mode is the default and ignores the hosted URL. Change the mode to `remote-mock` to use Swagger Studio. Local builds also pick up these settings.
+
+```dotenv
+VITE_API_MODE=local
+VITE_API_BASE_URL=https://virtserver.swaggerhub.com/self-877-201/knowledge-search-api/1.0.0
+```
+
+| Data | local | remote-mock |
+| --- | --- | --- |
+| Page settings | `/api/pages/{pageId}.json` | `/pages/{pageId}` |
+| Categories and tags | `/api/list-of-values.json` | `/list-of-values` |
+| Search and suggestions | `/api/articles.json` | `/api/articles.json` |
+
+Local paths use the Vite app base. Hosted paths use `VITE_API_BASE_URL`. Keep credentials out of browser configuration. Both modes search, filter, and rank articles in the browser. Hosted mode uses only the articles in the Swagger response. The hosted dataset can differ from the local library. Updating the local files does not change Swagger Studio.
 
 ## API documentation
 
@@ -60,12 +79,77 @@ Open `/api-docs/index.html` on the Vite server to view Swagger UI or [download t
 
 For a production search, omit blank categories and incomplete date ranges. Send a completed range as `from` and `to`. The `dateRange` key controls filter visibility only.
 
+## Views and view models
+
+Each stateful search view has a custom hook beside it. The hook returns a typed view model with state and actions. The React component renders Mantine controls and handles browser interactions such as focus and splitter resizing.
+
+| Hook | Responsibilities |
+| --- | --- |
+| `useConfiguredSearchPage` | Load page configuration, retry errors and apply visibility overrides |
+| `useKnowledgeSearch` | Submit searches, cancel obsolete requests, apply visible filters, track history and select articles |
+| `useSearchFilters` | Load category and tag choices, update filters, reset values and toggle the panel |
+| `useSearchBar` | Debounce suggestions, discard obsolete responses and submit the input |
+
+Use `renderHook` to test these behaviors without rendering the page. See [useKnowledgeSearch.test.tsx](src/components/search/useKnowledgeSearch.test.tsx) for an example with injected services.
+
+## Services and unit tests
+
+`src/main.tsx` calls `createServices()` once and passes the result to `ServiceProvider`. Components use `useServices()` to access the services from the nearest provider. The interfaces live in `src/services/interfaces` and the factory supplies the selected mock endpoints to the shared implementations in `src/services/implementations`.
+
+Call `createServices()` once per test to isolate caches and simulated errors. Override only the dependency you need, for example when rendering `SearchFilters` with a fixed category list.
+
+```tsx
+const services: IServices = createServices({
+  listOfValuesService: {
+    getSearchValues: async (): Promise<SearchFilterValues> => ({
+      categories: ["Billing"],
+      tags: ["Refunds"],
+    }),
+  },
+});
+```
+
+Pass the result through `<ServiceProvider services={services}>` around the component. See [SearchFilters.test.tsx](src/components/search/SearchFilters.test.tsx) for a complete example using React Testing Library and jsdom.
+
+## Running tests and viewing coverage
+
+Tests live beside the services and components they exercise. They use mocked responses and services, so they run offline. Fake timers cover debounced suggestions, simulated search latency and cache expiration.
+
+Run `npm.cmd test` on Windows or `npm test` on macOS for a single test run. Use `npm.cmd run test:coverage` or `npm run test:coverage` to generate the coverage summary. Open `coverage/index.html` in a browser to inspect individual files. Git ignores the generated report.
+
+## Browser tests with Playwright
+
+The 14 tests in [e2e](e2e) cover default ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
+
+After installing project dependencies, install Chromium once per machine and again when Playwright updates its browser version. Use the following commands from the project root.
+
+| Task | Windows PowerShell | macOS Terminal |
+| --- | --- | --- |
+| Install Chromium | `npx.cmd playwright install chromium` | `npx playwright install chromium` |
+| Run all browser tests | `npm.cmd run test:e2e` | `npm run test:e2e` |
+| Watch the browser | `npm.cmd run test:e2e -- --headed` | `npm run test:e2e -- --headed` |
+| Use interactive mode | `npm.cmd run test:e2e -- --ui` | `npm run test:e2e -- --ui` |
+| Open the latest report | `npx.cmd playwright show-report` | `npx playwright show-report` |
+
+In VS Code, open **Testing** with the Playwright extension installed. Run or debug a test from the list or the icon beside its declaration in a `.spec.ts` file.
+
+Playwright starts its own Vite server on `127.0.0.1:4174` and sets `VITE_API_MODE=local` for that process. Leave the port free. Your regular dev server can stay open. Each test uses a fresh browser context. The HTML report includes screenshots and traces for failures. Git ignores these artifacts.
+
+### Additional coverage to consider
+
+- Test pointer dragging and resizing across the mobile breakpoint with an article open.
+- Delay an earlier search response and confirm it cannot replace newer results.
+- Simulate failed category and tag lookups and retry with existing selections.
+- Check keyboard navigation, accessible names and color contrast with an accessibility scanner.
+- Run the same flows in Firefox and WebKit, and test the hosted mock separately when available.
+
 ## Verify
 
 ### Windows (PowerShell)
 
 ```powershell
 npx.cmd corepack@latest yarn lint
+npx.cmd corepack@latest yarn test
 npx.cmd corepack@latest yarn build
 ```
 
@@ -73,7 +157,16 @@ npx.cmd corepack@latest yarn build
 
 ```bash
 npx corepack@latest yarn lint
+npx corepack@latest yarn test
 npx corepack@latest yarn build
 ```
 
-ESLint requires explicit types on variables, function parameters, and return values. The VS Code ESLint extension shows those errors while editing. The build runs the same lint check before TypeScript and Vite, then writes the production files to `dist`.
+ESLint requires explicit types on variables, function parameters, and return values. The VS Code ESLint extension shows those errors while editing. The build lints and type-checks the app and browser tests. It runs the unit and component tests with coverage. Run Playwright separately with `npm run test:e2e`. Vite writes production files to `dist` only if those checks pass.
+
+## Production Readiness & Future Enhancements
+
+- **Localization and branding** — Support multiple languages, right-to-left layouts, custom branding, and light and dark modes.
+- **Article organization** — Support rich text article content, hierarchical categories, multiple categories per article, and configurable custom fields.
+- **Search and navigation** — Let users select multiple categories in a search and open an article directly by ID or deep link.
+- **Test Automation Expansion** — Add many more unit and automation tests. Add PSR, accessibility, and memory leak tests. Make sure all tests run continously in CI/CD.
+- **Production readiness** — server-side search, sorting, and pagination, along with authentication, role-based access, and monitoring.

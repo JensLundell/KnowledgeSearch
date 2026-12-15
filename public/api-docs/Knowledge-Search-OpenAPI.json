@@ -1295,27 +1295,57 @@
                 },
                 "example": {
                   "categories": [
-                    "Account & Access",
+                    "Account settings",
                     "Billing",
-                    "Orders",
-                    "Technical Support"
+                    "Delivery",
+                    "Offers",
+                    "Products",
+                    "Purchases",
+                    "Recurring orders",
+                    "Returns"
                   ],
                   "tags": [
-                    "Account recovery",
+                    "Account access",
+                    "Account removal",
                     "Account settings",
-                    "Browser",
+                    "Addresses",
+                    "Assembly",
+                    "Availability",
                     "Cancellation",
-                    "Invoices",
-                    "Order changes",
+                    "Carriers",
+                    "Checkout",
+                    "Contact details",
+                    "Coupons",
+                    "Customer support",
+                    "Delivery fees",
+                    "Delivery schedule",
+                    "Discounts",
+                    "Email",
+                    "Food storage",
+                    "Gift cards",
+                    "International",
+                    "Notifications",
+                    "Order history",
                     "Order tracking",
+                    "Packaging",
                     "Password reset",
+                    "Payment holds",
                     "Payments",
+                    "Pricing",
+                    "Privacy",
+                    "Product information",
+                    "Promotions",
+                    "Receipts",
                     "Refunds",
+                    "Registration",
+                    "Return status",
                     "Returns",
                     "Shipping",
                     "Sign-in",
-                    "Troubleshooting",
-                    "Verification"
+                    "Subscriptions",
+                    "Taxes",
+                    "Verification",
+                    "Warranty"
                   ]
                 }
               }
@@ -1341,7 +1371,7 @@
         "security": [],
         "responses": {
           "200": {
-            "description": "Full article array. The example shows one entry.",
+            "description": "Full array of sample articles for search and suggestions.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1352,18 +1382,634 @@
                 },
                 "example": [
                   {
-                    "id": "KB-1086",
-                    "title": "Process a refund for a completed order",
-                    "content": "Check whether an order is eligible for a refund, issue the refund to the original payment method, and explain the expected processing time.\n\nOpen the order and verify the purchase date, payment status, and return eligibility. Select the items and quantities to refund and review the amount before submitting.\n\nSend the customer a confirmation with the refunded amount. Let them know their bank may take five to ten business days to post the credit.",
+                    "id": "KB-001",
+                    "title": "Accessing past purchases",
+                    "content": "Explains how to sign in to view previous orders and manage scheduled deliveries.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Order history",
+                      "Account access"
+                    ],
+                    "relevanceScore": 93,
+                    "createdDate": "2026-10-21",
+                    "lastUpdated": "2026-12-05",
+                    "viewCount": 402
+                  },
+                  {
+                    "id": "KB-002",
+                    "title": "Choosing which alerts to receive",
+                    "content": "Covers email, text and app settings for purchase updates, promotional messages and account activity.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Notifications",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 74,
+                    "createdDate": "2026-09-11",
+                    "lastUpdated": "2026-11-18",
+                    "viewCount": 905
+                  },
+                  {
+                    "id": "KB-003",
+                    "title": "Editing contact information",
+                    "content": "Covers changes to the name, email address and phone number associated with a profile.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Contact details",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 92,
+                    "createdDate": "2026-08-02",
+                    "lastUpdated": "2026-11-01",
+                    "viewCount": 1408
+                  },
+                  {
+                    "id": "KB-004",
+                    "title": "Personal data practices",
+                    "content": "Describes what personal information the service collects, how it uses and shares that information and how it protects it.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Privacy",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 73,
+                    "createdDate": "2026-06-23",
+                    "lastUpdated": "2026-10-15",
+                    "viewCount": 1911
+                  },
+                  {
+                    "id": "KB-005",
+                    "title": "Protecting your sign-in",
+                    "content": "Covers strong passwords, mobile number verification and signing in with a passkey.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Sign-in",
+                      "Verification"
+                    ],
+                    "relevanceScore": 91,
+                    "createdDate": "2026-07-14",
+                    "lastUpdated": "2026-11-28",
+                    "viewCount": 2414
+                  },
+                  {
+                    "id": "KB-006",
+                    "title": "Recovering access",
+                    "content": "Explains how to reset a forgotten password and protect your sign-in details.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Password reset",
+                      "Account access"
+                    ],
+                    "relevanceScore": 72,
+                    "createdDate": "2026-06-04",
+                    "lastUpdated": "2026-11-11",
+                    "viewCount": 2917
+                  },
+                  {
+                    "id": "KB-007",
+                    "title": "Registering a profile",
+                    "content": "Covers registration and features that require an account, including recurring purchases and access to specialist support.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Registration",
+                      "Account access"
+                    ],
+                    "relevanceScore": 90,
+                    "createdDate": "2026-04-25",
+                    "lastUpdated": "2026-10-25",
+                    "viewCount": 3420
+                  },
+                  {
+                    "id": "KB-008",
+                    "title": "Requesting account removal",
+                    "content": "Outlines what to consider before closing an account and how to request deletion of the associated data.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Account removal",
+                      "Privacy"
+                    ],
+                    "relevanceScore": 71,
+                    "createdDate": "2026-05-16",
+                    "lastUpdated": "2026-12-08",
+                    "viewCount": 3923
+                  },
+                  {
+                    "id": "KB-009",
+                    "title": "Managing saved payment options",
+                    "content": "Sign in and open your payment settings to add a payment method, edit an existing one or choose a backup.",
                     "category": "Billing",
                     "tags": [
-                      "Refunds",
-                      "Payments"
+                      "Payments",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 89,
+                    "createdDate": "2026-09-20",
+                    "lastUpdated": "2026-11-21",
+                    "viewCount": 525
+                  },
+                  {
+                    "id": "KB-010",
+                    "title": "Sending a digital gift",
+                    "content": "Personalize the gift card and select an email delivery date. Allow time for processing if you choose immediate delivery.",
+                    "category": "Billing",
+                    "tags": [
+                      "Gift cards",
+                      "Email"
+                    ],
+                    "relevanceScore": 70,
+                    "createdDate": "2026-08-11",
+                    "lastUpdated": "2026-11-04",
+                    "viewCount": 1028
+                  },
+                  {
+                    "id": "KB-011",
+                    "title": "Separate charges for one purchase",
+                    "content": "Items are billed as they ship. If an order arrives in several packages, you may see separate charges and a temporary hold for the total.",
+                    "category": "Billing",
+                    "tags": [
+                      "Payments",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 88,
+                    "createdDate": "2026-07-02",
+                    "lastUpdated": "2026-10-18",
+                    "viewCount": 1531
+                  },
+                  {
+                    "id": "KB-012",
+                    "title": "Spending gift credit",
+                    "content": "Save a gift card to your account to see the remaining balance and past transactions. Apply credit at checkout or to scheduled purchases.",
+                    "category": "Billing",
+                    "tags": [
+                      "Gift cards",
+                      "Checkout"
+                    ],
+                    "relevanceScore": 69,
+                    "createdDate": "2026-07-23",
+                    "lastUpdated": "2026-12-01",
+                    "viewCount": 2034
+                  },
+                  {
+                    "id": "KB-013",
+                    "title": "Temporary payment holds",
+                    "content": "Your bank may show a pending authorization when you place an order or change a recurring purchase. This checks the payment method.",
+                    "category": "Billing",
+                    "tags": [
+                      "Payments",
+                      "Payment holds"
+                    ],
+                    "relevanceScore": 87,
+                    "createdDate": "2026-06-13",
+                    "lastUpdated": "2026-11-14",
+                    "viewCount": 2537
+                  },
+                  {
+                    "id": "KB-014",
+                    "title": "Ways to pay",
+                    "content": "Payment options include major credit cards, digital wallets, gift cards and rewards credit.",
+                    "category": "Billing",
+                    "tags": [
+                      "Payments",
+                      "Gift cards"
+                    ],
+                    "relevanceScore": 68,
+                    "createdDate": "2026-05-04",
+                    "lastUpdated": "2026-10-28",
+                    "viewCount": 3040
+                  },
+                  {
+                    "id": "KB-015",
+                    "title": "Address exclusions",
+                    "content": "Covers limits on delivery to postal boxes, military addresses and locations outside the standard service area.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Addresses"
+                    ],
+                    "relevanceScore": 86,
+                    "createdDate": "2026-05-25",
+                    "lastUpdated": "2026-12-11",
+                    "viewCount": 3543
+                  },
+                  {
+                    "id": "KB-016",
+                    "title": "Cold packaging",
+                    "content": "Explains how insulation and cooling materials protect perishable goods in transit and what to expect on arrival.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Packaging"
+                    ],
+                    "relevanceScore": 67,
+                    "createdDate": "2026-09-29",
+                    "lastUpdated": "2026-11-24",
+                    "viewCount": 145
+                  },
+                  {
+                    "id": "KB-017",
+                    "title": "Cross-border availability",
+                    "content": "Explains how to check whether a destination region and postal code qualify for international delivery.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "International"
+                    ],
+                    "relevanceScore": 85,
+                    "createdDate": "2026-08-20",
+                    "lastUpdated": "2026-11-07",
+                    "viewCount": 648
+                  },
+                  {
+                    "id": "KB-018",
+                    "title": "Default delivery location",
+                    "content": "Covers adding an address to your profile and setting it as the default for later purchases.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Addresses",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 66,
+                    "createdDate": "2026-07-11",
+                    "lastUpdated": "2026-10-21",
+                    "viewCount": 1151
+                  },
+                  {
+                    "id": "KB-019",
+                    "title": "Delivery fees and estimates",
+                    "content": "Covers delivery charges, minimum spend for free shipping, estimated arrival times and extra processing for restricted items.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Delivery fees"
+                    ],
+                    "relevanceScore": 84,
+                    "createdDate": "2026-08-01",
+                    "lastUpdated": "2026-12-04",
+                    "viewCount": 1654
+                  },
+                  {
+                    "id": "KB-020",
+                    "title": "Delivery providers",
+                    "content": "Identifies the carriers that handle shipments and their usual delivery windows.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Carriers"
+                    ],
+                    "relevanceScore": 65,
+                    "createdDate": "2026-06-22",
+                    "lastUpdated": "2026-11-17",
+                    "viewCount": 2157
+                  },
+                  {
+                    "id": "KB-021",
+                    "title": "Following a shipment",
+                    "content": "Explains where to find tracking information in confirmation emails and how to interpret shipment status changes.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Order tracking",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 83,
+                    "createdDate": "2026-05-13",
+                    "lastUpdated": "2026-10-31",
+                    "viewCount": 2660
+                  },
+                  {
+                    "id": "KB-022",
+                    "title": "Missing deliveries",
+                    "content": "Outlines how to report a delayed or missing parcel and when a replacement or refund may be available.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Order tracking",
+                      "Refunds"
+                    ],
+                    "relevanceScore": 64,
+                    "createdDate": "2026-06-03",
+                    "lastUpdated": "2026-12-14",
+                    "viewCount": 3163
+                  },
+                  {
+                    "id": "KB-023",
+                    "title": "Seasonal delivery delays",
+                    "content": "Describes how holiday schedules affect arrival estimates and how customers receive updates by email.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Order tracking",
+                      "Notifications"
+                    ],
+                    "relevanceScore": 82,
+                    "createdDate": "2026-10-08",
+                    "lastUpdated": "2026-11-27",
+                    "viewCount": 3666
+                  },
+                  {
+                    "id": "KB-024",
+                    "title": "Gift credits earned through promotions",
+                    "content": "Review the offer terms for qualifying purchases, exclusions and the expected delivery date of the digital reward.",
+                    "category": "Offers",
+                    "tags": [
+                      "Gift cards",
+                      "Promotions"
+                    ],
+                    "relevanceScore": 63,
+                    "createdDate": "2026-08-29",
+                    "lastUpdated": "2026-11-10",
+                    "viewCount": 268
+                  },
+                  {
+                    "id": "KB-025",
+                    "title": "Redeeming a discount code",
+                    "content": "Apply the code during checkout. Make sure the total reflects the discount before confirming payment.",
+                    "category": "Offers",
+                    "tags": [
+                      "Discounts",
+                      "Checkout"
+                    ],
+                    "relevanceScore": 81,
+                    "createdDate": "2026-07-20",
+                    "lastUpdated": "2026-10-24",
+                    "viewCount": 771
+                  },
+                  {
+                    "id": "KB-026",
+                    "title": "Senior and military savings",
+                    "content": "There are no separate discounts for seniors or military customers. Check current offers for other ways to save.",
+                    "category": "Offers",
+                    "tags": [
+                      "Discounts",
+                      "Promotions"
+                    ],
+                    "relevanceScore": 62,
+                    "createdDate": "2026-08-10",
+                    "lastUpdated": "2026-12-07",
+                    "viewCount": 1274
+                  },
+                  {
+                    "id": "KB-027",
+                    "title": "Understanding comparison prices",
+                    "content": "Open the information icon beside a crossed-out amount to see what price the current offer is compared with.",
+                    "category": "Offers",
+                    "tags": [
+                      "Pricing",
+                      "Promotions"
+                    ],
+                    "relevanceScore": 80,
+                    "createdDate": "2026-07-01",
+                    "lastUpdated": "2026-11-20",
+                    "viewCount": 1777
+                  },
+                  {
+                    "id": "KB-028",
+                    "title": "Using a manufacturer's coupon",
+                    "content": "Share the coupon details with support so they can check whether your purchase qualifies and help redeem it.",
+                    "category": "Offers",
+                    "tags": [
+                      "Discounts",
+                      "Coupons"
+                    ],
+                    "relevanceScore": 98,
+                    "createdDate": "2026-05-22",
+                    "lastUpdated": "2026-11-03",
+                    "viewCount": 2280
+                  },
+                  {
+                    "id": "KB-029",
+                    "title": "Assembly instructions",
+                    "content": "Check the product listing for setup instructions and parts information. Contact support if you need more help.",
+                    "category": "Products",
+                    "tags": [
+                      "Assembly",
+                      "Product information"
+                    ],
+                    "relevanceScore": 79,
+                    "createdDate": "2026-04-12",
+                    "lastUpdated": "2026-10-17",
+                    "viewCount": 2783
+                  },
+                  {
+                    "id": "KB-030",
+                    "title": "Handling perishable food",
+                    "content": "Compare fresh and frozen options. Follow the storage, preparation and serving directions for the product you select.",
+                    "category": "Products",
+                    "tags": [
+                      "Food storage",
+                      "Product information"
+                    ],
+                    "relevanceScore": 97,
+                    "createdDate": "2026-05-03",
+                    "lastUpdated": "2026-11-30",
+                    "viewCount": 3286
+                  },
+                  {
+                    "id": "KB-031",
+                    "title": "Specifications and warranty coverage",
+                    "content": "Look up specifications on the product page. For coverage questions, check the warranty guidance for that item.",
+                    "category": "Products",
+                    "tags": [
+                      "Warranty",
+                      "Product information"
+                    ],
+                    "relevanceScore": 78,
+                    "createdDate": "2026-09-07",
+                    "lastUpdated": "2026-11-13",
+                    "viewCount": 3789
+                  },
+                  {
+                    "id": "KB-032",
+                    "title": "Cancellation window",
+                    "content": "You can cancel until the warehouse starts preparing the shipment. After that point, cancellation is unavailable.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Cancellation",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 96,
+                    "createdDate": "2026-07-29",
+                    "lastUpdated": "2026-10-27",
+                    "viewCount": 391
+                  },
+                  {
+                    "id": "KB-033",
+                    "title": "Getting a receipt",
+                    "content": "Use a desktop browser to open your purchase history and find the invoice for the relevant order.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Order history",
+                      "Receipts"
+                    ],
+                    "relevanceScore": 77,
+                    "createdDate": "2026-08-19",
+                    "lastUpdated": "2026-12-10",
+                    "viewCount": 894
+                  },
+                  {
+                    "id": "KB-034",
+                    "title": "Reaching support",
+                    "content": "Customer support is available around the clock by phone or live chat.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Customer support",
+                      "Contact details"
                     ],
                     "relevanceScore": 95,
-                    "createdDate": "2026-04-22",
-                    "lastUpdated": "2026-11-21",
-                    "viewCount": 1976
+                    "createdDate": "2026-07-10",
+                    "lastUpdated": "2026-11-23",
+                    "viewCount": 1397
+                  },
+                  {
+                    "id": "KB-035",
+                    "title": "Restock alerts",
+                    "content": "On the unavailable item's page, enter your email address and request an alert when stock returns.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Notifications",
+                      "Availability"
+                    ],
+                    "relevanceScore": 76,
+                    "createdDate": "2026-05-31",
+                    "lastUpdated": "2026-11-06",
+                    "viewCount": 1900
+                  },
+                  {
+                    "id": "KB-036",
+                    "title": "Shopping without signing in",
+                    "content": "Guest checkout is available for standard purchases. Sign in for restricted products or recurring deliveries.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Checkout",
+                      "Sign-in"
+                    ],
+                    "relevanceScore": 94,
+                    "createdDate": "2026-04-21",
+                    "lastUpdated": "2026-10-20",
+                    "viewCount": 2403
+                  },
+                  {
+                    "id": "KB-037",
+                    "title": "Submitting a purchase",
+                    "content": "Choose a size and quantity, then add the product to your basket. At checkout, check the delivery address, payment method and total before confirming. Watch for confirmation and tracking emails.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Checkout",
+                      "Order tracking"
+                    ],
+                    "relevanceScore": 75,
+                    "createdDate": "2026-05-12",
+                    "lastUpdated": "2026-12-03",
+                    "viewCount": 2906
+                  },
+                  {
+                    "id": "KB-038",
+                    "title": "Tax on discounted purchases",
+                    "content": "Local tax rules determine how a discount affects the amount subject to sales tax.",
+                    "category": "Purchases",
+                    "tags": [
+                      "Discounts",
+                      "Taxes"
+                    ],
+                    "relevanceScore": 93,
+                    "createdDate": "2026-09-16",
+                    "lastUpdated": "2026-11-16",
+                    "viewCount": 3409
+                  },
+                  {
+                    "id": "KB-039",
+                    "title": "Adjusting the next shipment",
+                    "content": "Explains how to change products, move a delivery date, adjust the interval or skip one shipment.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Delivery schedule"
+                    ],
+                    "relevanceScore": 74,
+                    "createdDate": "2026-08-07",
+                    "lastUpdated": "2026-10-30",
+                    "viewCount": 3912
+                  },
+                  {
+                    "id": "KB-040",
+                    "title": "How recurring purchases work",
+                    "content": "Introduces scheduled deliveries, potential savings and options for managing repeat purchases.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Discounts"
+                    ],
+                    "relevanceScore": 92,
+                    "createdDate": "2026-08-28",
+                    "lastUpdated": "2026-12-13",
+                    "viewCount": 514
+                  },
+                  {
+                    "id": "KB-041",
+                    "title": "Setting up a delivery schedule",
+                    "content": "Covers selecting eligible products and choosing how often they should arrive.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Delivery schedule"
+                    ],
+                    "relevanceScore": 73,
+                    "createdDate": "2026-07-19",
+                    "lastUpdated": "2026-11-26",
+                    "viewCount": 1017
+                  },
+                  {
+                    "id": "KB-042",
+                    "title": "Stopping repeat orders",
+                    "content": "Describes how to end future deliveries through account settings and when skipping a single shipment may be enough.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Cancellation"
+                    ],
+                    "relevanceScore": 91,
+                    "createdDate": "2026-06-09",
+                    "lastUpdated": "2026-11-09",
+                    "viewCount": 1520
+                  },
+                  {
+                    "id": "KB-043",
+                    "title": "Following a refund",
+                    "content": "Covers checking return progress in the app, identifying outstanding steps and estimating refund timing by payment method.",
+                    "category": "Returns",
+                    "tags": [
+                      "Refunds",
+                      "Return status"
+                    ],
+                    "relevanceScore": 72,
+                    "createdDate": "2026-04-30",
+                    "lastUpdated": "2026-10-23",
+                    "viewCount": 2023
+                  },
+                  {
+                    "id": "KB-044",
+                    "title": "Return eligibility",
+                    "content": "Outlines which purchases qualify, special rules for restricted goods, prepaid shipping and available refund methods.",
+                    "category": "Returns",
+                    "tags": [
+                      "Refunds",
+                      "Returns"
+                    ],
+                    "relevanceScore": 90,
+                    "createdDate": "2026-05-21",
+                    "lastUpdated": "2026-12-06",
+                    "viewCount": 2526
+                  },
+                  {
+                    "id": "KB-045",
+                    "title": "Sending an item back",
+                    "content": "Explains how to begin a return in the app, arrange prepaid shipping and get help from support.",
+                    "category": "Returns",
+                    "tags": [
+                      "Returns",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 71,
+                    "createdDate": "2026-09-25",
+                    "lastUpdated": "2026-11-19",
+                    "viewCount": 3029
                   }
                 ]
               }

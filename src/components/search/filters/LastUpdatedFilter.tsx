@@ -1,3 +1,5 @@
+/* Lets users select or clear a date range for the last article update. */
+
 import { DatePickerInput } from "@mantine/dates";
 import type { JSX } from "react";
 import { Icon } from "../../shared/Icon";

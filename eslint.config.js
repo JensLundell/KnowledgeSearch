@@ -1,3 +1,5 @@
+/* Configures TypeScript linting and enforces explicit type annotations. */
+
 import parser from "@typescript-eslint/parser";
 import ts from "typescript";
 
@@ -60,7 +62,7 @@ const explicitAnnotations = {
 
 export default [
   {
-    files: ["src/**/*.{ts,tsx}", "vite.config.ts"],
+    files: ["src/**/*.{ts,tsx}", "vite.config.ts", "e2e/**/*.ts", "playwright.config.ts"],
     languageOptions: { parser },
     plugins: {
       local: { rules: { "explicit-annotations": explicitAnnotations } },

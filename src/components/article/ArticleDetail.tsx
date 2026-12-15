@@ -1,7 +1,10 @@
+/* Displays the full article and its metadata and moves focus to the title when opened. */
+
 import { CloseButton, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import type { JSX, RefObject } from "react";
-import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount, type Article } from "../../api/articleApi";
+import type { Article } from "../../services/interfaces/articleService";
+import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount } from "./articleFormatting";
 import { ARTICLE_DETAIL_ID, ArticleTags } from "../search/ArticleResults";
 
 const ARTICLE_DETAIL_HEADING_ID: string = "article-detail-title";

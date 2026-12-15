@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "npm run lint && tsc && vp build",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" vite.config.ts",
+    "test": "vp test run",
+    "test:coverage": "vp test run --coverage",
+    "build": "npm run lint && tsc && npm run test:coverage && vp build",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" vite.config.ts \"e2e/**/*.ts\" playwright.config.ts",
     "preview": "vp preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@mantine/core": "9.8.0",
@@ -19,14 +22,20 @@
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/parser": "^8",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "5.0.1",
     "eslint": "^10",
+    "jsdom": "^31.3.0",
     "typescript": "6.0.2",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "vitest": "5.0.1"
   },
   "resolutions": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.0.0"

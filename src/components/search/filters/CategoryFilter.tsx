@@ -1,3 +1,5 @@
+/* Lets users restrict results to one category or include all categories. */
+
 import { NativeSelect } from "@mantine/core";
 import type { ChangeEvent, JSX } from "react";
 

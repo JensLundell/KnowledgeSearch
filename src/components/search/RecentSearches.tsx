@@ -1,3 +1,5 @@
+/* Shows saved searches or example queries and lets users run them again. */
+
 import { Group, Paper, Title, UnstyledButton } from "@mantine/core";
 import { useId, type JSX } from "react";
 import { Icon } from "../shared/Icon";
