@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Knowledge Search API | Jens Lundell</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css">
+    <style>
+      body { margin: 0; background: #fff; }
+      .spec { padding: 14px 20px; background: #123552; color: white; font: 16px/1.5 system-ui, sans-serif; }
+      .spec a { color: white; text-underline-offset: 3px; }
+      #error { padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <header class="spec">
+      <a href="./Knowledge-Search-OpenAPI.json" download>Download OpenAPI JSON</a>
+    </header>
+    <main id="swagger-ui"></main>
+    <p id="error" role="alert" hidden></p>
+    <noscript>Enable JavaScript to view the interactive documentation.</noscript>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"></script>
+    <script>
+      if (typeof SwaggerUIBundle === "function") {
+        SwaggerUIBundle({
+          url: "./Knowledge-Search-OpenAPI.json",
+          dom_id: "#swagger-ui",
+          deepLinking: true,
+          supportedSubmitMethods: [],
+          validatorUrl: null
+        });
+      } else {
+        const error = document.getElementById("error");
+        error.textContent = "Swagger UI could not load. Check your network connection or download the specification above.";
+        error.hidden = false;
+      }
+    </script>
+  </body>
+</html>

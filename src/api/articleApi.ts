@@ -32,7 +32,6 @@ export const defaultOptions: SearchOptions = {
   sort: SortOrder.Relevance,
 };
 
-export const categories: string[] = ["Account & Access", "Billing", "Orders", "Technical Support"];
 export const ARTICLE_PARAGRAPH_SEPARATOR: string = "\n\n";
 
 const ARTICLE_LOCALE: string = "en-US";
@@ -166,12 +165,7 @@ const sortResults: Record<SortOrder, (a: Article, b: Article) => number> = {
   [SortOrder.Popularity]: (a: Article, b: Article): number => b.viewCount - a.viewCount,
 };
 
-export type ArticleSearchResult = {
-  articles: Article[];
-  availableTags: string[];
-};
-
-export async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<ArticleSearchResult> {
+export async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<Article[]> {
   const articles: Article[] = await loadArticles(signal, MOCK_SEARCH_LATENCY_MS);
 
   if (failNextSearch) {
@@ -181,17 +175,13 @@ export async function searchArticles(query: string, options: SearchOptions, sign
 
   const { from, to, tags }: SearchOptions = options;
   const selectedTags: string[] = tags.map((tag: string): string => tag.trim().toLowerCase());
-  const results: Article[] = matchingArticles(articles, query)
+  return matchingArticles(articles, query)
     .filter(({ category, lastUpdated, tags: articleTags }: Article): boolean =>
       (!options.category || category === options.category) &&
       selectedTags.every((tag: string): boolean => articleTags.some((articleTag: string): boolean => articleTag.toLowerCase() === tag)) &&
       (!from || !to || (lastUpdated >= from && lastUpdated <= to)),
     )
     .sort(sortResults[options.sort]);
-  const availableTags: string[] = [...new Set(articles.flatMap(({ tags }: Article): string[] => tags))]
-    .sort((a: string, b: string): number => a.localeCompare(b));
-
-  return { articles: results, availableTags };
 }
 
 export async function suggestArticles(query: string, signal: AbortSignal): Promise<string[]> {

@@ -111,6 +111,27 @@ body {
   color: var(--text-muted);
 }
 
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  font: inherit;
+}
+
+.filter-chevron {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+.filter-toggle[aria-expanded="true"] .filter-chevron {
+  transform: rotate(90deg);
+}
+
+.filter-body {
+  padding-top: 14px;
+}
+
 .small-heading {
   font-size: 15px;
   font-weight: 650;
@@ -136,26 +157,6 @@ body {
 
 .filter-grid select {
   min-width: 0;
-}
-
-.category-field {
-  position: relative;
-}
-
-.category-field label {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 8px;
-  inset-inline-start: 12px;
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.2;
-  pointer-events: none;
-}
-
-.category-field select {
-  height: 63px;
-  padding-top: 16px;
 }
 
 .results-layout {
