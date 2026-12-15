@@ -1,41 +1,8 @@
-export type Article = {
-  id: string;
-  title: string;
-  content: string;
-  category: string;
-  tags: string[];
-  relevanceScore: number;
-  createdDate: string;
-  lastUpdated: string;
-  viewCount: number;
-};
+/* Loads and validates mock articles, ranks and filters matches, and suggests article titles. */
 
-export enum SortOrder {
-  Relevance = "relevance",
-  Date = "date",
-  Popularity = "popularity",
-}
+import { createMockEndpoints, type MockEndpoints } from "./mockEndpoints";
+import { SortOrder, type Article, type IArticleService, type SearchOptions } from "../interfaces/articleService";
 
-export type SearchOptions = {
-  category: string;
-  tags: string[];
-  from: string;
-  to: string;
-  sort: SortOrder;
-};
-
-export const defaultOptions: SearchOptions = {
-  category: "",
-  tags: [],
-  from: "",
-  to: "",
-  sort: SortOrder.Relevance,
-};
-
-export const ARTICLE_PARAGRAPH_SEPARATOR: string = "\n\n";
-
-const ARTICLE_LOCALE: string = "en-US";
-const ARTICLES_ENDPOINT: string = "api/articles.json";
 const MOCK_ERROR_QUERY_PARAM: string = "mockError";
 const MOCK_ERROR_ENABLED: string = "1";
 const MOCK_SEARCH_LATENCY_MS: number = 360;
@@ -52,27 +19,6 @@ const SEARCH_TERM_WEIGHT: { title: number; keywords: number; body: number; noMat
 const MAX_RELEVANCE_SCORE: number = 100;
 const QUERY_RELEVANCE_SHARE: number = 0.75;
 const BASE_RELEVANCE_SHARE: number = 1 - QUERY_RELEVANCE_SHARE;
-
-const dateFormatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(ARTICLE_LOCALE, {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const viewCountFormatter: Intl.NumberFormat = new Intl.NumberFormat(ARTICLE_LOCALE);
-
-export function formatViewCount(value: number): string {
-  return viewCountFormatter.format(value);
-}
-
-export function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value));
-}
-
-// A reproducible, one-time failure for exercising the retry flow.
-let failNextSearch: boolean =
-  new URLSearchParams(window.location.search).get(MOCK_ERROR_QUERY_PARAM) === MOCK_ERROR_ENABLED;
 
 function isArticleDate(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value));
@@ -94,8 +40,7 @@ function isArticle(value: unknown): value is Article {
     typeof article.viewCount === "number" && Number.isFinite(article.viewCount);
 }
 
-async function fetchArticles(signal: AbortSignal): Promise<Article[]> {
-  const url: string = `${import.meta.env.BASE_URL}${ARTICLES_ENDPOINT}`;
+async function fetchArticles(url: string, signal: AbortSignal): Promise<Article[]> {
   const response: Response = await fetch(url, {
     headers: { Accept: "application/json" },
     signal,
@@ -112,23 +57,23 @@ async function fetchArticles(signal: AbortSignal): Promise<Article[]> {
   return data;
 }
 
-async function loadArticles(signal: AbortSignal, latency: number): Promise<Article[]> {
+async function loadArticles(url: string, signal: AbortSignal, latency: number): Promise<Article[]> {
   await new Promise<void>((resolve: (value: void | PromiseLike<void>) => void, reject: (reason: unknown) => void): void => {
     signal.throwIfAborted();
-    const timer: number = window.setTimeout((): void => {
+    const timer: ReturnType<typeof setTimeout> = setTimeout((): void => {
       signal.removeEventListener("abort", abort);
       resolve();
     }, latency);
 
     function abort(): void {
-      window.clearTimeout(timer);
+      clearTimeout(timer);
       reject(signal.reason);
     }
 
     signal.addEventListener("abort", abort, { once: true });
   });
 
-  return fetchArticles(signal);
+  return fetchArticles(url, signal);
 }
 
 function matchingArticles(articles: Article[], query: string): Article[] {
@@ -165,29 +110,37 @@ const sortResults: Record<SortOrder, (a: Article, b: Article) => number> = {
   [SortOrder.Popularity]: (a: Article, b: Article): number => b.viewCount - a.viewCount,
 };
 
-export async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<Article[]> {
-  const articles: Article[] = await loadArticles(signal, MOCK_SEARCH_LATENCY_MS);
+export function createArticleService(endpoints: MockEndpoints = createMockEndpoints()): IArticleService {
+  // A reproducible, one-time failure for exercising the retry flow.
+  let failNextSearch: boolean =
+    new URLSearchParams(globalThis.location?.search).get(MOCK_ERROR_QUERY_PARAM) === MOCK_ERROR_ENABLED;
 
-  if (failNextSearch) {
-    failNextSearch = false;
-    throw new Error("The mock search service is temporarily unavailable.");
+  async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<Article[]> {
+    const articles: Article[] = await loadArticles(endpoints.articles, signal, MOCK_SEARCH_LATENCY_MS);
+
+    if (failNextSearch) {
+      failNextSearch = false;
+      throw new Error("The mock search service is temporarily unavailable.");
+    }
+
+    const { from, to, tags }: SearchOptions = options;
+    const selectedTags: string[] = tags.map((tag: string): string => tag.trim().toLowerCase());
+    return matchingArticles(articles, query)
+      .filter(({ category, lastUpdated, tags: articleTags }: Article): boolean =>
+        (!options.category || category === options.category) &&
+        selectedTags.every((tag: string): boolean => articleTags.some((articleTag: string): boolean => articleTag.toLowerCase() === tag)) &&
+        (!from || !to || (lastUpdated >= from && lastUpdated <= to)),
+      )
+      .sort(sortResults[options.sort]);
   }
 
-  const { from, to, tags }: SearchOptions = options;
-  const selectedTags: string[] = tags.map((tag: string): string => tag.trim().toLowerCase());
-  return matchingArticles(articles, query)
-    .filter(({ category, lastUpdated, tags: articleTags }: Article): boolean =>
-      (!options.category || category === options.category) &&
-      selectedTags.every((tag: string): boolean => articleTags.some((articleTag: string): boolean => articleTag.toLowerCase() === tag)) &&
-      (!from || !to || (lastUpdated >= from && lastUpdated <= to)),
-    )
-    .sort(sortResults[options.sort]);
-}
+  async function suggestArticles(query: string, signal: AbortSignal): Promise<string[]> {
+    const articles: Article[] = await loadArticles(endpoints.articles, signal, MOCK_SUGGESTION_LATENCY_MS);
+    return matchingArticles(articles, query)
+      .sort(sortResults[SortOrder.Relevance])
+      .slice(0, MAX_SUGGESTIONS)
+      .map(({ title }: Article): string => title);
+  }
 
-export async function suggestArticles(query: string, signal: AbortSignal): Promise<string[]> {
-  const articles: Article[] = await loadArticles(signal, MOCK_SUGGESTION_LATENCY_MS);
-  return matchingArticles(articles, query)
-    .sort(sortResults[SortOrder.Relevance])
-    .slice(0, MAX_SUGGESTIONS)
-    .map(({ title }: Article): string => title);
+  return { searchArticles, suggestArticles };
 }

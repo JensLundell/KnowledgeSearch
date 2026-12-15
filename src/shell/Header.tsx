@@ -1,14 +1,16 @@
-import { Group, Text } from "@mantine/core";
+/* Displays the company branding and placeholder toolbar controls shared across pages. */
+
+import { Group } from "@mantine/core";
 import type { JSX } from "react";
 import { Icon } from "../components/shared/Icon";
 
 export function Header(): JSX.Element {
   return (
     <header className="workspace-header">
-      <Group className="header-inner" justify="space-between" wrap="nowrap">
-        <Group gap={12} wrap="nowrap">
-          <span className="brand-icon"><Icon name="book" size={20} /></span>
-          <Text className="brand-name">Knowledge</Text>
+      <Group className="header-inner" gap="xs" justify="space-between" wrap="nowrap">
+        <Group className="header-brand" gap="xs" wrap="nowrap">
+          <img className="brand-icon" src="/favicon.svg" alt="" />
+          <img className="brand-wordmark" src="/knowledge-wordmark.svg" alt="Knowledge Inc." />
         </Group>
         <Group gap={17} wrap="nowrap" className="utility-icons">
           <span role="img" aria-label="Search"><Icon name="search" /></span>

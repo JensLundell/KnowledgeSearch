@@ -1,3 +1,5 @@
+# Keeps dependencies, local settings, caches, and generated output out of Git.
+
 # Logs
 logs
 *.log
@@ -124,3 +126,8 @@ dist
 .pnp.*
 
 .DS_Store
+
+# Playwright reports, traces and screenshots
+/playwright-report/
+/test-results/
+/blob-report/

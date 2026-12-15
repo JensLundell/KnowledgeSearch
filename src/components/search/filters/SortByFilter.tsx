@@ -1,6 +1,8 @@
+/* Lets users order results by relevance, last update, or view count. */
+
 import { NativeSelect } from "@mantine/core";
 import type { ChangeEvent, JSX } from "react";
-import { SortOrder } from "../../../api/articleApi";
+import { SortOrder } from "../../../services/interfaces/articleService";
 
 const sortOptions: { value: SortOrder; label: string }[] = [
   { value: SortOrder.Relevance, label: "Relevance" },

@@ -14,7 +14,7 @@ The React app reads three static JSON files without authentication. The browser 
 | --- | --- | --- |
 | GET `/api/pages/{pageId}.json` | Loads the visible sections and filters for `knowledge-search` at startup | GET `/pages/{pageId}` |
 | GET `/api/list-of-values.json` | Populates category and tag choices independently of the search results | GET `/list-of-values` |
-| GET `/api/articles.json` | Searches 10 sample articles, suggests titles and displays the selected article from memory | GET `/suggestions`, POST `/search` and GET `/articles/{articleId}` |
+| GET `/api/articles.json` | Searches 45 support summaries, suggests titles and displays the selected article from memory | GET `/suggestions`, POST `/search` and GET `/articles/{articleId}` |
 
 Every whitespace-separated term must match somewhere in the title, category, tags or content, ignoring case. The browser saves the last five distinct searches. To test error recovery, append `?mockError=1` to the demo URL and select **Try again** after the first search fails.
 

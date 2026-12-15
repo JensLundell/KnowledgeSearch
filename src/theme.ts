@@ -1,3 +1,5 @@
+/* Sets the default typography, primary color, and corner radius for Mantine components. */
+
 import { createTheme, type MantineThemeOverride } from "@mantine/core";
 
 const fontFamily: string = '"Segoe UI", system-ui, sans-serif';

@@ -1,11 +1,12 @@
+/* Renders a named SVG icon at the requested size. */
+
 import type { JSX } from "react";
 
-type IconName = "book" | "search" | "bell" | "help" | "profile" | "filter" | "file" | "clock" | "arrow" | "eye" | "calendar";
+type IconName = "search" | "bell" | "help" | "profile" | "filter" | "file" | "clock" | "arrow" | "eye" | "calendar";
 
 type IconProps = { name: IconName; size?: number };
 
 const paths: Record<IconName, JSX.Element> = {
-  book: <><path d="M12 6a6 6 0 0 0-5-2H3v14h4a6 6 0 0 1 5 2 6 6 0 0 1 5-2h4V4h-4a6 6 0 0 0-5 2z" /><path d="M12 6v14" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>,
   bell: <><path d="M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 20h4" /></>,
   help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.4M12 16.7h.01" /></>,

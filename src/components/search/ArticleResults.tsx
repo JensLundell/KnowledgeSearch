@@ -1,7 +1,10 @@
+/* Renders result previews and handles loading, empty, and error states with a retry action. */
+
 import { Alert, Badge, Button, Group, Paper, Progress, Skeleton, Stack, Text, Title, UnstyledButton } from "@mantine/core";
 import { memo, useId } from "react";
-import type { JSX, MouseEvent, NamedExoticComponent, Ref } from "react";
-import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount, type Article } from "../../api/articleApi";
+import type { JSX, NamedExoticComponent, Ref } from "react";
+import type { Article } from "../../services/interfaces/articleService";
+import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount } from "../article/articleFormatting";
 import { Icon } from "../shared/Icon";
 
 const RESULTS_LOADING_ROWS: number[] = [1, 2, 3];
@@ -26,11 +29,12 @@ type ArticleResultsProps = {
   headingRef?: Ref<HTMLHeadingElement>;
   onRetry: () => void;
   selectedArticleId?: string;
-  onOpen: (article: Article, trigger: HTMLButtonElement) => void;
+  selectedButtonRef?: Ref<HTMLButtonElement>;
+  onOpen: (article: Article) => void;
 };
 
 export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(function ArticleResults({
-  articles, query, error, selectedArticleId, headingRef, onOpen, onRetry,
+  articles, query, error, selectedArticleId, headingRef, selectedButtonRef, onOpen, onRetry,
 }: ArticleResultsProps): JSX.Element {
   const headingId: string = useId();
   const loading: boolean = articles === undefined;
@@ -84,9 +88,10 @@ export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(fu
                   <Text component="div" className="article-id">{article.id}</Text>
                   <Title order={3} className="result-title">
                     <UnstyledButton
+                      ref={article.id === selectedArticleId ? selectedButtonRef : undefined}
                       aria-current={article.id === selectedArticleId || undefined}
                       aria-controls={article.id === selectedArticleId ? ARTICLE_DETAIL_ID : undefined}
-                      onClick={(event: MouseEvent<HTMLButtonElement>): void => onOpen(article, event.currentTarget)}
+                      onClick={(): void => onOpen(article)}
                     >
                       {article.title}
                     </UnstyledButton>

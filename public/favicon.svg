@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Knowledge search</title>
+  <rect width="48" height="48" rx="10" fill="#ffdc36"/>
+  <g stroke="#18243a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="hemisphere">
+      <path fill="#fff4b8" d="M21 11C21 4 11 4 11 11C6 11 4 17 7 21C3 25 5 31 10 32C10 40 21 40 21 33Z"/>
+      <path fill="none" d="M11 11Q11 15 15 15M10 32Q10 27 14 27"/>
+    </g>
+    <use href="#hemisphere" transform="translate(42 0) scale(-1 1)"/>
+    <path d="M36 36L42 42" stroke-width="5"/>
+    <circle cx="30" cy="30" r="9" fill="#7dd3fc" stroke-width="4"/>
+    <path d="M26 30Q26 26 30 26" fill="none" stroke="white" stroke-width="2.5"/>
+  </g>
+</svg>

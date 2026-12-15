@@ -1,3 +1,5 @@
+/* Suggests available tags and reports changes to the selected tags. */
+
 import { TagsInput } from "@mantine/core";
 import type { JSX } from "react";
 
