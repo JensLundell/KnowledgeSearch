@@ -14,8 +14,8 @@ const ArticleDetail: LazyExoticComponent<typeof import("../article/ArticleDetail
   lazy((): Promise<typeof import("../article/ArticleDetail")> => import("../article/ArticleDetail"));
 
 const TOTAL_PANE_PERCENT: number = 100;
-const RESULTS_PANE_DEFAULT_PERCENT: number = 57;
-const RESULTS_PANE_MIN_PERCENT: number = 39;
+const RESULTS_PANE_DEFAULT_PERCENT: number = TOTAL_PANE_PERCENT / 3;
+const RESULTS_PANE_MIN_PERCENT: number = 30;
 const RESULTS_PANE_MAX_PERCENT: number = 66;
 const RESULTS_WITH_HISTORY_PERCENT: number = 74;
 const SPLITTER_KEYBOARD_STEP_PERCENT: number = 2;

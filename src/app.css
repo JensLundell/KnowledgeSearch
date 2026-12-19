@@ -1,6 +1,7 @@
 /* Styles the search workspace, including responsive layouts for results and article details. */
 
 :root {
+  --workspace-max-width: 1920px;
   --text-primary: #18243a;
   --text-secondary: #35445a;
   --text-muted: #526176;
@@ -22,7 +23,7 @@ body {
 
 .header-inner {
   min-height: 65px;
-  max-width: 1440px;
+  max-width: var(--workspace-max-width);
   margin: 0 auto;
   padding-inline: clamp(18px, 4vw, 52px);
 }
@@ -55,7 +56,7 @@ body {
 }
 
 .workspace {
-  max-width: 1320px;
+  max-width: var(--workspace-max-width);
   margin: 0 auto;
   padding: 35px clamp(18px, 4vw, 52px) 60px;
 }
