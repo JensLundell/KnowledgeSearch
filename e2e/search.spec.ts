@@ -3,28 +3,30 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { KnowledgeSearchPage } from "./pages/knowledgeSearchPage";
 
-const refundTitles: string[] = ["Following a refund", "Return eligibility", "Missing deliveries"];
+const refundTitles: string[] = [
+  "Donate or discard refunded items", "Return policy", "Return status", "Lost package", "Donate an eGift card",
+];
 
 test("shows the complete local library in default order", async ({ page }: { page: Page }): Promise<void> => {
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
   await expect(page.getByRole("heading", { name: "Knowledge Article Search" })).toBeVisible();
   await expect(search.results.getByRole("status")).toHaveText(`${KnowledgeSearchPage.librarySize} articles`);
   await expect(search.titles).toHaveCount(KnowledgeSearchPage.librarySize);
-  await expect(search.titles.last()).toHaveText("Senior and military savings");
+  await expect(search.titles.last()).toHaveText("Senior and military discounts");
 });
 
 test("ranks matches and narrows results using all search terms", async ({ page }: { page: Page }): Promise<void> => {
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
   await search.search("  ReFuNd  ");
   await expect(search.titles).toHaveText(refundTitles);
-  await search.search("refund missing");
-  await expect(search.titles).toHaveText(["Missing deliveries"]);
+  await search.search("refund paypal");
+  await expect(search.titles).toHaveText(["Return status"]);
 });
 
 test("selects an autocomplete suggestion with the keyboard", async ({ page }: { page: Page }): Promise<void> => {
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
-  const title: string = "Recovering access";
-  await search.query.fill("reset");
+  const title: string = "Find product details and support";
+  await search.query.fill("warranty");
   await expect(page.getByRole("option", { name: title })).toBeVisible();
   await search.query.press("ArrowDown");
   await search.query.press("Enter");

@@ -3,7 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 export class KnowledgeSearchPage {
-  static readonly librarySize: number = 45;
+  static readonly librarySize: number = 102;
 
   readonly query: Locator;
   readonly results: Locator;

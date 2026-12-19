@@ -30,7 +30,7 @@ Open the **Local** URL printed by Vite. Press **Ctrl+C** in the terminal to stop
 - Open an article title to read the full article in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
 - Add `?mockError=1` to the local URL to make the first search request fail. Select **Try again** to recover.
 
-Local mode loads 45 entries across eight categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library.json` and uses its summary as the article text. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
+Local mode loads 102 entries across 11 categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library-Full.json`. The summary forms the first paragraph of `content` for the search preview. The detail pane also displays the full article and preserves line breaks in instructions. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
 
 By default, the category and tag choices come from `GET /api/list-of-values.json`. Edit `public/api/list-of-values.json` to change the choices.
 

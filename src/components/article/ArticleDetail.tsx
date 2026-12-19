@@ -40,7 +40,7 @@ export default function ArticleDetail({ article, onClose }: ArticleDetailProps):
           <Text size="xs" c="dimmed">{formatViewCount(article.viewCount)} views</Text>
         </Group>
         {article.content.split(ARTICLE_PARAGRAPH_SEPARATOR).map((paragraph: string): JSX.Element => (
-          <Text key={paragraph} size="sm" lh={1.65}>{paragraph}</Text>
+          <Text key={paragraph} size="sm" lh={1.65} style={{ whiteSpace: "pre-line" }}>{paragraph}</Text>
         ))}
       </Stack>
     </Paper>

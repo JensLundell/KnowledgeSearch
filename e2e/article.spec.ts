@@ -3,16 +3,19 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { KnowledgeSearchPage } from "./pages/knowledgeSearchPage";
 
-const refundTitle: string = "Following a refund";
-const returnTitle: string = "Return eligibility";
+const refundTitle: string = "Return status";
+const returnTitle: string = "Return policy";
 
 test("resizes the article pane, switches articles and restores focus on close", async ({ page }: { page: Page }): Promise<void> => {
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
   await search.search("refund");
-  await expect(search.titles).toHaveCount(3);
+  const instructions: string = "Select View return details";
+  await expect(search.titles).toHaveCount(5);
+  await expect(search.results).toContainText("Monitor return progress");
+  await expect(search.results).not.toContainText(instructions);
   await search.result(refundTitle).click();
   await expect(search.article.getByRole("heading", { name: refundTitle })).toBeFocused();
-  await expect(search.article).toContainText("checking return progress");
+  await expect(search.article).toContainText(instructions);
 
   const width: () => Promise<number> = (): Promise<number> =>
     search.article.evaluate((element: HTMLElement): number => element.clientWidth);
@@ -33,8 +36,8 @@ test("returns focus to the results heading when the selected article disappears"
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
   await search.result(refundTitle).click();
   await expect(search.article).toBeVisible();
-  await search.search("reset");
-  await expect(search.titles).toHaveText(["Recovering access"]);
+  await search.search("warranty");
+  await expect(search.titles).toHaveText(["Find product details and support"]);
   await search.closeArticle();
   await expect(search.results.getByRole("heading", { name: "Search results" })).toBeFocused();
 });
@@ -43,8 +46,8 @@ test("stacks the article below the results on a phone without horizontal scrolli
   const phone: { width: number; height: number } = { width: 390, height: 844 };
   await page.setViewportSize(phone);
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
-  await search.search("reset");
-  await expect(search.titles).toHaveText(["Recovering access"]);
+  await search.search("warranty");
+  await expect(search.titles).toHaveText(["Find product details and support"]);
   await search.titles.first().click();
   await expect(search.article).toBeInViewport();
   await expect(search.divider).toBeHidden();
