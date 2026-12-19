@@ -20,8 +20,6 @@ const RESULTS_PANE_MAX_PERCENT: number = 66;
 const RESULTS_WITH_HISTORY_PERCENT: number = 74;
 const SPLITTER_KEYBOARD_STEP_PERCENT: number = 2;
 
-const exampleQueries: string[] = ["Password reset", "Refund", "Order tracking"];
-
 export type KnowledgeSearchProps = KnowledgeSearchOptions & {
   title?: string;
   description?: string;
@@ -126,7 +124,7 @@ export function KnowledgeSearch({
               </Suspense>
             )}
             {showRecentSearches && (
-              <RecentSearches history={vm.history} exampleQueries={exampleQueries} onSearch={vm.submitSearch} />
+              <RecentSearches history={vm.history} onSearch={vm.rerunSearch} />
             )}
           </Splitter.Pane>
         )}

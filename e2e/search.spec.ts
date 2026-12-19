@@ -45,6 +45,43 @@ test("recovers from an empty result by clearing the query", async ({ page }: { p
   await expect(search.titles).toHaveCount(KnowledgeSearchPage.librarySize);
 });
 
+test("restores the same query with and without saved options after reload", async ({ page }: { page: Page }): Promise<void> => {
+  await page.clock.setFixedTime(new Date("2026-11-15T12:00:00Z"));
+  const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
+  const sort: Locator = page.getByLabel("Sort by");
+  const dates: Locator = page.getByLabel("Last updated", { exact: true });
+  const saved: Locator = search.history.getByRole("button");
+  await search.search("return");
+  await search.category.selectOption("Returns");
+  await search.tags.fill("Shipping");
+  await search.tags.press("Enter");
+  await dates.click();
+  await page.getByLabel("18 November 2026", { exact: true }).click();
+  await page.getByLabel("21 November 2026", { exact: true }).click();
+  await sort.selectOption({ label: "Most viewed" });
+  const range: string = await dates.innerText();
+  await search.search("return");
+  await expect(saved).toHaveCount(2);
+  await page.reload();
+
+  const filtered: Locator = saved.filter({ hasText: "Category: Returns" });
+  await expect(filtered).toContainText("Tags: Shipping");
+  await expect(filtered).toContainText("Most viewed");
+  await filtered.click();
+  await expect(search.query).toHaveValue("return");
+  await expect(search.category).toHaveValue("Returns");
+  const filters: Locator = page.getByRole("region", { name: "Search options" });
+  await expect(filters.getByText("Shipping", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(dates).toHaveText(range);
+  await expect(sort).toHaveValue("popularity");
+  await expect(search.titles).toHaveText(["Start a return"]);
+
+  await search.history.getByRole("button", { name: "return", exact: true }).click();
+  await expect(search.reset).toBeDisabled();
+  await expect(saved).toHaveCount(2);
+  await expect(saved.first()).toHaveText("return");
+});
+
 test("keeps five distinct queries across reloads and reruns a saved search", async ({ page }: { page: Page }): Promise<void> => {
   const search: KnowledgeSearchPage = await KnowledgeSearchPage.open(page);
   const saved: Locator = search.history.getByRole("button");

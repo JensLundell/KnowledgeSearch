@@ -6,6 +6,7 @@ import type { SearchFilterValues } from "../../services/interfaces/listOfValuesS
 import type { SearchOptionsVisibility } from "../../services/interfaces/pageConfigurationService";
 import type { IServices } from "../../services/interfaces/services";
 import { useServices } from "../../services/useServices";
+import { hasSearchOptions } from "./searchOptions";
 
 export type SearchFiltersProps = {
   options: SearchOptions;
@@ -43,9 +44,7 @@ export function useSearchFilters({
   const [retryCount, setRetryCount]: [number, Dispatch<SetStateAction<number>>] = useState(0);
   const needsValues: boolean = visibleOptions.category || visibleOptions.tags;
   const hasHiddenOptions: boolean = Object.values(visibleOptions).includes(false);
-  const canReset: boolean = Boolean(
-    options.category || options.tags.length || options.from || options.to || options.sort !== defaultOptions.sort,
-  );
+  const canReset: boolean = hasSearchOptions(options);
 
   useEffect((): (() => void) | undefined => {
     if (!needsValues) return;

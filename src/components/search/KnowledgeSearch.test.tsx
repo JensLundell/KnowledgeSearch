@@ -87,17 +87,19 @@ it("cancels an obsolete request and ignores its late response", async (): Promis
   expect(screen.getByRole("button", { name: article.title })).toBeDefined();
 });
 
-it("replaces examples with the last five distinct searches and reruns a saved query", async (): Promise<void> => {
+it("starts with empty history, keeps the last five distinct searches and reruns a saved query", async (): Promise<void> => {
   const search: IArticleService["searchArticles"] = vi.fn().mockResolvedValue([]);
   renderSearch(search);
   const history: HTMLElement = screen.getByRole("complementary", { name: "Recent searches" });
-  expect(within(history).getByRole("button", { name: "Password reset" })).toBeDefined();
+  expect(within(history).getByText("No recent searches")).toBeDefined();
+  expect(within(history).queryAllByRole("button")).toHaveLength(0);
 
   for (const query of ["first", "second", "third", "fourth", "fifth", "sixth", " THIRD "]) {
     submit(query);
     await screen.findByRole("heading", { name: "No articles found" });
   }
 
+  expect(within(history).queryByText("No recent searches")).toBeNull();
   const items: HTMLElement[] = within(history).getAllByRole("button");
   expect(items.map((item: HTMLElement): string | null => item.textContent))
     .toEqual(["THIRD", "sixth", "fifth", "fourth", "second"]);
