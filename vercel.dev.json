@@ -1,0 +1,7 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/api/:path(.*\\.json)", "destination": "/public/api/:path" }
+  ],
+  "devCommand": "npm run dev -- --host 127.0.0.1 --port $PORT"
+}

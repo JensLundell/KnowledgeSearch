@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
+    "dev:api": "npx --yes --package=corepack@0.37.0 --package=vercel@54.0.0 vercel dev --local --listen 127.0.0.1:4381 --local-config vercel.dev.json",
     "test": "vp test run",
     "test:coverage": "vp test run --coverage",
     "build": "npm run lint && tsc && npm run test:coverage && vp build",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" vite.config.ts \"e2e/**/*.ts\" playwright.config.ts",
+    "lint": "eslint \"api/**/*.ts\" \"src/**/*.{ts,tsx}\" vite.config.ts \"e2e/**/*.ts\" playwright.config.ts",
     "preview": "vp preview",
     "typecheck": "tsc --noEmit",
     "bdd:generate": "bddgen",

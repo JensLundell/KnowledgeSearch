@@ -37,6 +37,12 @@ By default, the category and tag choices come from `GET /api/list-of-values.json
 
 The app's `listOfValuesService` shares these choices across components in the same tab for five minutes. The next lookup after expiration fetches fresh values. Reloading the page clears the in-memory cache. To change the duration, set `VITE_LIST_OF_VALUES_CACHE_SECONDS=300` in `.env.local` and restart Vite or rebuild for production. Set it to `0` to disable caching.
 
+## Run the standalone list of values API
+
+Run `npm.cmd run dev:api` on Windows or `npm run dev:api` on macOS. Open [the local endpoint](http://127.0.0.1:4381/api/v1/list-of-values) to see the categories and tags from `public/api/list-of-values.json`. The first run downloads the CLI tools. This command uses a local Vercel configuration and a pinned CLI to avoid native builder symlink errors on Windows. It requires no Vercel login.
+
+The public demo function at `GET /api/v1/list-of-values` serves mock data without authentication. It does not implement the production access controls in the OpenAPI proposal. The React app still uses its configured mock source. Use `npm run dev` for the usual frontend-only server.
+
 ## Configure a search page
 
 By default, the app fetches `GET /api/pages/knowledge-search.json` on startup. Edit the mock response in `public/api/pages/knowledge-search.json` and reload to preview changes.
