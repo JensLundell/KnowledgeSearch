@@ -3,12 +3,12 @@
 import { NativeSelect } from "@mantine/core";
 import type { ChangeEvent, JSX } from "react";
 import { SortOrder } from "../../../services/interfaces/articleService";
+import { sortLabels } from "../searchOptions";
 
-const sortOptions: { value: SortOrder; label: string }[] = [
-  { value: SortOrder.Relevance, label: "Relevance" },
-  { value: SortOrder.Date, label: "Newest first" },
-  { value: SortOrder.Popularity, label: "Most viewed" },
-];
+type SortOption = { value: SortOrder; label: string };
+const sortOptions: SortOption[] = Object.values(SortOrder).map(
+  (value: SortOrder): SortOption => ({ value, label: sortLabels[value] }),
+);
 
 export type SortByFilterProps = {
   value: SortOrder;

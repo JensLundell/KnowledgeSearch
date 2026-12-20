@@ -1,6 +1,15 @@
-/* Stubs network requests and element resize observation for browser component tests. */
+/* Stubs browser APIs and isolates tests by resetting rendered components, storage and timers. */
 
-import { beforeEach, vi } from "vite-plus/test";
+import { cleanup } from "@testing-library/react";
+import { afterEach, beforeEach, vi } from "vite-plus/test";
+
+afterEach((): void => {
+  if (typeof window !== "undefined") {
+    cleanup();
+    localStorage.clear();
+  }
+  if (vi.isFakeTimers()) vi.useRealTimers();
+});
 
 beforeEach((): void => {
   if (typeof window === "undefined") return;

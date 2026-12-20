@@ -1,6 +1,7 @@
 /* Tests cache expiry, shared request cancellation, and retries after lookup failures. */
 
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { mockJsonFetch } from "../../test/serviceMocks";
 import type { IListOfValuesService, SearchFilterValues } from "../interfaces/listOfValuesService";
 import { createListOfValuesService } from "./listOfValuesService";
 
@@ -8,10 +9,8 @@ const choices: SearchFilterValues = { categories: ["Billing"], tags: ["Refunds"]
 const cacheSetting: string = "VITE_LIST_OF_VALUES_CACHE_SECONDS";
 
 beforeEach((): void => {
-  vi.stubGlobal("fetch", vi.fn(async (): Promise<Response> => Response.json(choices)));
+  mockJsonFetch(choices);
 });
-
-afterEach((): void => { vi.useRealTimers(); });
 
 it("uses the configured lookup URL and defaults to local data when the mode is unset", async (): Promise<void> => {
   const endpointSetting: string = "VITE_API_BASE_URL";

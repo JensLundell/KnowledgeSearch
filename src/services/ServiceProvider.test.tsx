@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
 /* Verifies that consumers use the nearest provider and report a missing provider. */
 
-import { cleanup, renderHook, type RenderHookResult } from "@testing-library/react";
+import { renderHook, type RenderHookResult } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
-import { afterEach, expect, it } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import type { IServices } from "./interfaces/services";
 import { createServices } from "./serviceFactory";
 import { ServiceProvider } from "./ServiceProvider";
 import { useServices } from "./useServices";
-
-afterEach(cleanup);
 
 it("requires a provider and resolves the nearest service set", (): void => {
   expect((): void => { renderHook(useServices); }).toThrow("ServiceProvider");

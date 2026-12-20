@@ -28,9 +28,10 @@ Open the **Local** URL printed by Vite. Press **Ctrl+C** in the terminal to stop
 - Use the icon beside Search options to collapse or expand the filters. Filter by category and choose an inclusive date range from the Last updated calendar. Sort by relevance, newest first, or most viewed.
 - Under Tags, choose a suggestion or type a tag and press Enter. Results must match every selected tag.
 - Open an article title to read the full article in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
+- Results appear after submitting a search term or applying a category, tag or complete date range. Clearing the last criterion returns to the initial prompt. Sorting alone does not start a search.
 - Add `?mockError=1` to the local URL to make the first search request fail. Select **Try again** to recover.
 
-Local mode loads 45 entries across eight categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library.json` and uses its summary as the article text. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
+Local mode loads 102 entries across 11 categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library-Full.json`. The summary forms the first paragraph of `content` for the search preview. The detail pane also displays the full article and preserves line breaks in instructions. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
 
 By default, the category and tag choices come from `GET /api/list-of-values.json`. Edit `public/api/list-of-values.json` to change the choices.
 
@@ -119,7 +120,7 @@ Run `npm.cmd test` on Windows or `npm test` on macOS for a single test run. Use 
 
 ## Browser tests with Playwright
 
-The 14 tests in [e2e](e2e) cover default ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
+The 15 tests in [e2e](e2e) cover the initial prompt, ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
 
 After installing project dependencies, install Chromium once per machine and again when Playwright updates its browser version. Use the following commands from the project root.
 
@@ -127,11 +128,17 @@ After installing project dependencies, install Chromium once per machine and aga
 | --- | --- | --- |
 | Install Chromium | `npx.cmd playwright install chromium` | `npx playwright install chromium` |
 | Run all browser tests | `npm.cmd run test:e2e` | `npm run test:e2e` |
+| Run just recent searches | `npm.cmd run test:e2e -- recentSearches` | `npm run test:e2e -- recentSearches` |
+| Generate scenarios for VS Code | `npm.cmd run bdd:generate` | `npm run bdd:generate` |
 | Watch the browser | `npm.cmd run test:e2e -- --headed` | `npm run test:e2e -- --headed` |
 | Use interactive mode | `npm.cmd run test:e2e -- --ui` | `npm run test:e2e -- --ui` |
 | Open the latest report | `npx.cmd playwright show-report` | `npx playwright show-report` |
 
-In VS Code, open **Testing** with the Playwright extension installed. Run or debug a test from the list or the icon beside its declaration in a `.spec.ts` file.
+### Browser scenarios in Gherkin
+
+All browser tests are plain-English scenarios in [search](e2e/features/search.feature), [filters](e2e/features/filters.feature), [articles](e2e/features/article.feature), [page setup and recovery](e2e/features/page.feature) and [recent searches](e2e/features/recentSearches.feature). The [step definitions](e2e/steps) connect each sentence to Playwright. The [fixture](e2e/fixtures.ts) provides a fresh page object per scenario. Reuse existing steps across features when adding scenarios.
+
+`npm run test:e2e` regenerates the scenarios automatically. For VS Code, run `npm run bdd:generate` after checkout and after editing feature files or step definitions. Open **Testing**, enable the **bdd** project in the Playwright extension, then run or debug any scenario. Edit the feature and step files directly. Playwright-BDD overwrites the generated files in `.features-gen/`.
 
 Playwright starts its own Vite server on `127.0.0.1:4174` and sets `VITE_API_MODE=local` for that process. Leave the port free. Your regular dev server can stay open. Each test uses a fresh browser context. The HTML report includes screenshots and traces for failures. Git ignores these artifacts.
 

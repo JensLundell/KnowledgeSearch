@@ -1,19 +1,26 @@
 /* Checks mock routing and isolation of caches and simulated failures between service sets. */
 
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import { defaultOptions, type Article } from "./interfaces/articleService";
 import type { IServices } from "./interfaces/services";
 import { createServices } from "./serviceFactory";
+import { mockJsonFetch } from "../test/serviceMocks";
 
-afterEach((): void => {
-  vi.useRealTimers();
-});
+type ServicePair = { first: IServices; second: IServices; signal: AbortSignal };
+
+function createServicePair(): ServicePair {
+  return { first: createServices(), second: createServices(), signal: new AbortController().signal };
+}
+
+function search(services: IServices, signal: AbortSignal): Promise<Article[]> {
+  const result: Promise<Article[]> = services.articleService.searchArticles("", defaultOptions, signal);
+  vi.runAllTimers();
+  return result;
+}
 
 it("shares lookups within a service set and isolates the cache between sets", async (): Promise<void> => {
   vi.stubEnv("VITE_LIST_OF_VALUES_CACHE_SECONDS", "60");
-  const first: IServices = createServices();
-  const second: IServices = createServices();
-  const signal: AbortSignal = new AbortController().signal;
+  const { first, second, signal }: ServicePair = createServicePair();
   vi.stubGlobal("fetch", vi.fn()
     .mockResolvedValueOnce(Response.json({ categories: ["First"], tags: [] }))
     .mockResolvedValueOnce(Response.json({ categories: ["Second"], tags: [] })));
@@ -30,27 +37,19 @@ it("shares lookups within a service set and isolates the cache between sets", as
 it("keeps the simulated first-search failure local to each service set", async (): Promise<void> => {
   vi.useFakeTimers();
   vi.stubGlobal("location", { search: "?mockError=1" });
-  vi.stubGlobal("fetch", vi.fn(async (): Promise<Response> => Response.json([])));
-  const first: IServices = createServices();
-  const second: IServices = createServices();
-  const signal: AbortSignal = new AbortController().signal;
+  mockJsonFetch([]);
+  const { first, second, signal }: ServicePair = createServicePair();
 
-  function search(services: IServices): Promise<Article[]> {
-    const result: Promise<Article[]> = services.articleService.searchArticles("", defaultOptions, signal);
-    vi.runAllTimers();
-    return result;
-  }
-
-  await expect(search(first)).rejects.toThrow("temporarily unavailable");
-  await expect(search(first)).resolves.toEqual([]);
-  await expect(search(second)).rejects.toThrow("temporarily unavailable");
+  await expect(search(first, signal)).rejects.toThrow("temporarily unavailable");
+  await expect(search(first, signal)).resolves.toEqual([]);
+  await expect(search(second, signal)).rejects.toThrow("temporarily unavailable");
 });
 
 it("uses the selected article source for both search and suggestions", async (): Promise<void> => {
   vi.useFakeTimers();
   const baseUrl: string = "https://example.com/mock";
   vi.stubEnv("VITE_API_BASE_URL", baseUrl);
-  vi.stubGlobal("fetch", vi.fn(async (): Promise<Response> => Response.json([])));
+  mockJsonFetch([]);
   const signal: AbortSignal = new AbortController().signal;
 
   for (const mode of ["local", "remote-mock"]) {
@@ -58,9 +57,7 @@ it("uses the selected article source for both search and suggestions", async ():
     const services: IServices = createServices();
     const root: string = mode === "local" ? import.meta.env.BASE_URL : baseUrl + "/";
     const expectedUrl: string = root + "api/articles.json";
-    const results: Promise<Article[]> = services.articleService.searchArticles("", defaultOptions, signal);
-    vi.runAllTimers();
-    await results;
+    await search(services, signal);
     expect(fetch).toHaveBeenLastCalledWith(expectedUrl, expect.anything());
     const suggestions: Promise<string[]> = services.articleService.suggestArticles("refund", signal);
     vi.runAllTimers();

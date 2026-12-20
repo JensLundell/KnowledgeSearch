@@ -1296,55 +1296,96 @@
                 "example": {
                   "categories": [
                     "Account settings",
-                    "Billing",
+                    "Community support",
                     "Delivery",
-                    "Offers",
-                    "Products",
-                    "Purchases",
+                    "Fresh meals",
+                    "Membership",
+                    "Orders and payments",
+                    "Pet insurance",
+                    "Pharmacy and veterinary diets",
                     "Recurring orders",
-                    "Returns"
+                    "Returns",
+                    "Veterinary services"
                   ],
                   "tags": [
                     "Account access",
                     "Account removal",
                     "Account settings",
+                    "Accreditation",
                     "Addresses",
+                    "Adoption",
+                    "Appointments",
+                    "Approval",
                     "Assembly",
                     "Availability",
+                    "Benefits",
                     "Cancellation",
                     "Carriers",
                     "Checkout",
+                    "Claims",
+                    "Clinics",
                     "Contact details",
                     "Coupons",
+                    "Coverage",
                     "Customer support",
+                    "Delivery delays",
                     "Delivery fees",
+                    "Delivery instructions",
                     "Delivery schedule",
                     "Discounts",
+                    "Donations",
                     "Email",
+                    "Emergency care",
+                    "Enrollment",
+                    "Events",
+                    "Expiration",
+                    "Feeding",
                     "Food storage",
+                    "Fresh food",
                     "Gift cards",
+                    "Insurance",
                     "International",
+                    "Labels",
+                    "Locations",
+                    "Mail",
+                    "Membership",
+                    "Nonprofits",
                     "Notifications",
+                    "Order changes",
                     "Order history",
                     "Order tracking",
                     "Packaging",
                     "Password reset",
                     "Payment holds",
                     "Payments",
+                    "Pharmacy",
+                    "Pickup",
+                    "Premiums",
+                    "Prescriptions",
                     "Pricing",
                     "Privacy",
                     "Product information",
                     "Promotions",
                     "Receipts",
+                    "Refills",
                     "Refunds",
                     "Registration",
+                    "Rescues",
                     "Return status",
                     "Returns",
+                    "Rewards",
+                    "Shelters",
                     "Shipping",
                     "Sign-in",
+                    "Sourcing",
+                    "Sponsorships",
                     "Subscriptions",
                     "Taxes",
+                    "Telehealth",
+                    "Transfers",
                     "Verification",
+                    "Veterinary care",
+                    "Veterinary diets",
                     "Warranty"
                   ]
                 }
@@ -1382,122 +1423,150 @@
                 },
                 "example": [
                   {
-                    "id": "KB-001",
-                    "title": "Accessing past purchases",
-                    "content": "Explains how to sign in to view previous orders and manage scheduled deliveries.",
-                    "category": "Account settings",
+                    "id": "KB-037",
+                    "title": "Place an order",
+                    "content": "Review your cart, delivery details and payment before submitting an order and checking for confirmation.\n\nYou can place an order for your pet’s favorite items in just a few steps. Here’s what to know when you’re ordering prescription items for your pet.\n1. Sign in or create your account.\n2. Search or browse for the item you want to purchase.\n3. Select the item to view its details. Choose the quantity or size, if needed. Select Add to cart.\n4. When you're ready, select the cart icon, then select Proceed to checkout.\n5. Confirm your shipping address.\n6. Choose your payment method.\n7. Review your order.\n8. Select Place order.\nOnce your order is placed, you'll see a confirmation screen with the details. You'll receive an order confirmation email and a tracking number within 24 hours.\nIf you need to make changes to your order, contact our care team. They'll review your order and help you make any available changes.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Order history",
-                      "Account access"
+                      "Checkout",
+                      "Order tracking"
                     ],
-                    "relevanceScore": 93,
-                    "createdDate": "2026-10-21",
-                    "lastUpdated": "2026-12-05",
-                    "viewCount": 402
+                    "relevanceScore": 75,
+                    "createdDate": "2026-05-12",
+                    "lastUpdated": "2026-12-03",
+                    "viewCount": 2906
                   },
                   {
-                    "id": "KB-002",
-                    "title": "Choosing which alerts to receive",
-                    "content": "Covers email, text and app settings for purchase updates, promotional messages and account activity.",
-                    "category": "Account settings",
+                    "id": "KB-036",
+                    "title": "Place a guest order",
+                    "content": "Guest checkout is available for standard purchases. Some products and recurring orders require an account.\n\nYou can shop, add items to your cart, and check out as a guest. If you’re ordering prescription items or veterinary diets or if you want to start a scheduled delivery, you’ll need to create an account for that.\nTo check out and place an order without creating an account:\n1. Search or browse for the item you want to purchase.\n2. Select the item to view its details. Choose the quantity or size, if needed. Select Add to cart.\n3. When you're ready, select the cart icon, then select Proceed to checkout.\n4. In checkout, enter your name and email address and select Continue, or choose to use Google Pay, Apple Pay, or PayPal.\n5. Enter your shipping address then select Ship to this address.\n6. Choose your payment method and enter your payment details.\n7. Review your order and select Place order.\nOnce your order is placed, you'll see a confirmation screen with the details. You'll receive an order confirmation email and a tracking number within 24 hours.",
+                    "category": "Orders and payments",
+                    "tags": [
+                      "Checkout",
+                      "Sign-in"
+                    ],
+                    "relevanceScore": 94,
+                    "createdDate": "2026-04-21",
+                    "lastUpdated": "2026-10-20",
+                    "viewCount": 2403
+                  },
+                  {
+                    "id": "KB-035",
+                    "title": "Back in stock notification",
+                    "content": "Request an email alert when an unavailable product returns to stock.\n\nTo sign up for notifications:\n1. On the item page, you’ll see an Out of stock message.\n2. Enter your email address in the field provided.\n3. Select Notify me.\nOnce you’ve signed up, we’ll send you an email as soon as the item is back in stock so you can order it.",
+                    "category": "Orders and payments",
                     "tags": [
                       "Notifications",
-                      "Account settings"
+                      "Availability"
                     ],
-                    "relevanceScore": 74,
-                    "createdDate": "2026-09-11",
-                    "lastUpdated": "2026-11-18",
-                    "viewCount": 905
+                    "relevanceScore": 76,
+                    "createdDate": "2026-05-31",
+                    "lastUpdated": "2026-11-06",
+                    "viewCount": 1900
                   },
                   {
-                    "id": "KB-003",
-                    "title": "Editing contact information",
-                    "content": "Covers changes to the name, email address and phone number associated with a profile.",
-                    "category": "Account settings",
+                    "id": "KB-032",
+                    "title": "Cancel an order",
+                    "content": "Cancellation is available until preparation for shipment begins.\n\nYou can cancel an order as long as it hasn’t started processing for shipment. Once it begins processing, cancellation is no longer available.\nTo cancel an order:\n1. Sign in to your account.\n2. Go to Order history under Account.\n3. Find the order you want to cancel and select Order details.\n4. Select Cancel this order.\n5. Confirm your cancellation.\nIf the Cancel this order option isn’t available, the order is already processing or has shipped. You may be able to return the items once you receive them.\nOnce your order is canceled, it may take 24–48 hours for the pending charge to be released and the funds appear back in your account.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Contact details",
-                      "Account settings"
+                      "Cancellation",
+                      "Shipping"
                     ],
-                    "relevanceScore": 92,
-                    "createdDate": "2026-08-02",
-                    "lastUpdated": "2026-11-01",
-                    "viewCount": 1408
+                    "relevanceScore": 96,
+                    "createdDate": "2026-07-29",
+                    "lastUpdated": "2026-10-27",
+                    "viewCount": 391
                   },
                   {
-                    "id": "KB-004",
-                    "title": "Personal data practices",
-                    "content": "Describes what personal information the service collects, how it uses and shares that information and how it protects it.",
-                    "category": "Account settings",
+                    "id": "KB-038",
+                    "title": "Sales tax",
+                    "content": "Local tax rules determine how promotional discounts affect the taxable amount.\n\nLast updated: 2026-10-01\nApplicable sales tax will be collected on taxable transactions in accordance with state and local tax laws in jurisdictions where the retailer has a legal obligation to collect and remit sales tax. Shipping, delivery, handling, and similar charges may also be subject to sales tax depending on the applicable jurisdiction and the nature of the transaction. The applicable sales tax, if any, will be calculated based on the shipping destination and other relevant transaction details and displayed in the order summary after the shipping address has been entered.\nDonations and purchases of gift cards and electronic gift cards generally are not subject to sales tax at the time of purchase, subject to applicable state and local law.\nSales tax on transactions involving promotional discounts will be determined in accordance with applicable state and local tax laws. The taxable sales price may vary by jurisdiction based on factors including the nature and funding source of the promotion, such as whether the discount is funded by the retailer or a third-party supplier, and the contractual terms governing the applicable promotional program.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Privacy",
-                      "Account settings"
+                      "Payments",
+                      "Taxes"
                     ],
-                    "relevanceScore": 73,
-                    "createdDate": "2026-06-23",
-                    "lastUpdated": "2026-10-15",
-                    "viewCount": 1911
+                    "relevanceScore": 93,
+                    "createdDate": "2026-09-16",
+                    "lastUpdated": "2026-11-16",
+                    "viewCount": 3409
                   },
                   {
-                    "id": "KB-005",
-                    "title": "Protecting your sign-in",
-                    "content": "Covers strong passwords, mobile number verification and signing in with a passkey.",
-                    "category": "Account settings",
+                    "id": "KB-033",
+                    "title": "Order invoices",
+                    "content": "Retrieve invoices from your order history using a desktop browser.\n\nWhether you need an invoice for a donation receipt, filing a pet insurance claim, or any reason, invoices are found in your order history while on your desktop browser.\n1. Sign in to your account.\n2. In account, select Order history.\n3. Select Order details for the order you want an invoice for.\n4. Select the Invoice link in the top right-hand corner. This will open the invoice in a new window.\n5. To download and print\n1. Desktop\n1. Select Print option on Browser (or right click on page)\n2. Select print to PDF or save as PDF\n2. Mobile or iPad\n1. Screenshot the invoice in order to save a copy.\n2. If the invoice does not format properly, resize the invlice on your screen by zooming out and screenshot it.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Sign-in",
-                      "Verification"
+                      "Order history",
+                      "Receipts"
                     ],
-                    "relevanceScore": 91,
-                    "createdDate": "2026-07-14",
-                    "lastUpdated": "2026-11-28",
-                    "viewCount": 2414
+                    "relevanceScore": 77,
+                    "createdDate": "2026-08-19",
+                    "lastUpdated": "2026-12-10",
+                    "viewCount": 894
                   },
                   {
-                    "id": "KB-006",
-                    "title": "Recovering access",
-                    "content": "Explains how to reset a forgotten password and protect your sign-in details.",
-                    "category": "Account settings",
+                    "id": "KB-034",
+                    "title": "Support hours and contacts",
+                    "content": "Find the appropriate support team for shopping, pharmacy and business inquiries.\n\nCustomer support\nThe pharmacy\nMore the retailer contact details\nCustomer support\nWe’re here for you 24/7, 365 days a year.\nChat with us\nCall customer support at [phone removed]\nThe pharmacy\nNeed to contact us about a pharmacy item or order? Our pharmacy team is also available 24/7, 365 days a year.\nChat with us\nCall the pharmacy at [phone removed]\nMore the retailer contact details\nCorporate inquiries: Ask about our company at [email removed].\nVendor requests and questions: Whether you’re a new or existing vendor, it’s easy to connect with our friendly team members. Please submit your request using our one-stop Vendor Partner Portal.\nPress inquiries: Let’s talk! Reach out to our Public Relations team at [email removed].\nAffiliate program: Apply to join our affiliate program. For questions, email [email removed].\nRescue program: Help support pets in need as a rescue partner at [email removed].\nJobs at the retailer: Pet lovers, browse open positions to join the team!",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Password reset",
-                      "Account access"
+                      "Customer support",
+                      "Contact details"
                     ],
-                    "relevanceScore": 72,
-                    "createdDate": "2026-06-04",
-                    "lastUpdated": "2026-11-11",
-                    "viewCount": 2917
+                    "relevanceScore": 95,
+                    "createdDate": "2026-07-10",
+                    "lastUpdated": "2026-11-23",
+                    "viewCount": 1397
                   },
                   {
-                    "id": "KB-007",
-                    "title": "Registering a profile",
-                    "content": "Covers registration and features that require an account, including recurring purchases and access to specialist support.",
-                    "category": "Account settings",
+                    "id": "KB-029",
+                    "title": "Product and assembly help",
+                    "content": "Locate product information and instructions for putting an item together.\n\nFind product details\nFind assembly instructions\nFind product details\nMost product pages include details to help you choose and use an item.\nRead the product description and features.\nReview size, dimensions, ingredients, or materials, when available.\nCheck feeding, use, or care instructions on the product page or packaging.\nFind assembly instructions\nFor items that require setup, start by checking the packaging, product insert, or product page for assembly instructions.\nLook for printed instructions included with the item.\nReview the product page for setup or assembly details, when available.\nMake sure all parts are present before starting assembly.\nIf any parts are missing or damaged, contact us before using the item.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Registration",
-                      "Account access"
+                      "Assembly",
+                      "Product information"
                     ],
-                    "relevanceScore": 90,
-                    "createdDate": "2026-04-25",
-                    "lastUpdated": "2026-10-25",
-                    "viewCount": 3420
+                    "relevanceScore": 79,
+                    "createdDate": "2026-04-12",
+                    "lastUpdated": "2026-10-17",
+                    "viewCount": 2783
                   },
                   {
-                    "id": "KB-008",
-                    "title": "Requesting account removal",
-                    "content": "Outlines what to consider before closing an account and how to request deletion of the associated data.",
-                    "category": "Account settings",
+                    "id": "KB-031",
+                    "title": "Find product details and support",
+                    "content": "Check item specifications and find help with warranty questions.\n\nFind product information\nWarranty information\nFind product information\nThe best place to find details about a product is on the product page.\nOn the product page, you can find:\nproduct descriptions and features\nsize, materials, and specifications\nfeeding guidelines or usage instructions\nassembly instructions, if available\nSome products may also include additional details like manuals or FAQs directly on the page.\nWarranty information\nWarranty information varies by product and brand.\nIf a product includes a warranty, details are typically listed on the product page or provided by the manufacturer.\nYou may need to contact the manufacturer directly for warranty claims or additional support.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Account removal",
-                      "Privacy"
+                      "Warranty",
+                      "Product information"
                     ],
-                    "relevanceScore": 71,
-                    "createdDate": "2026-05-16",
-                    "lastUpdated": "2026-12-08",
-                    "viewCount": 3923
+                    "relevanceScore": 78,
+                    "createdDate": "2026-09-07",
+                    "lastUpdated": "2026-11-13",
+                    "viewCount": 3789
+                  },
+                  {
+                    "id": "KB-030",
+                    "title": "Fresh food options",
+                    "content": "Compare fresh food choices and learn how to store and serve them.\n\nExplore fresh food options\nStore and handle fresh food\nPrepare and serve meals\nExplore fresh food options\nFresh and frozen dog food includes meals that are gently cooked, raw, or minimally processed. These recipes often use real, whole ingredients and are kept refrigerated or frozen to maintain freshness.\nThe retailer offers a wide selection of fresh dog food options from a variety of trusted brands, including our own Fresh Meals brand. You can choose from different formats, recipes, and storage types to find what works best for your dog.\nGently cooked meals\nRaw diets\nHuman-grade recipes\nFrozen or refrigerated options\nRecipes vary by brand and may include different proteins, ingredient styles, and portion formats. You can compare options and review details directly on each product page.\nBrowse available options: Shop fresh dog food\nStore and handle fresh food\nFrozen food: Can last 6 months or more when kept frozen\nRefrigerated food (unopened): May last up to 3 months—check packaging for exact dates\nAfter opening: Use within about 7 days\nLeftovers: You may be able to freeze unused portions\nAlways follow the storage and expiration instructions on the product packaging.\nPrepare and serve meals\n1.\nPortion the food based on your dog’s needs.\n2.\nFor frozen meals, thaw in the refrigerator, usually for about 24 hours.\n3.\nServe once thawed. No additional cooking is needed.\nFresh meals are designed to be convenient while offering a minimally processed option.",
+                    "category": "Orders and payments",
+                    "tags": [
+                      "Food storage",
+                      "Product information"
+                    ],
+                    "relevanceScore": 97,
+                    "createdDate": "2026-05-03",
+                    "lastUpdated": "2026-11-30",
+                    "viewCount": 3286
                   },
                   {
                     "id": "KB-009",
-                    "title": "Managing saved payment options",
-                    "content": "Sign in and open your payment settings to add a payment method, edit an existing one or choose a backup.",
-                    "category": "Billing",
+                    "title": "Add or edit payment methods",
+                    "content": "Add or change saved payment details and select a backup method.\n\n- Adding a payment method\n- Editing an existing payment method\n- Adding a backup payment method\nAdding a payment method\n1. Sign in to your account.\n2. Go to Payment methods in your account.\n3. Under Add a payment method, choose to add a credit or debit card or PayPal.\n4. Enter the details of your new payment method.\nEditing an existing payment method\n1. Sign in to your account.\n2. Go to Payment methods in your account.\n3. Expand the card you want to update.\n4. Select Edit in the card details.\n5. Update your card information or billing address.\n6. Select Update card.\nAdding a backup payment method\n1. Sign in to your account.\n2. Go to Payment methods in your account then Select a backup payment method.\n3. Select a card on file or enter details for a new payment method.",
+                    "category": "Orders and payments",
                     "tags": [
                       "Payments",
                       "Account settings"
@@ -1508,38 +1577,10 @@
                     "viewCount": 525
                   },
                   {
-                    "id": "KB-010",
-                    "title": "Sending a digital gift",
-                    "content": "Personalize the gift card and select an email delivery date. Allow time for processing if you choose immediate delivery.",
-                    "category": "Billing",
-                    "tags": [
-                      "Gift cards",
-                      "Email"
-                    ],
-                    "relevanceScore": 70,
-                    "createdDate": "2026-08-11",
-                    "lastUpdated": "2026-11-04",
-                    "viewCount": 1028
-                  },
-                  {
-                    "id": "KB-011",
-                    "title": "Separate charges for one purchase",
-                    "content": "Items are billed as they ship. If an order arrives in several packages, you may see separate charges and a temporary hold for the total.",
-                    "category": "Billing",
-                    "tags": [
-                      "Payments",
-                      "Shipping"
-                    ],
-                    "relevanceScore": 88,
-                    "createdDate": "2026-07-02",
-                    "lastUpdated": "2026-10-18",
-                    "viewCount": 1531
-                  },
-                  {
                     "id": "KB-012",
-                    "title": "Spending gift credit",
-                    "content": "Save a gift card to your account to see the remaining balance and past transactions. Apply credit at checkout or to scheduled purchases.",
-                    "category": "Billing",
+                    "title": "Use an eGift card",
+                    "content": "Check a gift balance and apply it to individual or recurring purchases.\n\n- Adding a gift card to your account\n- Viewing gift card balance and previous activity\n- Use your gift card balance at checkout\n- Use your gift card balance on scheduled delivery\n- Add a new gift card to scheduled delivery\nAdd gift cards to your account, view your balance and activity, and use your balance for eligible purchases or scheduled orders.\nAdding a gift card to your account\n1. Sign in to your account.\n2. Go to Account and select Gift card balance.\n3. Select Add a gift card.\n4. Enter your gift card number and PIN (you’ll find these on the back of your card or in your email).\n5. Select Add gift card.\nOnce added, the gift card balance will automatically apply to eligible purchases at checkout. eGift cards have no expiration date.\nIf you need help locating your gift card number or PIN, chat with us or call us at [phone removed] and we’ll be happy to help.\nViewing gift card balance and previous activity\n1. Sign in to your account.\n2. Go to Account and select Gift card balance.\n3. You’ll see your current gift card balance and a list of past transactions, including dates, amounts used, and remaining balances.\nUse your gift card balance at checkout\nYour available gift card balance automatically applies to eligible purchases at checkout. The balance is selected by default, so it’s one less thing to think about.\nIf you don’t want to use your gift card balance for a purchase:\n1. Go to checkout.\n2. Find Apply Gift Card Balance under your payment options.\n3. Uncheck the box to remove the gift card balance from the order.\nAny remaining order total will be charged to your selected payment method.\nUse your gift card balance on scheduled delivery\nYour gift card balance won’t automatically apply to future scheduled orders, but you can add it to an upcoming order anytime.\nTo apply your balance to an upcoming scheduled order:\n1. Sign in to your account.\n2. Go to Manage scheduled delivery.\n3. Select the scheduled order you want to update.\n4. Under the order total and shipping address, check the box for Apply Balance.\nWhen your scheduled order processes, your gift card balance will be used first. Any remaining balance will be charged to the payment method on the order.\nAdd a new gift card to scheduled delivery\n1. Sign in to your account.\n2. Go to Manage scheduled delivery.\n3. Select the scheduled order you want to update.\n4. Under Gift Card, select the + button.\n5. Enter your gift card number and PIN.\n6. Select Add gift card.\nOnce added, you can apply the gift card balance to your upcoming scheduled order.",
+                    "category": "Orders and payments",
                     "tags": [
                       "Gift cards",
                       "Checkout"
@@ -1550,24 +1591,24 @@
                     "viewCount": 2034
                   },
                   {
-                    "id": "KB-013",
-                    "title": "Temporary payment holds",
-                    "content": "Your bank may show a pending authorization when you place an order or change a recurring purchase. This checks the payment method.",
-                    "category": "Billing",
+                    "id": "KB-010",
+                    "title": "Send an eGift card",
+                    "content": "Personalize an electronic gift and choose when the recipient receives it.\n\nPersonalize an eGift card to send to a recipient. eGift cards are emailed within 90 minutes after you place your order or can be scheduled for a later date. eGift cards have no expiration date.\nIf there’s a problem with your eGift card, such as sending it to the wrong email address or if your recipient didn’t receive it, chat with us or call us at [phone removed] and we’ll be happy to help.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Payments",
-                      "Payment holds"
+                      "Gift cards",
+                      "Email"
                     ],
-                    "relevanceScore": 87,
-                    "createdDate": "2026-06-13",
-                    "lastUpdated": "2026-11-14",
-                    "viewCount": 2537
+                    "relevanceScore": 70,
+                    "createdDate": "2026-08-11",
+                    "lastUpdated": "2026-11-04",
+                    "viewCount": 1028
                   },
                   {
                     "id": "KB-014",
-                    "title": "Ways to pay",
-                    "content": "Payment options include major credit cards, digital wallets, gift cards and rewards credit.",
-                    "category": "Billing",
+                    "title": "Payment forms",
+                    "content": "Accepted options include cards, digital wallets and store credit.\n\nWe accept the following payment methods for orders:\n- Visa\n- Mastercard\n- American Express\n- Discover\n- Apple Pay\n- Google Pay\n- PayPal\n- Venmo\n- gift cards\n- Premium rewards",
+                    "category": "Orders and payments",
                     "tags": [
                       "Payments",
                       "Gift cards"
@@ -1578,65 +1619,107 @@
                     "viewCount": 3040
                   },
                   {
-                    "id": "KB-015",
-                    "title": "Address exclusions",
-                    "content": "Covers limits on delivery to postal boxes, military addresses and locations outside the standard service area.",
-                    "category": "Delivery",
+                    "id": "KB-013",
+                    "title": "Authorization charges",
+                    "content": "A pending authorization lets the bank verify a payment method.\n\nWhen you place an order, use Order Now, or when you create, process, or make other changes to a scheduled order, the retailer contacts your bank or card issuer to confirm your account is in good standing and authorize the purchase amount.\nYou may see a pending charge, also called an authorization charge, in your bank or card account immediately, even if shipment occurs later. An authorization charge is different from the final charge and may temporarily affect your available bank balance or available credit as described below. We will only charge your payment method for the final charge when your items ship.\nDebit cards and credit cards follow the same authorization process, but your bank or card issuer controls how pending authorizations appear and how they affect your account.\n- For debit cards, an authorization may temporarily reduce your available bank account balance.\n- For credit cards, an authorization may temporarily reduce your available credit.\nYour bank or card issuer may hold the authorization until your items ship or until the authorization expires. Depending on your bank’s policy, you may see an authorization charge even if an order is canceled.\nIf your items don’t ship, the authorization charge will expire. Some banks may take up to 30 days to remove authorization charges from your account.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Shipping",
-                      "Addresses"
+                      "Payments",
+                      "Payment holds"
                     ],
-                    "relevanceScore": 86,
-                    "createdDate": "2026-05-25",
-                    "lastUpdated": "2026-12-11",
-                    "viewCount": 3543
+                    "relevanceScore": 87,
+                    "createdDate": "2026-06-13",
+                    "lastUpdated": "2026-11-14",
+                    "viewCount": 2537
                   },
                   {
-                    "id": "KB-016",
-                    "title": "Cold packaging",
-                    "content": "Explains how insulation and cooling materials protect perishable goods in transit and what to expect on arrival.",
-                    "category": "Delivery",
+                    "id": "KB-011",
+                    "title": "Multiple payment charges",
+                    "content": "Shipments billed separately can produce several entries for a single purchase.\n\nWe charge your payment method as your items ship. If your items have shipped in more than one box, you may see multiple charges on your payment method:\n- One authorization charge for the grand total of your order\n- Separate, final charges for each shipped box\nWhen you place an order, the retailer contacts the bank that issued your card to confirm your account and reserve funds for your purchase.\nYou’ll see a pending charge, also called an authorization charge, in your bank or credit card account. We only charge your payment method when your items ship.\nYour bank will reserve the funds in your account until your items ship, or the authorization expires. Depending on your bank’s policy, you may see an authorization charge even if an order is cancelled. If your items don’t ship, the authorization charge will expire. Some banks may take up to 30 days to remove authorization charges from your account.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Shipping",
-                      "Packaging"
+                      "Payments",
+                      "Shipping"
                     ],
-                    "relevanceScore": 67,
-                    "createdDate": "2026-09-29",
-                    "lastUpdated": "2026-11-24",
-                    "viewCount": 145
+                    "relevanceScore": 88,
+                    "createdDate": "2026-07-02",
+                    "lastUpdated": "2026-10-18",
+                    "viewCount": 1531
                   },
                   {
-                    "id": "KB-017",
-                    "title": "Cross-border availability",
-                    "content": "Explains how to check whether a destination region and postal code qualify for international delivery.",
-                    "category": "Delivery",
+                    "id": "KB-025",
+                    "title": "Apply a promo code",
+                    "content": "Enter your code at checkout and verify the adjusted total.\n\n1. Add items to your cart and go to checkout.\n2. In checkout, find the Add promo code field.\n3. Enter your promotion code.\n4. Select Apply.\nYou’ll see the discount reflected in your order total if the code is valid and your order is eligible.\nSome codes have restrictions. Check the terms on the retailer or in the email or mailer where you received the code.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Shipping",
-                      "International"
+                      "Discounts",
+                      "Checkout"
                     ],
-                    "relevanceScore": 85,
-                    "createdDate": "2026-08-20",
-                    "lastUpdated": "2026-11-07",
-                    "viewCount": 648
+                    "relevanceScore": 81,
+                    "createdDate": "2026-07-20",
+                    "lastUpdated": "2026-10-24",
+                    "viewCount": 771
                   },
                   {
-                    "id": "KB-018",
-                    "title": "Default delivery location",
-                    "content": "Covers adding an address to your profile and setting it as the default for later purchases.",
-                    "category": "Delivery",
+                    "id": "KB-027",
+                    "title": "Discounted prices",
+                    "content": "The information icon explains the reference price beside a discount.\n\nYou may see strikethrough prices like this while shopping for your pet: $14.99. The information icon next to the price will have details about the type of price it is.\nWas price: This price is determined by the recent price history of an item sold by the retailer. The was price is a price that was offered for at least 30 of the past 90 days.\nList price: This is the suggested retail price of an item from a manufacturer, supplier, or other retailer. We show a list price for products offered by other retailers at or above the list price in the recent past. It may not necessarily reflect the prevailing or regular retail price of the product.",
+                    "category": "Orders and payments",
                     "tags": [
-                      "Addresses",
-                      "Account settings"
+                      "Pricing",
+                      "Promotions"
                     ],
-                    "relevanceScore": 66,
-                    "createdDate": "2026-07-11",
-                    "lastUpdated": "2026-10-21",
-                    "viewCount": 1151
+                    "relevanceScore": 80,
+                    "createdDate": "2026-07-01",
+                    "lastUpdated": "2026-11-20",
+                    "viewCount": 1777
+                  },
+                  {
+                    "id": "KB-028",
+                    "title": "Manufacturer coupons",
+                    "content": "Support can review a manufacturer's coupon for an eligible purchase.\n\nGot a manufacturer coupon? We can help you apply it to an eligible order. Contact our Customer Care team with your coupon details, and we’ll take it from there.\nHow to use a manufacturer coupon\n1.\nContact Customer Care\nReach out by chat or call us at [phone removed].\n2.\nShare your coupon details\nSend us the information from your manufacturer coupon. We’ll take care of the rest.\n3.\nWe’ll apply your savings\nOnce we verify your coupon, we’ll apply the savings to your order or make the appropriate adjustment.\nCoupon guidelines\nYou can use 1 coupon for each eligible item.\nFree item coupons must be on file before they can be applied.\nWe can’t accept expired, competitor, or rebate coupons.",
+                    "category": "Orders and payments",
+                    "tags": [
+                      "Discounts",
+                      "Coupons"
+                    ],
+                    "relevanceScore": 98,
+                    "createdDate": "2026-05-22",
+                    "lastUpdated": "2026-11-03",
+                    "viewCount": 2280
+                  },
+                  {
+                    "id": "KB-026",
+                    "title": "Senior and military discounts",
+                    "content": "Current promotions are available in place of dedicated senior or military rates.\n\nWe don’t currently offer senior or military discounts, but you can always check Today’s deals for savings.",
+                    "category": "Orders and payments",
+                    "tags": [
+                      "Discounts",
+                      "Promotions"
+                    ],
+                    "relevanceScore": 62,
+                    "createdDate": "2026-08-10",
+                    "lastUpdated": "2026-12-07",
+                    "viewCount": 1274
+                  },
+                  {
+                    "id": "KB-024",
+                    "title": "Promo eGift card delivery",
+                    "content": "Check the purchase conditions and delivery schedule for a promotional gift.\n\nHow promo eGift cards work\nWhen you’ll receive your eGift card\nEligibility and restrictions\nHow promo eGift cards work\nSome promotions offer a free eGift card when you meet specific purchase requirements.\nTo qualify, you’ll need to follow the promotion details exactly, such as:\nmeeting the minimum purchase amount\nadding eligible items to your cart\nentering a valid promo code at checkout, if required\nIf your order qualifies, the promotional eGift card will be included with your order and added to your account after your order ships.\nWhen you’ll receive your eGift card\nPromotional eGift cards are not delivered immediately at checkout.\nThey are added to your account after your entire qualifying order ships.\nOnce available, you can use your eGift card during checkout on a future order.\nEligibility and restrictions\nPromotional offers may include restrictions, such as:\nlimits on how many times the offer can be used\nexclusions for certain items, like gift cards, prescription items, or select brands\nspecific start and end dates, or availability while supplies last\nAlways review the promotion terms to make sure your order qualifies.\nYou can also review promotion details in your order confirmation or the original offer.",
+                    "category": "Orders and payments",
+                    "tags": [
+                      "Gift cards",
+                      "Promotions"
+                    ],
+                    "relevanceScore": 63,
+                    "createdDate": "2026-08-29",
+                    "lastUpdated": "2026-11-10",
+                    "viewCount": 268
                   },
                   {
                     "id": "KB-019",
-                    "title": "Delivery fees and estimates",
-                    "content": "Covers delivery charges, minimum spend for free shipping, estimated arrival times and extra processing for restricted items.",
+                    "title": "Shipping cost and timing",
+                    "content": "Review shipping fees, free delivery thresholds and expected arrival times.\n\nFree standard shipping for orders over $49\nOrders with a subtotal of $49 or more (before tax and discounts) ships standard for free.\nFor smaller orders, flat-rate standard shipping is $6.95.\nDelivery timelines\nMost customers receive their order in 1–3 days, including the processing time. You’ll get a shipping confirmation with tracking details within 24 hours of placing your order.\nSome items ship directly from trusted vendor partners. These partners help us offer more of the brands, products, and value pet parents are looking for, all while shopping with the convenience and support of the retailer.\nYou can shop with confidence knowing these items are still part of your order. Because these items ship separately, delivery timing may be a little different from standard 1–3 day orders. You’ll see an estimated delivery range on the product page for these special items, and we’ll send tracking details as soon as these items ship.\nIf you have questions about your order at any point, our Customer Care team is always here to help.\nPharmacy item delivery\nOrders with prescription items typically arrive within 3–5 days, including the processing time. This includes the time needed for vet approval, which usually takes about 1 day.\nWe’ll keep you updated along the way, so you know what to expect from approval to delivery.",
                     "category": "Delivery",
                     "tags": [
                       "Shipping",
@@ -1649,8 +1732,8 @@
                   },
                   {
                     "id": "KB-020",
-                    "title": "Delivery providers",
-                    "content": "Identifies the carriers that handle shipments and their usual delivery windows.",
+                    "title": "Shipping carriers",
+                    "content": "Several carriers handle deliveries, with timing dependent on the route.\n\nWe ship with FedEx, OnTrac, UPS, and USPS.\nDelivery windows typically range from 8 a.m.–9 p.m., depending on the carrier.",
                     "category": "Delivery",
                     "tags": [
                       "Shipping",
@@ -1662,9 +1745,107 @@
                     "viewCount": 2157
                   },
                   {
+                    "id": "KB-016",
+                    "title": "Frozen or refrigerated shipping",
+                    "content": "Temperature-sensitive products travel in protective packaging with cooling materials.\n\nOur packaging\nWe ship refrigerated and frozen items separately from other items in your order to help them arrive in the best possible condition.\nWe use insulated packaging and coolant such as dry ice or gel packs to keep items refrigerated or frozen. Frozen items are packed with Climacell insulation, which is curbside recyclable.\nHow is frozen food shipped?\nWe package frozen items in an extra-thick insulated box with a bag of dry ice. This ensures the food remains frozen all the way to your door.\nView frozen food shipping schedule\nWhen will my frozen food ship?\n| Order | Ships\n| Monday to Wednesday | Same day\n| Thursday | Thursday or Monday\n| Friday | Friday or Monday\n| Saturday to Sunday | Monday\nHow is refrigerated food shipped?\nWe use insulated packaging and coolant to keep items safely refrigerated throughout transit, even during warmer weather, to help them arrive in the best possible condition.\nView refrigerated food shipping schedule\nWhen will my refrigerated food ship?\nMost pet parents receive their item within 2 days after it ships.\n| Order | Ships\n| Monday–Wednesday | Same day\n| Thursday–Sunday | Within 48 hours\nWhat should I do when my refrigerated food arrives?\nBring it inside and refrigerate immediately as soon as possible once it arrives to maintain product quality.\nKeeping your order cold\nDepending on when your order is placed, it may take a few days to leave our fulfillment center. This helps us make sure your frozen items spend the shortest possible time in transit. Our packaging is designed to keep things safely cold for up to 72 hours once packed.\nWhat to expect when your package arrives\n- There should be no sign of leaks. You may see frost or condensation—that’s normal and means the packaging kept the item cold.\n- Ice packs may partially melt, or the dry ice may disappear.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Packaging"
+                    ],
+                    "relevanceScore": 67,
+                    "createdDate": "2026-09-29",
+                    "lastUpdated": "2026-11-24",
+                    "viewCount": 145
+                  },
+                  {
+                    "id": "KB-018",
+                    "title": "Primary shipping address",
+                    "content": "Choose the address used by default for future purchases.\n\n- Updating your primary shipping address\n- Updating your primary shipping address with a new address\nUpdating your primary shipping address\nIf you've already added multiple shipping addresses to your account, here's how to set one as your primary:\n1. Sign in to your account.\n2. In the Addresses section, find the address you'd like to set as your primary.\n3. Select the checkbox to make this your primary address and Save address.\n4. You’ll see a confirmation that your primary address has been updated.\nUpdating your primary shipping address with a new address\nTo add a new address and make it your primary:\n1. Sign in to your account.\n2. Select the Addresses section.\n3. Select Add an address.\n4. Check the box to use this as your primary shipping address.\n5. Fill out your name, street address, city, state, ZIP code, and phone number.\n6. Check the box next to Make this my primary shipping address.\n7. Select Save address.\nYour new address will now be set as the primary for future orders.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Addresses",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 66,
+                    "createdDate": "2026-07-11",
+                    "lastUpdated": "2026-10-21",
+                    "viewCount": 1151
+                  },
+                  {
+                    "id": "KB-046",
+                    "title": "Add delivery instructions",
+                    "content": "Provide instructions to help the carrier locate the delivery point.\n\nHelp your order arrive in the right spot by adding delivery instructions to a saved address in just a few steps.\n1. Sign in to your account.\n2. Go to Addresses.\n3. Choose the address you want to update.\n4. Select Edit.\n5. Select where we should leave the delivery and any entry codes.\n6. Select Save address.\nYour delivery instructions will be saved with that address and shared with the carrier when available.\nYou can return to Addresses anytime to update or remove your delivery instructions.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Delivery instructions",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 89,
+                    "createdDate": "2026-08-16",
+                    "lastUpdated": "2026-11-02",
+                    "viewCount": 3532
+                  },
+                  {
+                    "id": "KB-017",
+                    "title": "International shipping",
+                    "content": "Canadian delivery is limited to eligible service areas.\n\nWe now ship to parts of Canada through the Canadian storefront. Currently, we deliver to Southern Ontario, including:\n- Toronto\n- Hamilton\n- Niagara\n- Ottawa\n- Sudbury\n- North Bay\nWe ship to postal codes that begin with the letters L, M, N, and K.\nTo place an order in Canada, head to the Canadian storefront and start shopping. You'll find a wide selection of pet essentials and an experience tailored for Canadian pet parents.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "International"
+                    ],
+                    "relevanceScore": 85,
+                    "createdDate": "2026-08-20",
+                    "lastUpdated": "2026-11-07",
+                    "viewCount": 648
+                  },
+                  {
+                    "id": "KB-015",
+                    "title": "Shipping restrictions",
+                    "content": "Certain destinations and mailbox types are outside the shipping area.\n\nWe’re unable to ship orders to:\nPO boxes\nAPO/FPO/Dipolmatic addresses\nAlaska, Hawaii, or locations outside the contiguous U.S (except some parts of Canada).",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Addresses"
+                    ],
+                    "relevanceScore": 86,
+                    "createdDate": "2026-05-25",
+                    "lastUpdated": "2026-12-11",
+                    "viewCount": 3543
+                  },
+                  {
+                    "id": "KB-023",
+                    "title": "Holiday shipping",
+                    "content": "Holiday schedules may affect estimated arrival dates.\n\nDuring major U.S. federal holidays, shipping carriers often experience higher package volumes, and many don't operate on the holiday itself. That means delivery times can vary and even estimated delivery dates may shift during busy periods. Ordering early is the best way to avoid last-minute surprises.\nThe good news? Most items arrive in 1–3 days, giving you flexibility as the holiday gets closer.\nCheck your email for updates\nWe’ll provide an estimated delivery date in the shipping confirmation email, and we’ll also email updates if we anticipate any delays for the order.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Shipping",
+                      "Delivery delays"
+                    ],
+                    "relevanceScore": 82,
+                    "createdDate": "2026-10-08",
+                    "lastUpdated": "2026-11-27",
+                    "viewCount": 3666
+                  },
+                  {
+                    "id": "KB-047",
+                    "title": "Change an order's delivery address",
+                    "content": "Available address changes depend on how far an order has progressed.\n\nNeed your order delivered somewhere else? You may be able to change your delivery address before we start preparing your order.\nHere’s how:\n1. Sign in to your account.\n2. Go to Order history under Account.\n3. Find the order you want to update and select Order details.\n4. Under Shipping Address, select Change address.\n5. Choose a saved address and select Ship to this address.\nOnce your address is updated, you'll see a confirmation in your order details. We'll also send you a confirmation email.\nFor eligible orders, you may also be able to change your delivery address right after placing an order. On the Thank You page, under Shipping Address, select Change address for this order and choose a saved address. You may also find a link to change your address in your Order Confirmation email.\nDon't see the Change address option? Your order may already be preparing to ship or may not be eligible for an address change. Orders containing prescription medication or veterinary diets aren't eligible for online address changes.\nFor scheduled orders: This change only applies to your current order. To update the address for future deliveries, go to Manage scheduled delivery.",
+                    "category": "Delivery",
+                    "tags": [
+                      "Addresses",
+                      "Order changes"
+                    ],
+                    "relevanceScore": 70,
+                    "createdDate": "2026-07-07",
+                    "lastUpdated": "2026-10-16",
+                    "viewCount": 134
+                  },
+                  {
                     "id": "KB-021",
-                    "title": "Following a shipment",
-                    "content": "Explains where to find tracking information in confirmation emails and how to interpret shipment status changes.",
+                    "title": "Tracking order status",
+                    "content": "Use the order record or shipping email to follow a package.\n\n- In your account\n- Guest checkout\n- Emails we'll send about your order\nIn your account\nGo to Order history in your account. Here’s what you’ll see:\n- Preparing for shipment: This means we’re currently processing and packing the items for your pet. You’ll receive an email to let you know we received your order. When your order ships, we’ll send another email with tracking information.\n- Shipped: Your order has left our warehouse. Within 24 hours, you will also see a link to track your package.\n- Delivered: Your order has arrived! Most orders are delivered 7 days a week before 10 p.m.\nNote: Items usually ship the same day but can sometimes take up to 48 hours to ship from when you place your order. Most customers receive their order in 1–3 days.\nIf your order includes a prescription item, delivery may take longer due to the approval process. Learn more about the prescription approval process.\nGuest checkout\nChecked out as a guest? Use the link in your order confirmation email to view your order details and status.\nEmails we'll send about your order\n- Thanks for your order: We received your order.\n- Your package is on the way: We shipped your package and sent your tracking number via email.\n- Your package arrives today: Expect your delivery that day.\n- Your package has arrived: Your package was delivered.",
                     "category": "Delivery",
                     "tags": [
                       "Order tracking",
@@ -1677,8 +1858,8 @@
                   },
                   {
                     "id": "KB-022",
-                    "title": "Missing deliveries",
-                    "content": "Outlines how to report a delayed or missing parcel and when a replacement or refund may be available.",
+                    "title": "Lost package",
+                    "content": "Check delivery details and request help with a missing shipment.\n\nIf your order hasn’t arrived and tracking stops updating, the shipping carrier may consider it lost. Once we confirm with the carrier that a package is lost, we’ll make it right with a replacement or a refund, depending on the item and what works best for you (subject to availability).\nIf the original package unexpectedly shows up later, you’re welcome to keep it or donate it — except for prescription (Rx) items, which should be returned or discarded. If your order includes prescription medication and you’re concerned about a delay or a potentially lost package, please contact us right away.\nIf your package is delayed but continues to make progress in the tracking history, it isn’t considered lost yet. We’ll need to wait a bit longer to ensure it’s either delivered or truly lost. Delays like this often happen during weather events (even if the weather looks fine where you are).",
                     "category": "Delivery",
                     "tags": [
                       "Order tracking",
@@ -1690,247 +1871,415 @@
                     "viewCount": 3163
                   },
                   {
-                    "id": "KB-023",
-                    "title": "Seasonal delivery delays",
-                    "content": "Describes how holiday schedules affect arrival estimates and how customers receive updates by email.",
-                    "category": "Delivery",
+                    "id": "KB-048",
+                    "title": "Order prescription items",
+                    "content": "Provide pet and clinic details when ordering prescription products.\n\n1. Search for the prescription item and add it to your cart.\n2. When you check out, if you don’t already have an account, we’ll ask you to create one to save your pet and vet information.\n3. At checkout, enter your pet and vet information. We’ll show you the prescription approval options available for your vet clinic. Most vet clinics work directly with the retailer, so we can contact them for approval. If you already have the original prescription, you can also choose to mail it to us.\nIf your vet clinic doesn't work directly with the retailer, you'll need to mail the original prescription to us. We’ll provide instructions after checkout for sending it to our pharmacy at no additional cost.\nWe’ll send you updates about your order status and reach out to you if any action is needed. Most customers receive their prescription items within 3 to 5 business days.\nIf you mail the original prescription, timing depends on when it arrives at our pharmacy. Once we receive it, prescription approval typically takes about 1-2 days.\nShop prescription items",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Order tracking",
-                      "Notifications"
-                    ],
-                    "relevanceScore": 82,
-                    "createdDate": "2026-10-08",
-                    "lastUpdated": "2026-11-27",
-                    "viewCount": 3666
-                  },
-                  {
-                    "id": "KB-024",
-                    "title": "Gift credits earned through promotions",
-                    "content": "Review the offer terms for qualifying purchases, exclusions and the expected delivery date of the digital reward.",
-                    "category": "Offers",
-                    "tags": [
-                      "Gift cards",
-                      "Promotions"
-                    ],
-                    "relevanceScore": 63,
-                    "createdDate": "2026-08-29",
-                    "lastUpdated": "2026-11-10",
-                    "viewCount": 268
-                  },
-                  {
-                    "id": "KB-025",
-                    "title": "Redeeming a discount code",
-                    "content": "Apply the code during checkout. Make sure the total reflects the discount before confirming payment.",
-                    "category": "Offers",
-                    "tags": [
-                      "Discounts",
+                      "Prescriptions",
                       "Checkout"
                     ],
-                    "relevanceScore": 81,
-                    "createdDate": "2026-07-20",
-                    "lastUpdated": "2026-10-24",
-                    "viewCount": 771
+                    "relevanceScore": 88,
+                    "createdDate": "2026-07-28",
+                    "lastUpdated": "2026-11-29",
+                    "viewCount": 637
                   },
                   {
-                    "id": "KB-026",
-                    "title": "Senior and military savings",
-                    "content": "There are no separate discounts for seniors or military customers. Check current offers for other ways to save.",
-                    "category": "Offers",
+                    "id": "KB-049",
+                    "title": "Prescription approval",
+                    "content": "The pharmacy needs authorization before it can fulfill a prescription.\n\nThe pharmacy can only fill prescriptions written specifically for your pet by a licensed veterinarian.\nWhen you check out, the prescription approval options available to you depend on your vet clinic. Most vet clinics work directly with the retailer. If your vet does, you can choose “the retailer contacts vet,” and we’ll contact your clinic for approval. If you already have the original prescription, you can also choose to mail it to us.\nIf your vet clinic doesn't work directly with the retailer, mailing the original prescription will be the only option available at checkout. After you place your order, we’ll provide instructions for sending the original prescription to our pharmacy at no additional cost. Here’s how to mail in a prescription .\nApproval timing depends on how we receive the prescription. If the retailer can work directly with your vet, approval typically takes about 1 day. If you mail the original prescription, timing depends on when it arrives at our pharmacy. Once we receive it, approval typically takes about 1-2 days.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Discounts",
-                      "Promotions"
+                      "Prescriptions",
+                      "Approval"
                     ],
-                    "relevanceScore": 62,
-                    "createdDate": "2026-08-10",
-                    "lastUpdated": "2026-12-07",
-                    "viewCount": 1274
+                    "relevanceScore": 69,
+                    "createdDate": "2026-06-18",
+                    "lastUpdated": "2026-11-12",
+                    "viewCount": 1140
                   },
                   {
-                    "id": "KB-027",
-                    "title": "Understanding comparison prices",
-                    "content": "Open the information icon beside a crossed-out amount to see what price the current offer is compared with.",
-                    "category": "Offers",
+                    "id": "KB-050",
+                    "title": "Mailing in a prescription",
+                    "content": "Send the original prescription using the appropriate mailing or drop-off instructions.\n\nSome prescription medications require the original prescription before the pharmacy can fill your order.\nIf your order or upcoming scheduled delivery is eligible, you'll see Mail in prescription in your order details with available mailing options.\nImportant: We can only accept original prescriptions. Due to pharmacy regulations, we can’t accept photos, scans, or photocopies.\nUse FedEx drop off\nFedEx drop off is available at no additional cost and includes tracking from FedEx to the pharmacy. There are two methods of dropping off:\nOption 1: Use a QR Code (FedEx Locations Only)\n1.\nGo to Order Details.\n2.\nSelect See mail-in options.\n3.\nChoose FedEx drop off.\n4.\nSelect the QR code option.\n5.\nBring your original prescription to a FedEx location.\n6.\nShow the QR code to a FedEx team member.\n7.\nFedEx will provide an envelope, package your prescription, and print the shipping label for you.\n8.\nYou can track your prescription from your order details after it ships.\nOption 2: Print Your Own Label (FedEx and FedEx Partner Locations)\n1.\nGo to Order Details.\n2.\nSelect See mail-in options.\n3.\nChoose FedEx drop off.\n4.\nPrint the shipping label.\n5.\nPlace the original prescription in your own 9.5\" x 12.5\" envelope.\n6.\nAttach the shipping label to the envelope.\n7.\nDrop off the envelope at a FedEx location or a participating FedEx partner location, such as Walgreens. You can track your prescription from your order details after it’s shipped.\nMail it another way\nIf you’d rather use your own carrier:\n1.\nWrite your order number on the original prescription. You can find it in your order confirmation email or order details.\n2.\nPlace the prescription in an envelope.\n3.\nMail it to the address shown in your mail-in instructions.\nMost prescriptions should be mailed to:\nThe pharmacy\n[address removed]\n[address removed]\nFor some medications, including gabapentin, a different pharmacy address may be provided. Always use the address shown in your order details.\nGabapentin Prescription Address:\nThe pharmacy\n[address removed]\n[address removed]\nAt this time, the retailer is unable to ship to Gabapentin to customers located in AL, CT, DC, IL, IN, KS, KY, LA, MA, MN, MS, MT, NC, ND, NJ, OH, OR, TN, UT, VA, WI, WV, and WY.\nTrack your prescription status\nIf you use the FedEx option, you can track your prescription as it travels to the pharmacy.\nYou may see updates such as:\nOn the way to pharmacy\nPending pharmacist review\nShipped\nDelivered\nOnce we receive your prescription, approved orders typically ship within 1–2 days.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Pricing",
-                      "Promotions"
+                      "Prescriptions",
+                      "Mail"
                     ],
-                    "relevanceScore": 80,
-                    "createdDate": "2026-07-01",
-                    "lastUpdated": "2026-11-20",
-                    "viewCount": 1777
+                    "relevanceScore": 87,
+                    "createdDate": "2026-05-09",
+                    "lastUpdated": "2026-10-26",
+                    "viewCount": 1643
                   },
                   {
-                    "id": "KB-028",
-                    "title": "Using a manufacturer's coupon",
-                    "content": "Share the coupon details with support so they can check whether your purchase qualifies and help redeem it.",
-                    "category": "Offers",
+                    "id": "KB-051",
+                    "title": "Prescription delivery timing",
+                    "content": "Most approved orders arrive within three to five business days.\n\nIf we get the required approval from your vet, most customers can expect to receive their orders within 3 to 5 business days.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Discounts",
-                      "Coupons"
-                    ],
-                    "relevanceScore": 98,
-                    "createdDate": "2026-05-22",
-                    "lastUpdated": "2026-11-03",
-                    "viewCount": 2280
-                  },
-                  {
-                    "id": "KB-029",
-                    "title": "Assembly instructions",
-                    "content": "Check the product listing for setup instructions and parts information. Contact support if you need more help.",
-                    "category": "Products",
-                    "tags": [
-                      "Assembly",
-                      "Product information"
-                    ],
-                    "relevanceScore": 79,
-                    "createdDate": "2026-04-12",
-                    "lastUpdated": "2026-10-17",
-                    "viewCount": 2783
-                  },
-                  {
-                    "id": "KB-030",
-                    "title": "Handling perishable food",
-                    "content": "Compare fresh and frozen options. Follow the storage, preparation and serving directions for the product you select.",
-                    "category": "Products",
-                    "tags": [
-                      "Food storage",
-                      "Product information"
-                    ],
-                    "relevanceScore": 97,
-                    "createdDate": "2026-05-03",
-                    "lastUpdated": "2026-11-30",
-                    "viewCount": 3286
-                  },
-                  {
-                    "id": "KB-031",
-                    "title": "Specifications and warranty coverage",
-                    "content": "Look up specifications on the product page. For coverage questions, check the warranty guidance for that item.",
-                    "category": "Products",
-                    "tags": [
-                      "Warranty",
-                      "Product information"
-                    ],
-                    "relevanceScore": 78,
-                    "createdDate": "2026-09-07",
-                    "lastUpdated": "2026-11-13",
-                    "viewCount": 3789
-                  },
-                  {
-                    "id": "KB-032",
-                    "title": "Cancellation window",
-                    "content": "You can cancel until the warehouse starts preparing the shipment. After that point, cancellation is unavailable.",
-                    "category": "Purchases",
-                    "tags": [
-                      "Cancellation",
+                      "Prescriptions",
                       "Shipping"
                     ],
-                    "relevanceScore": 96,
-                    "createdDate": "2026-07-29",
-                    "lastUpdated": "2026-10-27",
-                    "viewCount": 391
+                    "relevanceScore": 68,
+                    "createdDate": "2026-05-30",
+                    "lastUpdated": "2026-12-09",
+                    "viewCount": 2146
                   },
                   {
-                    "id": "KB-033",
-                    "title": "Getting a receipt",
-                    "content": "Use a desktop browser to open your purchase history and find the invoice for the relevant order.",
-                    "category": "Purchases",
+                    "id": "KB-052",
+                    "title": "Expired prescription items",
+                    "content": "Identify expired medication and review disposal instructions.\n\n- How to tell if a medication has expired\n- Disposing of expired medication\nHow to tell if a medication has expired\n- Check for an expiration date printed by the manufacturer on the bottle or box.\n- Check for an expiration date printed on the pharmacy’s label.\n- Speak with your veterinarian if you have any questions about the safety of the medication. If the validity of any medication is in question for any reason, properly dispose of the item rather than risking the safety of your pet.\nDisposing of expired medication\nMany local pharmacies have drug take back programs and will dispose of them properly for you. More information on locating drug take back locations and proper disposal of unused medicines can be found on the following FDA website.\nPlease call the pharmacy at [phone removed] or chat with us, anytime to get more information.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Order history",
-                      "Receipts"
+                      "Prescriptions",
+                      "Expiration"
                     ],
-                    "relevanceScore": 77,
-                    "createdDate": "2026-08-19",
-                    "lastUpdated": "2026-12-10",
-                    "viewCount": 894
+                    "relevanceScore": 86,
+                    "createdDate": "2026-10-04",
+                    "lastUpdated": "2026-11-22",
+                    "viewCount": 2649
                   },
                   {
-                    "id": "KB-034",
-                    "title": "Reaching support",
-                    "content": "Customer support is available around the clock by phone or live chat.",
-                    "category": "Purchases",
+                    "id": "KB-053",
+                    "title": "Order veterinary diet items",
+                    "content": "Veterinary diets require authorization from the treating clinic.\n\n1. Search for the veterinary diet item and add it to your cart.\n2. When you check out, if you don’t already have an account, we’ll ask you to create one to save your pet and vet information.\n3. At checkout, enter your pet and vet information.\n4. When you place your order, we’ll contact your vet for authorization.\nIf you have a copy of the vet diet authorization handy, you can upload an authorization to your order details.\nOnce authorized, your order will be delivered in 1 to 3 days.\nShop veterinary diet items",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Customer support",
-                      "Contact details"
+                      "Veterinary diets",
+                      "Checkout"
                     ],
-                    "relevanceScore": 95,
-                    "createdDate": "2026-07-10",
-                    "lastUpdated": "2026-11-23",
-                    "viewCount": 1397
+                    "relevanceScore": 67,
+                    "createdDate": "2026-08-25",
+                    "lastUpdated": "2026-11-05",
+                    "viewCount": 3152
                   },
                   {
-                    "id": "KB-035",
-                    "title": "Restock alerts",
-                    "content": "On the unavailable item's page, enter your email address and request an alert when stock returns.",
-                    "category": "Purchases",
+                    "id": "KB-054",
+                    "title": "Prescription label options",
+                    "content": "Accessible label formats help customers read or hear medication instructions.\n\nAccessible prescription labels\nThe retailer offers talking prescription labels through ScripTalk, large-print labels, and Braille labels.\nTo request an accessible prescription label, chat live with the pharmacy or call us at [phone removed]. the pharmacy Customer Care is available 24/7, 365 days a year.\nPrescription labels in other languages\nThe retailer can provide prescription labels in Spanish and 15 additional languages.\nTo request a translated prescription label, chat live with the pharmacy or call us at [phone removed].",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Notifications",
-                      "Availability"
+                      "Prescriptions",
+                      "Labels"
                     ],
-                    "relevanceScore": 76,
-                    "createdDate": "2026-05-31",
-                    "lastUpdated": "2026-11-06",
-                    "viewCount": 1900
+                    "relevanceScore": 85,
+                    "createdDate": "2026-07-16",
+                    "lastUpdated": "2026-10-19",
+                    "viewCount": 3655
                   },
                   {
-                    "id": "KB-036",
-                    "title": "Shopping without signing in",
-                    "content": "Guest checkout is available for standard purchases. Sign in for restricted products or recurring deliveries.",
-                    "category": "Purchases",
+                    "id": "KB-055",
+                    "title": "Veterinary diet authorization",
+                    "content": "Check how the clinic verifies eligibility for a prescribed diet.\n\nThe retailer can only sell veterinary diets which have been specifically authorized for your pet by a licensed veterinarian.\nWhen you check out with a vet diet item in your order, we’ll ask for your pet and vet clinic details so we can contact your vet for authorization. We’ll reach out to you if any action is needed. Getting authorization typically takes 1 day.\nIf you have a copy of the vet diet authorization handy, you can upload it to your order details.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Checkout",
-                      "Sign-in"
+                      "Veterinary diets",
+                      "Approval"
                     ],
-                    "relevanceScore": 94,
-                    "createdDate": "2026-04-21",
-                    "lastUpdated": "2026-10-20",
-                    "viewCount": 2403
+                    "relevanceScore": 66,
+                    "createdDate": "2026-08-06",
+                    "lastUpdated": "2026-12-02",
+                    "viewCount": 257
                   },
                   {
-                    "id": "KB-037",
-                    "title": "Submitting a purchase",
-                    "content": "Choose a size and quantity, then add the product to your basket. At checkout, check the delivery address, payment method and total before confirming. Watch for confirmation and tracking emails.",
-                    "category": "Purchases",
+                    "id": "KB-056",
+                    "title": "Transfer a prescription",
+                    "content": "Request a prescription transfer from another pharmacy.\n\nStart a transfer\nWhat to expect\nNext steps\nIf your pet already has a prescription at another retail or online pharmacy, you can transfer it to the retailer. Our pharmacy team will contact your current pharmacy and handle the process for you.\nStart a transfer\nTo request a transfer, contact the pharmacy and share a few details:\nChat with us or call [phone removed].\nProvide your account information.\nShare your pet’s name.\nGive the name and phone number of your current pharmacy.\nProvide the prescription number.\nLet us know if you’re transferring one or multiple prescriptions.\nOnce we have this information, we’ll reach out to your current pharmacy to begin the transfer.\nWhat to expect\nAfter your request is submitted, we’ll work directly with your current pharmacy to complete the transfer. Timing can vary depending on how quickly we receive the required information.\nWe’ll reach out if anything else is needed to complete your request.\nNext steps\nStart your transfer by chatting with our pharmacy team or calling [phone removed]. If you have questions along the way, we’re here to help.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Checkout",
+                      "Prescriptions",
+                      "Transfers"
+                    ],
+                    "relevanceScore": 84,
+                    "createdDate": "2026-06-27",
+                    "lastUpdated": "2026-11-15",
+                    "viewCount": 760
+                  },
+                  {
+                    "id": "KB-057",
+                    "title": "View prescriptions and vet diets",
+                    "content": "Find saved prescriptions and authorized diets in your account.\n\nSign in to your account to view active and expired prescriptions and vet diet authorizations you have on file with us.\nOn a web browser, go to Prescriptions in your account.\nOn the app, go to the Care tab.",
+                    "category": "Pharmacy and veterinary diets",
+                    "tags": [
+                      "Prescriptions",
+                      "Veterinary diets"
+                    ],
+                    "relevanceScore": 65,
+                    "createdDate": "2026-05-18",
+                    "lastUpdated": "2026-10-29",
+                    "viewCount": 1263
+                  },
+                  {
+                    "id": "KB-058",
+                    "title": "Understand prescription status",
+                    "content": "Interpret progress updates during prescription review and fulfillment.\n\n- Prescription statuses\n- Check your prescription status\nWhen you order a prescription item, you can check its status at any time in the Care tab in the app or in your order details. Each status tells you where your prescription is in the approval process and whether you need to do anything next.\nPrescription statuses\nPending vet approval\nThis status means we're waiting for your veterinary clinic to approve your pet's prescription.\nWhat to expect:\n- We've contacted your veterinary clinic to request approval.\n- Approval from your vet typically takes 1–2 business days.\n- You don't need to do anything unless we contact you for more information.\nPending pharmacist review\nThis status means we've received your pet's prescription from your veterinary clinic.\nWhat to expect:\n- Our pharmacy team is reviewing the prescription before preparing your order.\n- This review usually takes less than 24 hours.\n- No action is needed unless we contact you.\nApproved\nThis status means your prescription has been approved and your order is being prepared to ship.\nOnce your order ships, you'll receive tracking information. Most prescription orders arrive within 1–2 days after shipping.\nMail in prescription\nSome prescription medications require the original prescription before the pharmacy can fill your order. Here is what to know when mailing in a prescription.\nPlease contact us\nThis status means your order is on hold because:\n- we couldn't reach your veterinary clinic, or\n- we need more information to complete your order.\nPlease contact the pharmacy so we can help move your order forward.\nPlease contact vet\nThis status means your veterinarian would like to speak with you before approving the prescription.\nYour order will remain on hold until you've spoken with your veterinary clinic.\nDeclined\nThis status means your veterinarian didn't approve the prescription.\nYour order has been canceled. Contact your veterinarian to discuss the reason for the denial before placing a new order.\nCheck your prescription status\nYou can view your prescription status anytime:\n- In the app, go to Care.\n- Or sign in to your account and open Order history, then select your prescription order.",
+                    "category": "Pharmacy and veterinary diets",
+                    "tags": [
+                      "Prescriptions",
                       "Order tracking"
                     ],
-                    "relevanceScore": 75,
-                    "createdDate": "2026-05-12",
-                    "lastUpdated": "2026-12-03",
-                    "viewCount": 2906
+                    "relevanceScore": 83,
+                    "createdDate": "2026-06-08",
+                    "lastUpdated": "2026-12-12",
+                    "viewCount": 1766
                   },
                   {
-                    "id": "KB-038",
-                    "title": "Tax on discounted purchases",
-                    "content": "Local tax rules determine how a discount affects the amount subject to sales tax.",
-                    "category": "Purchases",
+                    "id": "KB-059",
+                    "title": "Set up automatic refills",
+                    "content": "Schedule eligible refills for automatic processing.\n\nSelect scheduled delivery when you check out to get easy, repeat deliveries of your pet’s prescription or veterinary diet items. You’ll save 5% on every order and you can skip, change, or cancel anytime.\nIf you set up a scheduled delivery and your current prescription or authorization expires, we’ll automatically contact your vet clinic to renew it, and we’ll reach out to you if any action is needed.",
+                    "category": "Pharmacy and veterinary diets",
                     "tags": [
-                      "Discounts",
-                      "Taxes"
+                      "Prescriptions",
+                      "Refills"
+                    ],
+                    "relevanceScore": 64,
+                    "createdDate": "2026-04-29",
+                    "lastUpdated": "2026-11-25",
+                    "viewCount": 2269
+                  },
+                  {
+                    "id": "KB-060",
+                    "title": "Add or remove a vet clinic",
+                    "content": "Keep the list of clinics associated with your pet up to date.\n\n- Adding a vet clinic\n- Removing a vet clinic\nAdding a vet clinic\nWhen you order prescription or veterinary diet items from the retailer, we'll work with your pet’s vet clinic for approval or authorization.\nWe’ll ask you for vet clinic details in checkout, or you can add the clinic in your account.\nIn checkout:\n1. Sign in to your account.\n2. Add the prescription item or veterinary diet your pet needs to your cart and select Proceed to checkout.\n3. In checkout under Pet and Vet Clinic Information, select Add details.\n4. Fill in information about your pet and vet clinic and then Save and close. We’ll save these details in your account.\nIn your account:\n1. Sign in to your account.\n2. In your account, select My vet clinics.\n3. Select Add a vet clinic.\n4. Search for the clinic by name, location, or phone number. Select the correct clinic from the list.\n5. Select Save.\nRemoving a vet clinic\nYou can remove a vet clinic from your account to remove it from all your pets' profiles.\nTo remove a vet clinic from your account:\n1. Sign in to your account.\n2. In your account, select My vet clinics.\n3. Select the clinic you want to remove and confirm.",
+                    "category": "Pharmacy and veterinary diets",
+                    "tags": [
+                      "Clinics",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 82,
+                    "createdDate": "2026-09-03",
+                    "lastUpdated": "2026-11-08",
+                    "viewCount": 2772
+                  },
+                  {
+                    "id": "KB-061",
+                    "title": "Pharmacy licenses and accreditation",
+                    "content": "Review pharmacy licensing requirements and professional accreditations.\n\n- Licenses\n- Accreditations\nLicenses\nThe retailer operates licensed pharmacies at the following locations:\n- Arizona - [address and license removed]\n- Florida - [address and license removed]\n- Kentucky - [address and license removed]\n- Pennsylvania - [address and license removed]\n- Texas - [address and license removed]\nThe retailer operates compounding pharmacies in Kentucky and Pennsylvania. Each pharmacy is licensed in its resident state and in each state where it ships compounded medications.\nAccreditations\nThe pharmacy has NABP (National Association of Boards of Pharmacy) and LegitScript accreditation.\nThe retailer Compounding Pharmacy has achieved PCAB Accreditation, so you can be assured that our pharmacy is committed to meeting national quality standards.",
+                    "category": "Pharmacy and veterinary diets",
+                    "tags": [
+                      "Pharmacy",
+                      "Accreditation"
+                    ],
+                    "relevanceScore": 63,
+                    "createdDate": "2026-07-25",
+                    "lastUpdated": "2026-10-22",
+                    "viewCount": 3275
+                  },
+                  {
+                    "id": "KB-062",
+                    "title": "Pharmacy sourcing",
+                    "content": "Learn how the pharmacy obtains its products.\n\nWe source our prescription items and compounding ingredients from manufacturers registered with the FDA and distributors licensed by states.\nOur priority is your pet's health, so we carry the same high-quality prescription items found in vet clinics.",
+                    "category": "Pharmacy and veterinary diets",
+                    "tags": [
+                      "Pharmacy",
+                      "Sourcing"
+                    ],
+                    "relevanceScore": 81,
+                    "createdDate": "2026-08-15",
+                    "lastUpdated": "2026-12-05",
+                    "viewCount": 3778
+                  },
+                  {
+                    "id": "KB-063",
+                    "title": "The clinic network overview",
+                    "content": "Explore the veterinary services available through the clinic network.\n\nThe clinic network makes it easier to get the care your pets need, whether it’s in person or from the comfort of home. From routine wellness visits and urgent care to surgeries and virtual visits, we’re here to help you care for your dog or cat.\nOur friendly, experienced care teams provide personalized veterinary care focused on your pet's unique needs. At our veterinary practices, you'll find welcoming spaces designed to help you and your pet feel comfortable. Plus, you can easily schedule visits and access your pet's medical records online.\nNeed care from home or on the go? the clinic network also offers live chat and virtual visits, so you can online veterinary adviceerinary professional who can help answer general questions, clarify the urgency of your pet’s needs, and offer medical guidance when clinically appropriate. Virtual services are available in select states.\nExplore the clinic network services and locations.\nFind out more about the clinic network virtual visits and check availability in your state.",
+                    "category": "Veterinary services",
+                    "tags": [
+                      "Clinics",
+                      "Locations"
+                    ],
+                    "relevanceScore": 99,
+                    "createdDate": "2026-07-06",
+                    "lastUpdated": "2026-11-18",
+                    "viewCount": 380
+                  },
+                  {
+                    "id": "KB-064",
+                    "title": "The clinic network appointments",
+                    "content": "Arrange a clinic visit and manage appointment details.\n\nIn-person visits:\nTo schedule an appointment, find a clinic network location near you to choose a time that works for you and your pet.\nManage your appointment in the Pet Portal or by calling our veterinary care team 24/7 at [phone removed].\nPlans change. If you need to cancel, let us know at least 24 hours before your visit. Check our cancellation policy for details.\nWalk-in appointments:\nWalk-ins are welcome, and we’ll do our best to see your pet. We recommend scheduling ahead so our care team can prepare for your pet’s needs.\nIf your pet is experiencing a medical emergency, take them to the nearest emergency vet clinic as soon as possible.\nLive chat:\nNeed quick advice on pet health topics or concerns? Chat for free with a veterinary technician daily from 6 a.m. to midnight ET.\nVirtual visits:\nConnect with a licensed veterinarian from home for $49.99. Same-day appointments are usually available.\nVirtual visits are available daily from 8 a.m. to 3 a.m. ET in select states. Check out the clinic network virtual visits for availability in your state.\nSchedule a virtual visit to get started.\nWhat to expect:\nWe'll email you a link to join your visit. Make sure your pet is with you.\nYour vet will discuss your pet's needs and recommend an action plan. They may also provide a diagnosis or prescribe medication.\nAfter your visit, we'll email you a visit report with your action plan and instructions for any prescriptions or recommended products.\nCancel or reschedule:\nSelect Manage appointment in your confirmation email or visit the Pet Portal to cancel or reschedule your appointment. Cancel at least 10 minutes before your visit to avoid the $49.99 fee.",
+                    "category": "Veterinary services",
+                    "tags": [
+                      "Clinics",
+                      "Appointments"
+                    ],
+                    "relevanceScore": 80,
+                    "createdDate": "2026-05-27",
+                    "lastUpdated": "2026-11-01",
+                    "viewCount": 883
+                  },
+                  {
+                    "id": "KB-065",
+                    "title": "Telehealth and Emergency Care",
+                    "content": "Distinguish remote veterinary support from emergency care.\n\nTelehealth\nIn addition to our clinic network in-person care, you can schedule a clinic network virtual visit with a veterinarian for a single video appointment cost of $49.99. Learn more and check availability in your state on our clinic network virtual visits page.\nTeleadvice\nConnect with a licensed veterinary technician through the clinic network live chat for general pet health advice and answers to your questions. Live chat doesn't provide diagnoses, treatment, or prescriptions.\nEmergency Care\nIf you’re a clinic network customer and need help understanding how urgently your pet needs care or finding an emergency veterinary hospital, call our care team 24/7 at [phone removed]. Our team can help you understand when to seek in-person emergency care.",
+                    "category": "Veterinary services",
+                    "tags": [
+                      "Telehealth",
+                      "Emergency care"
+                    ],
+                    "relevanceScore": 98,
+                    "createdDate": "2026-04-17",
+                    "lastUpdated": "2026-10-15",
+                    "viewCount": 1386
+                  },
+                  {
+                    "id": "KB-066",
+                    "title": "Clinic services",
+                    "content": "Review the types of care provided at veterinary clinics.\n\nThe clinic network offers routine and urgent veterinary care for dogs and cats. Available services vary by location and may include:\n- Wellness exams\n- Preventive care\n- Diet consultations\n- Dental care\n- Routine surgical procedures\n- Urgent care visits\n- Virtual Visits\n- Live chat\n- Nail trims\n- Anal gland expression\nThe clinic network does not offer boarding services. Visit your location’s page for available services and pricing.",
+                    "category": "Veterinary services",
+                    "tags": [
+                      "Clinics",
+                      "Veterinary care"
+                    ],
+                    "relevanceScore": 79,
+                    "createdDate": "2026-05-08",
+                    "lastUpdated": "2026-11-28",
+                    "viewCount": 1889
+                  },
+                  {
+                    "id": "KB-067",
+                    "title": "Pet insurance",
+                    "content": "Compare insurance and preventive care plan options.\n\nPet Coverage is the retailer's pet insurance and wellness brand. We offer a unique selection of pet insurance plans from our trusted partners, Provider A and Provider B, with the retailer-exclusive benefits. pet insurance has your pet’s back. And we’ve got your back, too.\nProtect your pet with an Accident & Illness or Accident Only plan, or bundle with a Wellness add-on for comprehensive coverage (coverage may vary by state):\n- Accident & Illness insurance plans can cover new accidents and injuries, like swallowing a toy, eating something toxic (like chocolate), poisons, cuts, and broken bones. They can also cover your pet when they have diarrhea, vomiting, skin conditions, and long-term illnesses like arthritis and cancer. Coverage can include surgeries, X-rays, medications, fees related to hospitalizations, and more that are associated with a new accident or illness.\n- Accident Only plan can cover only new accidents and injuries, like broken bones, cuts, or bites, but will not cover any illnesses. Coverage can include surgeries, X-rays, medications, fees related to hospitalizations, and more that are associated with a new accident.\n- Wellness add-ons help you budget for routine costs for young and adult pets, like their yearly wellness exam, vaccines, and routine tests. They can usually cover a set amount of these costs.\n- Wellness add-ons for young pets can include boosters, additional wellness exams each year, spaying or neutering, and microchipping.\nGet a quote now\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Enrollment"
+                    ],
+                    "relevanceScore": 97,
+                    "createdDate": "2026-09-12",
+                    "lastUpdated": "2026-11-11",
+                    "viewCount": 2392
+                  },
+                  {
+                    "id": "KB-068",
+                    "title": "What pet insurance covers",
+                    "content": "Benefits and exclusions vary by policy and provider.\n\n- Pre-existing conditions\n- Spay and neutering\n- Dental coverage\n- Vaccines\n- Congenital & hereditary conditions\n- Surgery\n- What’s not covered\nPre-existing conditions\nPet Coverage doesn’t cover pre-existing conditions. This is typical for pet insurance companies.\nHowever, if your pet is diagnosed with a condition that is treatable and fully resolves, like parvo, coverage may be available for that condition in the future. And you can still get coverage for future costly emergencies and new conditions that show up. Pre-existing conditions do not determine your eligibility for coverage or your premium price; they simply determine what we are able to cover.\nProvider A insurance plans: After your waiting period ends, Provider A will review your pet's medical history and compile any past conditions that may impact your pet's insurance coverage (does not apply to Accident Only plans). You can request this information from Provider A.\nProvider B insurance plans: Provider B will review your pet's medical history and determine what they consider to be a pre-existing condition. Pre-existing conditions do not apply for wellness add-ons.\nSpay and neutering\nFor young pets, we have specific Wellness add-ons that you can bundle with an insurance plan that can help cover spaying or neutering, boosters, a second annual wellness exam, and microchipping:\n- Provider B Puppy Preventative\n- Provider B Kitten Preventative\nDental coverage\nThe Provider B Preventative Plus Wellness add-on can cover dental cleaning up to $150 per year.\nDental accidents\nThese insurance plans can cover dental accidents (like a broken tooth):\n- Provider B Base, Provider B Value, Provider B Value Plus\n- Provider A Accident Only, Provider A Essential, Provider A Essential Plus, Provider A Complete\nDental disease\nThese insurance plans can cover dental disease (ex: gum disease or tooth extractions related to dental illness):\n- Provider A Essential, Provider A Essential Plus, Provider A Complete\nVaccines\nAll Pet Coverage Wellness add-ons can cover a certain number of routine vaccines up to a specific amount per year.\nCoverage details, such as the types and number of vaccines covered and total coverage amount, vary by provider, plan, and state. For additional questions, please see plan details or call our insurance experts at [phone removed].\nCongenital and hereditary conditions\nAccident & Illness insurance plans can cover hereditary and congenital conditions. These are conditions that might be genetic, like hip dysplasia, or conditions present from birth, like a congenital heart defect.\nThe key is that your pet must not show signs of that condition before the end of the waiting period.\nSurgery\nAccident Only plans can cover surgery related to an accident, including a dental accident (like a broken tooth). Accident & Illness insurance plans can cover surgery related to a new accident or illness; with Provider A plans, that includes surgery for dental disease (like tooth extraction).\nWhat’s not covered\nPet Coverage plans can cover a lot, but there are some exceptions. This is not a comprehensive list, but here are some of the key things we don’t cover:\n- Pre-existing conditions\n- Any treatments due to neglect or abuse\nSome plans don’t cover things like:\n- Exam fees\n- Dental conditions\n- Physical therapy and behavioral conditions\nAccident Only plans do not cover anything related to illnesses.\nGet a quote now\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Coverage"
+                    ],
+                    "relevanceScore": 78,
+                    "createdDate": "2026-08-03",
+                    "lastUpdated": "2026-10-25",
+                    "viewCount": 2895
+                  },
+                  {
+                    "id": "KB-069",
+                    "title": "Filing a pet insurance claim",
+                    "content": "Follow the insurer's submission process and supply supporting records.\n\n- Provider A\n- Provider B\nProvider A\nWhen you schedule your appointment, ask your vet if they accept direct payments from Provider A.\nIf your veterinarian is set up to accept direct payments from Provider A, just pay your portion of the veterinary invoice at checkout, and Provider A can often take care of the rest within minutes.\nYou’ll first need to satisfy your deductible, then co-insurance will apply.\nIf your veterinarian is not set up to receive direct payments, Provider A can reimburse you quickly. All they need is a copy of your itemized invoice and a few details about your claim, which you can submit through the Member Portal or by mail:\nMember Portal:\n1. Visit the Member portal in your account.\n2. Select the reason for your claim and add details about your pet's treatment (optional).\n3. Upload your invoice.\nInvoices are usually paid within 3 days, often within 24 hours. If Provider A needs more information or it's your first claim, it may take longer.\nBy email:\nSend a copy of your itemized invoice to: [email removed]\nBy mail:\nProvider A, Attn: the retailer Claims\n[address removed]\n[address removed]\nProvider B\nAfter you purchase your policy, you'll get a unique link to download the Provider B app. You can file a claim through the app:\n1. Open the Provider B app and click the “File a Claim” button. Provider B will send a text to verify that it's you.\n2. Answer a few questions about the issue your pet had, the date, and the cost of care.\n3. Record a short voice memo (optional).\n4. Upload the invoice. You can itemize it by typing into the chat.\nNearly 50% of claims are paid immediately to your bank account. If Provider B needs more information or it's your first claim, it may take longer.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Claims"
+                    ],
+                    "relevanceScore": 96,
+                    "createdDate": "2026-08-24",
+                    "lastUpdated": "2026-12-08",
+                    "viewCount": 3398
+                  },
+                  {
+                    "id": "KB-070",
+                    "title": "Manage a Pet Coverage plan",
+                    "content": "Manage plan details through the appropriate provider.\n\nProvider A plans: Manage your plans, see policy details, and update payment methods via the Pet Insurance dashboard.\nProvider B plans: Manage your plans, see policy details, and update payment methods via the Provider B app. After you purchase your policy, you'll get a unique link to download the app to your smartphone.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 77,
+                    "createdDate": "2026-07-15",
+                    "lastUpdated": "2026-11-21",
+                    "viewCount": 3901
+                  },
+                  {
+                    "id": "KB-071",
+                    "title": "Pet Coverage cancellation",
+                    "content": "Review cancellation options and contact the relevant insurance provider.\n\nWith Provider A, you can cancel your policy two different ways:\nYou can call Provider A and their agent can support their cancellation process over the phone. You can also email [email removed] to initiate your cancellation request.\nWith Provider B, if you have any questions or concerns about your policy before canceling, please don’t hesitate to get in touch by emailing: [email removed], or via phone at [phone removed].\nIf you do decide to go ahead and cancel, here’s how:\nYou can cancel your policy through the Provider B Mobile mobile app.\nCanceling your policy is simple:\n- From your pet policy screen on the Provider B app, select the policy you wish to cancel\n- Tap the three dots in the top right corner\n- Tap “Cancel Policy”, and Maya will take you through the cancellation process from there\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Cancellation"
+                    ],
+                    "relevanceScore": 95,
+                    "createdDate": "2026-06-05",
+                    "lastUpdated": "2026-11-04",
+                    "viewCount": 503
+                  },
+                  {
+                    "id": "KB-072",
+                    "title": "Using a Pet Coverage plan",
+                    "content": "Check waiting periods and policy dates before using benefits.\n\nYou can start using your plan after your waiting periods are complete. The waiting period may vary by provider and state. To find your waiting periods, please refer to your policy declaration page. Some states have a deferral period before your coverage starts. If you have questions on whether this applies to your state, you can check your policy documents or give us a call at [phone removed] to talk to our insurance experts.\nInsurance plans:\nProvider A\nThe length and start time for Provider A waiting periods vary by state.\n- Accident Only: 0-5 days for accidents, 12-30 days for cruciate knee injury.\n- Accident & Illness: 0-5 days for accidents, 12-14 days for illnesses including cruciate knee injury.\nProvider B\nProvider B waiting periods begin on the policy effective date (00:01 a.m. the day after you purchase your policy).\n- All Provider B plans have waiting periods of 14 days for illnesses and 30 days for orthopedic.\nWellness plans:\nWellness add-ons may not have a waiting period however select states may have a deferral period.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Coverage"
+                    ],
+                    "relevanceScore": 76,
+                    "createdDate": "2026-04-26",
+                    "lastUpdated": "2026-10-18",
+                    "viewCount": 1006
+                  },
+                  {
+                    "id": "KB-073",
+                    "title": "Seeing a vet with Pet Coverage",
+                    "content": "Review how clinic selection and payment work under the plan.\n\nYou can see any licensed veterinarian, animal hospital, or approved specialist in the United States. For Provider A, this also applies to Canada, and Puerto Rico.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Veterinary care"
+                    ],
+                    "relevanceScore": 94,
+                    "createdDate": "2026-05-17",
+                    "lastUpdated": "2026-12-01",
+                    "viewCount": 1509
+                  },
+                  {
+                    "id": "KB-074",
+                    "title": "Current and future premium rates",
+                    "content": "Understand factors that can affect premiums at renewal.\n\nBased on your enrollment date, this will be your monthly billing date for your selected payment method. Your rate will remain the same until the renewal period, unless you move or update your pet’s information. At renewal, any rate changes will be communicated in advance for both Provider A and Provider B. Rate changes can be a result of multiple factors like location, the costs of vet care, and health trends. Rates will never increase because you file a claim or use your coverage. For Provider A plans, rates will never increase due solely to the age of the pet.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Premiums"
+                    ],
+                    "relevanceScore": 75,
+                    "createdDate": "2026-09-21",
+                    "lastUpdated": "2026-11-14",
+                    "viewCount": 2012
+                  },
+                  {
+                    "id": "KB-075",
+                    "title": "Check my claim status",
+                    "content": "Check the progress of a submitted claim with the insurer.\n\nFor Provider A:\nLog into your Member Portal and you can view this status in two locations:\nAt the bottom of the Overview section, under ‘My recent claims’ or you can access a full view of claims from the ‘View all claims’ button or Claims section on the top header.\nFor Provider B:\n- Use the Provider B app: Open the app and navigate to the claim section. You can submit new claims and often view the status of ongoing ones here.\n- Check your email: Provider B will send updates to the email address associated with your policy. Look for emails regarding the status of your claim, especially after you've submitted it.\nFor approved claims: You will be notified by email and receive payment directly in your bank account after the deductible and co-insurance are subtracted.\nFor Provider B preventative care claims\nYou can check your available reimbursement amounts for preventative care on the Provider B app under your policy details.\nKeep in mind that preventative care claims are reimbursed up to the limits of your specific package, and your annual deductible does not apply.\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
+                    "tags": [
+                      "Insurance",
+                      "Claims"
                     ],
                     "relevanceScore": 93,
-                    "createdDate": "2026-09-16",
-                    "lastUpdated": "2026-11-16",
-                    "viewCount": 3409
+                    "createdDate": "2026-08-12",
+                    "lastUpdated": "2026-10-28",
+                    "viewCount": 2515
                   },
                   {
-                    "id": "KB-039",
-                    "title": "Adjusting the next shipment",
-                    "content": "Explains how to change products, move a delivery date, adjust the interval or skip one shipment.",
-                    "category": "Recurring orders",
+                    "id": "KB-076",
+                    "title": "Update account and pet details for Pet Coverage policy",
+                    "content": "Contact the correct provider to update policyholder or pet information.\n\nProvider A\nYou can either call for an agent to support account and pet details updates or self-service changes in your Member Portal in the Profile section.\nProvider B\nMany updates can be made directly in the Provider B app. To access and update your information, sign in to the Provider B app using your email address. You'll receive a One Time Password by email or text to complete the login.\nQuick Updates in-app:\nBilling information\n- Tap the 'Profile' icon in the top left corner and select 'Billing details' to update your card on file\nPet Profile Completion\n- First time in-app? Look for a \"Complete [Pet Name]'s Profile\" section on your main screen to add missing vet info and medical records.\nPolicy Details\n- From the app home screen, tap on your active policy to:\n- View policy coverage\n- File a claim\n- Submit preventative care reimbursements\nUse Maya (Our AI Assistant):\n- Available 24/7, Maya guides you through common tasks. Open the chat box in the top right corner for quick help. Anything Maya can't handle will be forwarded to the Provider B team.\n- Updates the Provider B team can help with, include:\n- Pet age or breed updates\n- Vet contact information updates\n- Address changes\nNeed More Help? Contact the Provider B team directly:\nEmail: [email removed]\nPhone: [phone removed] (7 days a week, 8 AM - 11 PM ET)\nPolicies are sold and administered by the insurance agency, a licensed insurance producer ([license identifiers removed], licenses available here), and one of either Provider A management (“Manager A”) ([license identifiers removed], licenses available here), and underwritten by Underwriter A (“Carrier A”) or Underwriter B (“Carrier B”), with its main office at [address removed], [address removed] or Provider B agency (“Agency B”) ([license identifiers removed], licenses available here) and underwritten by Underwriter C (“Carrier C”) or Underwriter D (\"Carrier D\"), with its main office at [address removed]. Manager A, Carrier A, Carrier B, Agency B, Carrier C, Carrier D and their respective affiliates are separate, independent of, and distinct from the insurance agency, and its affiliates. Insurer Disclosure of Important Policy Provisions.",
+                    "category": "Pet insurance",
                     "tags": [
-                      "Subscriptions",
-                      "Delivery schedule"
+                      "Insurance",
+                      "Contact details"
                     ],
                     "relevanceScore": 74,
-                    "createdDate": "2026-08-07",
-                    "lastUpdated": "2026-10-30",
-                    "viewCount": 3912
+                    "createdDate": "2026-09-02",
+                    "lastUpdated": "2026-12-11",
+                    "viewCount": 3018
                   },
                   {
                     "id": "KB-040",
-                    "title": "How recurring purchases work",
-                    "content": "Introduces scheduled deliveries, potential savings and options for managing repeat purchases.",
+                    "title": "Scheduled delivery overview",
+                    "content": "Recurring deliveries automate replenishment on a chosen schedule.\n\nScheduled delivery is an easy way to set up repeat deliveries from the retailer and save on the items you buy regularly.\nEasy to manage\nYour orders ship automatically on a schedule you choose. You can update the date, items, address, or payment method any time in Manage scheduled delivery in your account. We’ll notify you before we prepare a scheduled order in case you want to make any changes.\nWays to save\n- 35% off your first scheduled delivery (up to $20)\n- 5% off future scheduled orders\n- See your total scheduled delivery savings in Manage scheduled delivery\nSome exclusions apply. Learn more and shop scheduled delivery-eligible items.",
                     "category": "Recurring orders",
                     "tags": [
                       "Subscriptions",
@@ -1943,8 +2292,8 @@
                   },
                   {
                     "id": "KB-041",
-                    "title": "Setting up a delivery schedule",
-                    "content": "Covers selecting eligible products and choosing how often they should arrive.",
+                    "title": "Start a new scheduled delivery",
+                    "content": "Select eligible items and choose an initial delivery interval.\n\n1. Sign in to your account.\n2. Find the item you want and select Set up scheduled delivery.\n3. In checkout, choose scheduled delivery and select your preferred delivery frequency.\nWhen your next order is coming up, we'll send you an email reminder and will charge your selected payment method as early as 2 days before the next order ships.\nWhen your next order is coming up, we'll send you an email reminder. As a valued scheduled delivery customer, we prioritize your orders with reserved inventory.\nAfter you start a scheduled delivery, you can manage your upcoming orders in your account.",
                     "category": "Recurring orders",
                     "tags": [
                       "Subscriptions",
@@ -1956,9 +2305,23 @@
                     "viewCount": 1017
                   },
                   {
+                    "id": "KB-039",
+                    "title": "Change a scheduled order",
+                    "content": "Adjust products, timing or frequency, or skip the next delivery.\n\nUpdate items, change your delivery date, or cancel your scheduled delivery anytime.\nTo manage your scheduled delivery:\n1. Go to Manage scheduled delivery in your account.\n2. Choose the scheduled delivery you want to update.\nFrom here, you can:\n- Change your next order date: Select a new date and confirm.\n- Update delivery frequency: Choose a new frequency from the dropdown.\n- Order now: Place an order for an item you need before your scheduled delivery date.\n- Skip an order: If you’re not ready for your next scheduled delivery, select Skip order.\n- Add, skip, or remove items: Search for new items to add, skip items for an order, or remove items you no longer need.\n- Change shipping address or payment: Select Edit next to the address or payment info.\n- Cancel scheduled delivery: Scroll to the bottom and select Cancel scheduled delivery. You can always create a new one later.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Delivery schedule"
+                    ],
+                    "relevanceScore": 74,
+                    "createdDate": "2026-08-07",
+                    "lastUpdated": "2026-10-30",
+                    "viewCount": 3912
+                  },
+                  {
                     "id": "KB-042",
-                    "title": "Stopping repeat orders",
-                    "content": "Describes how to end future deliveries through account settings and when skipping a single shipment may be enough.",
+                    "title": "Cancel a scheduled delivery",
+                    "content": "Stop future shipments or skip an individual order.\n\nYou can cancel a scheduled delivery anytime from your account. Once canceled, you won’t be charged or receive future deliveries from that scheduled delivery.\nTo cancel a scheduled delivery:\n1. Sign in to your account.\n2. Go to Manage scheduled delivery.\n3. Select the scheduled delivery you want to cancel.\n4. Scroll to the bottom and select Cancel scheduled delivery.\n5. Confirm your cancellation when prompted.\nYou’ll receive an email confirming the cancellation.\nQuick tip: If you're not ready for your next scheduled delivery, you can skip a delivery instead. Just select Skip order from the scheduled delivery details page.",
                     "category": "Recurring orders",
                     "tags": [
                       "Subscriptions",
@@ -1970,9 +2333,163 @@
                     "viewCount": 1520
                   },
                   {
+                    "id": "KB-077",
+                    "title": "Add items to an existing scheduled delivery",
+                    "content": "Add products to an existing scheduled delivery.\n\nNeed to add another pet favorite to an upcoming delivery? You can add eligible items to an existing scheduled delivery in just a few steps.\n1. Sign in to your account.\n2. Go to Manage scheduled delivery.\n3. Choose the scheduled delivery you want to update.\n4. Select Add items.\n5. Search or browse for the item you want to add.\n6. Choose the size, quantity, or any other options, if needed.\n7. Select Add to scheduled delivery.\n8. Review your updated scheduled delivery and next order date.\nYour new item will be added to the scheduled delivery shown on the confirmation screen. Some items aren't eligible for scheduled delivery.\nYou can always return to Manage scheduled delivery to add or remove items, change your next order date, or update your delivery frequency.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Order changes"
+                    ],
+                    "relevanceScore": 92,
+                    "createdDate": "2026-07-24",
+                    "lastUpdated": "2026-11-24",
+                    "viewCount": 3521
+                  },
+                  {
+                    "id": "KB-078",
+                    "title": "Manage a discontinued scheduled delivery item",
+                    "content": "Review alternatives when a recurring product is discontinued.\n\n- What happens next\n- Replace or remove the item\n- When no replacement works\nIf an item in your scheduled delivery is discontinued, the retailer will email you before your next order. The email will explain whether a replacement was added automatically or whether you need to choose another item.\nA discontinued item is no longer available for future purchases on the retailer and won’t return to stock.\nWhat happens next\nThe next step depends on whether a replacement is available.\nA replacement is added automatically\nSometimes a brand replaces an item with a new version, such as an updated package, size, or formula. When this happens:\n- We may automatically add the replacement to your scheduled delivery.\n- Your email will show the discontinued item and its replacement.\n- No action is required, but you can review or change the replacement before your next order.\nYou need to choose a replacement\nWhen an automatic replacement isn’t available:\n- We’ll email you and may recommend similar items that are in stock.\n- You can review the recommendations and select a replacement in Manage scheduled delivery.\n- We’ll send a reminder if you haven’t made a change before your order is prepared.\nIf you don’t replace or remove the item, we’ll remove it from a scheduled delivery that contains other products. If the discontinued item is the only product, the scheduled delivery may be canceled.\nReplace or remove the item\nTo update the affected scheduled delivery:\n1. Sign in and go to Manage scheduled delivery.\n2. Select the scheduled delivery that contains the discontinued item.\n3. Find the discontinued item.\n4. If there are recommended replacement items, choose an available option:\n- Select Choose replacement to review similar items.\n- Select the item you want, confirm the quantity, and select Update scheduled delivery.\n- Select Remove item if you don’t want a replacement.\n5. Review your next order to confirm the change.\nChoosing a recommended replacement automatically removes the discontinued item and adds the new item to your scheduled delivery. If you find another product while shopping on the retailer, add it to your scheduled delivery and then remove the discontinued item separately.\nWhen no recommended replacement product is available\nYou can remove the discontinued item, add a different product, or cancel the scheduled delivery if you no longer need it.\nFor food, supplements, or other products related to your pet’s health, talk with your veterinarian before switching if you’re unsure whether another item will meet your pet’s needs.",
+                    "category": "Recurring orders",
+                    "tags": [
+                      "Subscriptions",
+                      "Availability"
+                    ],
+                    "relevanceScore": 73,
+                    "createdDate": "2026-06-14",
+                    "lastUpdated": "2026-11-07",
+                    "viewCount": 123
+                  },
+                  {
+                    "id": "KB-007",
+                    "title": "Create an account",
+                    "content": "Register to use saved account features and recurring deliveries.\n\nWith an account, you can set up and save on repeat deliveries, order prescriptions, chat for free with our licensed vet team, and more.\nTo create a new account:\n1. Go to the Sign in page.\n2. Enter your email address and select Continue. You can also create an account with your Google or Apple details.\n3. Enter your full name and select Continue.\n4. Create an account with a one-time code to your mobile phone or create a password (at least 8 characters long).\nThat’s it! Once your account is created, you’ll be signed in automatically.\nTips\n- Use a personal email you check regularly so you don’t miss order updates.\n- Create a strong password that’s easy for you to remember but hard for others to guess.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Registration",
+                      "Account access"
+                    ],
+                    "relevanceScore": 90,
+                    "createdDate": "2026-04-25",
+                    "lastUpdated": "2026-10-25",
+                    "viewCount": 3420
+                  },
+                  {
+                    "id": "KB-001",
+                    "title": "Sign in to your account",
+                    "content": "Sign in to access past purchases and manage account services.\n\nYou’ll need to sign in to place an order, manage your pet’s prescriptions, or view your past purchases.\nTo sign in:\n1. Go to the Sign in page.\n2. Enter your account email address or continue with your Apple or Google account.\n3. If you entered an email address, choose to sign in with your password, a one-time code to your email or phone, or a passkey.\n4. Select Sign in to access your account.\nIf you’ve forgotten your password, select Forgot password? on the sign-in screen to reset it.\nOne-time codes expire after 1 hour. If the code doesn’t arrive, check your spam folder or request a new one.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Sign-in",
+                      "Account access"
+                    ],
+                    "relevanceScore": 93,
+                    "createdDate": "2026-10-21",
+                    "lastUpdated": "2026-12-05",
+                    "viewCount": 402
+                  },
+                  {
+                    "id": "KB-004",
+                    "title": "Privacy policy",
+                    "content": "Review how the retailer handles personal information.\n\nHere's the link to the retailer's privacy policy.\nThe retailer’s privacy policy is located at the bottom of every page.\nOn the website, go to the Account tab, select Manage account, then scroll down to find the privacy policy.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Privacy",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 73,
+                    "createdDate": "2026-06-23",
+                    "lastUpdated": "2026-10-15",
+                    "viewCount": 1911
+                  },
+                  {
+                    "id": "KB-003",
+                    "title": "Update your account",
+                    "content": "Edit the contact details saved in your profile.\n\nUpdate your account details anytime—like your name, email, phone number, or password—to keep everything current.\nUpdate your account details like your name, email, phone number, or password, anytime to keep everything current.\n1. Sign in to your account.\n2. Select Account.\n3. Under Settings & preferences, choose the section you want to edit.\n4. Make your updates.\n5. Select Save changes.\nThings to know\n- If you update your email, you’ll be signed out and asked to sign in again with the new address.\n- Changing your password will also log you out of all devices for security.\n- Changing or removing your mobile number will opt you out of any text messages you opted in to receive.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Contact details",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 92,
+                    "createdDate": "2026-08-02",
+                    "lastUpdated": "2026-11-01",
+                    "viewCount": 1408
+                  },
+                  {
+                    "id": "KB-006",
+                    "title": "Reset your password",
+                    "content": "Recover account access by requesting a password reset.\n\nTo reset your password by email:\n1. Go to the Sign in page.\n2. Enter the email address for your account and select Continue.\n3. If you forgot your password or want to reset it, select Forgot password?\n4. Confirm your email address and select Reset password.\n5. Check your inbox for a reset password email and follow the link.\n6. Enter a new password and confirm it.\n7. Select Save to complete the reset.\nAnother option to reset your password is to sign in to your account with a one-time code and change your password in account settings.\nTips for a strong password\n- Use at least 8 characters, including a mix of uppercase and lowercase letters, numbers, and special characters.\n- Avoid common words or easily guessed phrases—don’t use “password,” “123456,” or your pet’s name.\n- Don’t reuse passwords from other accounts.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Password reset",
+                      "Account access"
+                    ],
+                    "relevanceScore": 72,
+                    "createdDate": "2026-06-04",
+                    "lastUpdated": "2026-11-11",
+                    "viewCount": 2917
+                  },
+                  {
+                    "id": "KB-002",
+                    "title": "Notification preferences",
+                    "content": "Choose which updates arrive by email, text or app notification.\n\n1. Sign in to your account.\n2. From your account, select Settings & preferences, then Notification preferences.\n3. Expand the text messages or email section to update your preferences. On the app, you’ll also have a push notifications section.\n- For text messages: If you have a mobile number for your account, check the box to opt in or out and select Save. If you don’t have a mobile number, enter your number to add it to your account, then update your preference.\n- For emails: Use the toggle to turn emails on or off. Your changes will save automatically.\n- For push notifications: Use the toggle to turn on or off all push notifications or specific push notifications. Your changes will save automatically.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Notifications",
+                      "Account settings"
+                    ],
+                    "relevanceScore": 74,
+                    "createdDate": "2026-09-11",
+                    "lastUpdated": "2026-11-18",
+                    "viewCount": 905
+                  },
+                  {
+                    "id": "KB-008",
+                    "title": "Delete your account",
+                    "content": "Review the effects of deletion and submit an account removal request.\n\nTo permanently delete your account:\n1. Sign in to your account.\n2. Go to Settings & preferences.\n3. Select Privacy preferences.\n4. The option to delete your account is at the bottom of the page.\n5. Follow the prompts to confirm the deletion.\nOnce deleted, your account and all related information can’t be recovered.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Account removal",
+                      "Privacy"
+                    ],
+                    "relevanceScore": 71,
+                    "createdDate": "2026-05-16",
+                    "lastUpdated": "2026-12-08",
+                    "viewCount": 3923
+                  },
+                  {
+                    "id": "KB-005",
+                    "title": "Keep your account secure",
+                    "content": "Use stronger sign-in options and keep recovery details current.\n\n- Creating a strong password\n- Adding a mobile number\n- Adding a passkey\nYour account is the key to your pet’s care, so it’s important to keep it safe. From creating a strong password to using passwordless sign-in options, these steps help protect your information and ensure uninterrupted access to everything you and your pet need.\nCreating a strong password\nA strong password helps prevent unauthorized access and protects you and your pet’s personal information.\nTips for creating a strong password:\n1. Use at least 8 characters, including a mix of uppercase and lowercase letters, numbers, and special characters.\n2. Avoid common words or easily guessed phrases—don’t use “password,” “123456,” or your pet’s name.\n3. Don’t reuse passwords from other accounts.\n4. Update your password regularly—you can do this in account settings.\nAdding a mobile number\nThis gives you a secure way to sign in with a one-time code if you ever forget your password.\nTo add a mobile number:\n1. Go to account settings.\n2. Select Edit next to the phone number field.\n3. Enter your mobile number.\n4. Enter the verification code sent to your phone to confirm it.\nOnce verified, you can use your phone to sign in or recover your account in the future.\nAdding a passkey\nPasskeys are a simple and secure alternative to passwords. With a passkey, you can sign in to your account with your fingerprint, face scan, or device PIN.\nTo add a passkey:\n1. Go to Passkeys in account settings.\n2. Select Add a passkey.\n3. Follow the prompts to register your device.",
+                    "category": "Account settings",
+                    "tags": [
+                      "Sign-in",
+                      "Verification"
+                    ],
+                    "relevanceScore": 91,
+                    "createdDate": "2026-07-14",
+                    "lastUpdated": "2026-11-28",
+                    "viewCount": 2414
+                  },
+                  {
+                    "id": "KB-045",
+                    "title": "Start a return",
+                    "content": "Initiate a return from your purchase record and arrange shipping.\n\nMost items can be returned within 365 days of purchase with free return shipping.\nTo start a return:\n1. Sign in to your account.\n2. Go to Order history and select the order with the item you want to return.\n3. On the item you want to return, select Start a return.\nIf you don't have an account, call us at [phone removed] for help with your return.\nReturning a prescription item? Go to Order history and open the order. Select Start a return next to the item, then follow the prompts. If you need more help, we’ll show you how to contact our Pharmacy team.\nSee our return policy for more details. For help, chat live or call us at [phone removed].",
+                    "category": "Returns",
+                    "tags": [
+                      "Returns",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 71,
+                    "createdDate": "2026-09-25",
+                    "lastUpdated": "2026-11-19",
+                    "viewCount": 3029
+                  },
+                  {
                     "id": "KB-043",
-                    "title": "Following a refund",
-                    "content": "Covers checking return progress in the app, identifying outstanding steps and estimating refund timing by payment method.",
+                    "title": "Return status",
+                    "content": "Monitor return progress and check when to expect reimbursement.\n\n1. Sign in to your account.\n2. Go to Order history and locate the order with the item you returned.\n3. Select View return details to see your return label, QR code and return instructions.\nWe'll send you emails with your return instructions, to notify you when your refund is processed to your gift card balance, or when a replacement item is on its way to you.\nRefund timing\nRefunds to your gift card balance or Premium rewards are typically processed within 15 minutes. Refunds to your gift card balance are subject to the Gift Cards Terms & Conditions.\nRefunds to other payment methods can take up to 5 business days.\nFor PayPal refunds, it can take up to 30 business days.",
                     "category": "Returns",
                     "tags": [
                       "Refunds",
@@ -1984,9 +2501,37 @@
                     "viewCount": 2023
                   },
                   {
+                    "id": "KB-079",
+                    "title": "Get help with a late delivery",
+                    "content": "Check whether a package that arrived late qualifies for a self-service remedy.\n\nIf your package was delivered after the estimated delivery date, you may be able to receive a self-service resolution without contacting Customer Care.\nGet a self-service resolution\nIf your package was delivered after the estimated delivery date, you may be able to receive a self-service resolution without contacting Customer Care.\nEligible orders will display a Start a Return option in Order History after your package has been delivered. Select Start a Return to see if your order qualifies for a self-service resolution.\nThis feature is available for eligible items.\nCheck if your order is eligible\nIf your order qualifies:\n1.\nSign in to your account.\n2.\nGo to Order history.\n3.\nSelect the order that arrived late.\n4.\nSelect Start a Return, then follow the prompts to see if your order qualifies for a self-service resolution.",
+                    "category": "Returns",
+                    "tags": [
+                      "Delivery delays",
+                      "Customer support"
+                    ],
+                    "relevanceScore": 91,
+                    "createdDate": "2026-05-05",
+                    "lastUpdated": "2026-10-21",
+                    "viewCount": 626
+                  },
+                  {
+                    "id": "KB-080",
+                    "title": "Schedule a return pickup",
+                    "content": "Arrange collection of a return package.\n\nWhen a pickup may be available\nHow return pickup works\nGet help with a pickup\nWhen a pickup may be available\nIn some cases, a pickup may be available for your return instead of dropping the item off with a carrier.\nPickup options can depend on the item, return type, carrier availability, and your location.\nIf pickup is available for your return, we’ll share the next steps when your return is created.\nHow return pickup works\nAfter your return is set up, follow the instructions provided for your pickup.\nReview the pickup details and any preparation steps for your item.\nHave the item ready for the scheduled pickup window, if one is provided.\nKeep any return confirmation or tracking details for your records.\nIf your return includes a label instead of a pickup, use the return instructions provided for that return.\nGet help with a pickup\nContact us if you need help with a return pickup or want to check whether pickup is available for your item.\nChat with us\nCall us at [phone removed]\nFor prescription item returns, contact the pharmacy for more details.\nChat with the pharmacy\nCall the pharmacy at [phone removed]",
+                    "category": "Returns",
+                    "tags": [
+                      "Returns",
+                      "Pickup"
+                    ],
+                    "relevanceScore": 72,
+                    "createdDate": "2026-05-26",
+                    "lastUpdated": "2026-12-04",
+                    "viewCount": 1129
+                  },
+                  {
                     "id": "KB-044",
-                    "title": "Return eligibility",
-                    "content": "Outlines which purchases qualify, special rules for restricted goods, prepaid shipping and available refund methods.",
+                    "title": "Return policy",
+                    "content": "Review return conditions, exceptions and refund methods.\n\n- Items you can return\n- Prescription items\n- Refunding shipping costs\n- Gift card return policy\nIf you and your pet aren’t 100% satisfied, no worries. Return items within 365 days of purchase with free return shipping. Unless we inform you that a return is not required, you must return your purchase to be eligible for a refund or replacement.\nWe may decline a return or refund in cases of abuse, in our sole discretion.\nHere’s how to start a return.\nItems you can return include\n- Opened items like pet food and litter\n- Damaged or expired items\n- Personalized items\n- Vet Diet items\ngift cards aren’t eligible for return once activated.\nThe retailer doesn’t take ownership of refunded items or returned items until the item arrives back to us. If your item gets lost on its way back, chat live or call us at [phone removed] and we’ll be happy to help.\nYou may choose to receive your refund to your original payment method or as credit on your account balance. If we can’t use your original payment method (for example, due to an expired card), we will apply the refund to your account balance.\nAll items must be packed in a box before you send them back. You can reuse a store box or another sturdy shipping box.\nPrescription items\nTo return prescription items, please contact us for more details. Chat live or call us at [phone removed].\nRefunding shipping costs\nIf you return your entire order for a refund, any shipping fees you paid will also be refunded. If only some items from your order are returned, shipping charges will not be refunded.\nReturning items purchased with a gift card without an account\nIf you do not have an account with the retailer and you make a purchase with a gift card through guest checkout or otherwise, you won’t be eligible for a refund. See full gift card terms and conditions for more information.",
                     "category": "Returns",
                     "tags": [
                       "Refunds",
@@ -1998,18 +2543,312 @@
                     "viewCount": 2526
                   },
                   {
-                    "id": "KB-045",
-                    "title": "Sending an item back",
-                    "content": "Explains how to begin a return in the app, arrange prepaid shipping and get help from support.",
+                    "id": "KB-081",
+                    "title": "Donate or discard refunded items",
+                    "content": "Check whether an item can be donated or discarded after reimbursement.\n\n- Donate items that are safe to use\n- Don't donate unsafe or restricted items\n- Veterinary diet items\n- Prescription medications\nIf your refund has been approved and you don't need to return the item, you may be able to donate it instead of throwing it away.\nOnly donate items that are safe for another pet to use.\nDonate items that are safe to use\nYou can donate an item if it's:\nUnopened\nIn good, safe, and usable condition\nConsider donating eligible items to a local animal shelter or rescue organization.\nDon't donate unsafe or restricted items\nDon't donate items that are:\nDamaged or defective\nExpired\nOpened in a way that makes them unsafe to use\nOtherwise unsuitable for another pet\nFollow any product-specific disposal instructions before discarding these items.\nVeterinary diet items\nDon't donate veterinary diet items. If you don't need to return one, safely discard any remaining product.\nPrescription medications\nNever donate or share prescription medications.\nThe U.S. Food and Drug Administration (FDA) recommends using a drug take-back location or mail-back program whenever possible. If those options aren't available, follow the disposal instructions on the medication label or the FDA's guidance for disposing of unused medicines.",
                     "category": "Returns",
                     "tags": [
-                      "Returns",
-                      "Shipping"
+                      "Refunds",
+                      "Donations"
+                    ],
+                    "relevanceScore": 90,
+                    "createdDate": "2026-09-30",
+                    "lastUpdated": "2026-11-17",
+                    "viewCount": 1632
+                  },
+                  {
+                    "id": "KB-082",
+                    "title": "Premium membership",
+                    "content": "Review paid membership benefits and enrollment terms.\n\nPremium is a membership program that gives you exclusive savings, rewards, and more to help you care for your pet.\nWith a Premium membership, you’ll get:\n- Free shipping on every order, with no minimum purchase required.\n- 5% rewards on eligible cat and dog food, medications, and supplements.\n- 2% rewards on everything else (excluding gift cards and pet insurance plans).\n- Exclusive offers for Premium members.\n- Free trial-size samples from time to time, including treats, food toppers, and supplements.\n- Pet Poison Helpline® access 24/7 at no additional cost (a $99 value per contact).\nSign up for a free 30-day trial of Premium, then membership costs $59 annually.\nExplore Premium",
+                    "category": "Membership",
+                    "tags": [
+                      "Membership",
+                      "Benefits"
                     ],
                     "relevanceScore": 71,
-                    "createdDate": "2026-09-25",
-                    "lastUpdated": "2026-11-19",
-                    "viewCount": 3029
+                    "createdDate": "2026-08-21",
+                    "lastUpdated": "2026-10-31",
+                    "viewCount": 2135
+                  },
+                  {
+                    "id": "KB-083",
+                    "title": "Premium rewards",
+                    "content": "Learn how membership rewards accrue and how to redeem them.\n\n- Earning rewards\n- Redeeming rewards\nEarning rewards\nYou’ll earn 5% on cat and dog food and all health and pharmacy items. 2% back on veterinary diets and everything else.\nPremium members can view available rewards on the retailer homepage and in the Premium section in account.\nTo earn rewards:\n1. Sign in to your account.\n2. Place an order. (Excludes gift cards and pet insurance plans.)\n3. After your order ships, your rewards will be added to your rewards balance.\nPremium members can view available rewards on the retailer homepage and in the Premium section in account.\nRedeeming rewards\nTo redeem rewards:\n1. Add items to your cart.\n2. At checkout, look for the Apply rewards option.\n3. Select Apply to use your available rewards.\nRewards are valid for 12 months from the date earned and expire at the end of that month. The rewards earned cap is $100.\nView Premium terms",
+                    "category": "Membership",
+                    "tags": [
+                      "Membership",
+                      "Rewards"
+                    ],
+                    "relevanceScore": 89,
+                    "createdDate": "2026-09-11",
+                    "lastUpdated": "2026-12-14",
+                    "viewCount": 2638
+                  },
+                  {
+                    "id": "KB-084",
+                    "title": "Cancel Premium",
+                    "content": "End a paid membership and review the effect on benefits.\n\nIf Premium isn’t right for you, you can end your membership.\nTo end your membership:\n1. Sign in to your account.\n2. In your account, go to Premium membership.\n3. Select Manage membership.\n4. Choose End membership, then follow the prompts.\nYour benefits will continue through the end of your billing period. You won’t be charged again unless you rejoin.",
+                    "category": "Membership",
+                    "tags": [
+                      "Membership",
+                      "Cancellation"
+                    ],
+                    "relevanceScore": 70,
+                    "createdDate": "2026-08-02",
+                    "lastUpdated": "2026-11-27",
+                    "viewCount": 3141
+                  },
+                  {
+                    "id": "KB-085",
+                    "title": "Fresh Meals overview",
+                    "content": "A personalized meal plan provides recurring deliveries of fresh dog food.\n\nWhat is Fresh Meals?\nGetting started\nManaging your plan\nDelivery updates\nWhat is Fresh Meals?\nFresh Meals is fresh dog food made with real ingredients and personalized for your dog.\nEvery recipe is gently cooked and made to provide complete and balanced nutrition for dogs of all ages. Your dog’s plan is built around their unique needs and delivered right to your door.\nNo cooking or preparation is required. Simply thaw, serve, and enjoy more time together at mealtime.\nAbout Fresh Meals recipes\nFresh Meals recipes are developed by certified pet nutritionists working alongside experts in animal nutrition and food science.\nAll Fresh Meals recipes meet the nutritional levels established by the AAFCO Dog Food Nutrient Profiles for All Life Stages, including growth of large-size dogs weighing 70 pounds or more as adults.\nFresh Meals can be fed to:\nPuppies\nAdult dogs\nSenior dogs\nPregnant dogs\nNursing dogs\nIf you’re unsure whether Fresh Meals is right for your dog, we’re here to help.\nHow Fresh Meals is made\nEvery Fresh Meals recipe starts with real ingredients you can recognize.\nTo make our food, we:\n1.\nCombine carefully selected ingredients.\n2.\nGently cook each recipe to help retain nutrients.\n3.\nPack the food with dry ice to help maintain freshness during delivery.\nFeeding recommendations\nEvery dog is different. That’s why we recommend daily portions based on your dog’s:\nWeight\nBreed\nAge\nActivity level\nAs your dog’s needs change over time, you can update your plan to keep feeding recommendations on track.\nGetting started\nCreating a personalized Fresh Meals plan only takes a few steps:\n1.\nGo to the Fresh Meals sign up page.\n2.\nReview your recommended meal plan.\n3.\nChoose your ingredients and recipes, customizing your meal plan to fit your pet’s dietary needs and preferences.\n4.\nSelect a delivery frequency that fits your feeding schedule.\n5.\nComplete your order. We’ll take care of the rest.\nYou can choose between a flexible plan or a trial sampler box.\nIf you’d like to try Fresh Meals before committing to a plan, select Try it & love it sampler box during checkout.\nManaging your plan\nPlans are flexible and designed to fit your routine. You can manage your Fresh Meals plan anytime.\nYou can:\nChange recipes\nUpdate delivery timing\nSkip an order\nPause your plan\nCancel at any time\nDelivery updates\nWe’ll keep you updated along the way. You’ll receive notifications and be able to see in your account when your order ships and when it arrives so you know when it’s time to make room in the freezer.",
+                    "category": "Fresh meals",
+                    "tags": [
+                      "Fresh food",
+                      "Subscriptions"
+                    ],
+                    "relevanceScore": 88,
+                    "createdDate": "2026-06-23",
+                    "lastUpdated": "2026-11-10",
+                    "viewCount": 3644
+                  },
+                  {
+                    "id": "KB-086",
+                    "title": "Storing and feeding Fresh Meals",
+                    "content": "Follow meal storage, preparation and portion instructions.\n\nStoring Fresh Meals\nThawing Fresh Meals\nFood safety tips\nStoring Fresh Meals\nFresh Meals is packed with insulation and dry ice and is designed to stay cold for 8 hours after it’s delivered (depending on weather conditions and where it’s left).\nWhen your Fresh Meals order arrives, place it in your freezer until you’re ready to use it.\nKeeping food stored properly helps maintain freshness and makes mealtime easy when you’re ready to serve.\nThawing Fresh Meals\nWhen it’s time for a meal, thaw food in the refrigerator before serving.\nRecommended thaw times:\n5 oz mixer: 12–24 hours\n12 oz pack: 12–24 hours\n24 oz pack: 35–48 hours\nNeed it sooner? Place the sealed package in a cold-water bath to help speed up thawing.\nAfter thawing\nOnce thawed:\nKeep food refrigerated.\nUse within 3–5 days.\nDiscard food with an unusual odor.\nDiscard food left at room temperature for more than 2 hours.\nFood safety tips\nJust like preparing food for your family, it’s important to follow safe food-handling practices.\nWash your hands, food bowls, utensils, and preparation surfaces after handling dog food.\nQuestions about food temperature?\nIf the food has thawed but remains cold, at 40°F or below, you can refrigerate or refreeze it.\nIf you’re not sure whether food is safe to use, reach out to Customer Care. We’re happy to help.\nNeed more help?\nChat with us 24/7 or call [phone removed].",
+                    "category": "Fresh meals",
+                    "tags": [
+                      "Fresh food",
+                      "Food storage"
+                    ],
+                    "relevanceScore": 69,
+                    "createdDate": "2026-05-14",
+                    "lastUpdated": "2026-10-24",
+                    "viewCount": 246
+                  },
+                  {
+                    "id": "KB-087",
+                    "title": "Change or cancel Fresh Meals",
+                    "content": "Modify a fresh food subscription or stop future deliveries.\n\nManaging your plan\nMake changes to your plan\nCanceling your plan\nManaging your plan\nLife changes, and your dog’s routine can change right along with it.\nThat’s why Fresh Meals plans are designed to be flexible. You can manage your Fresh Meals plan whenever you need to.\nMake changes to your plan\nTo update recipes, delivery timing, or upcoming orders, visit your Fresh Meals plan management page.\nDepending on your account settings, you can:\nTry new recipes\nUpdate quantities\nChange delivery frequency\nChange delivery dates\nSkip an upcoming order\nGrowing puppies and changing needs\nAs your dog grows, ages, or becomes more active, you may want to revisit your meal plan.\nUpdating your dog’s information can help keep feeding recommendations aligned with their current needs.\nCanceling your plan\nYou can cancel future deliveries until we begin preparing your order.\nWe’ll send reminders before scheduled deliveries so you have time to make changes if needed.\nTo cancel:\n1.\nOpen your plan settings.\n2.\nSelect Cancel plan.\n3.\nConfirm your cancellation.",
+                    "category": "Fresh meals",
+                    "tags": [
+                      "Fresh food",
+                      "Cancellation"
+                    ],
+                    "relevanceScore": 87,
+                    "createdDate": "2026-06-04",
+                    "lastUpdated": "2026-12-07",
+                    "viewCount": 749
+                  },
+                  {
+                    "id": "KB-088",
+                    "title": "Transition your dog to Fresh Meals",
+                    "content": "Introduce a new meal plan gradually alongside your dog's existing food.\n\nGetting started\nA gradual transition can help make mealtime easier on your dog’s stomach and set them up for success with Fresh Meals.\nMost dogs do best when changing foods over 7–10 days.\nStart by mixing a small amount of Fresh Meals with your dog’s current food.\nOver the next several days:\nIncrease the amount of Fresh Meals.\nDecrease the amount of your dog’s current food.\nContinue until your dog is eating Fresh Meals as their regular meal.\nUsing Fresh Meals as a mixer\nIf you’re adding Fresh Meals alongside another food, start with a small amount and gradually increase it over several days.\nMixing the foods together can help your dog adjust to new flavors and textures.\nDogs with sensitive stomachs\nSome dogs need a little extra time when trying something new.\nIf your dog has a sensitive stomach, consider extending the transition to 10–14 days.\nIf digestive upset continues, contact your veterinarian.\nFull-meal plans\nFor full-meal plans, we’ve built an extra week into your schedule before your second delivery.\nThis gives you time to transition gradually and helps avoid filling your freezer before you’re ready.\nWhat to expect\nIt’s normal for dogs to need a little time to adjust to a new food.\nTake things at your dog’s pace and keep an eye on how they’re doing throughout the transition.",
+                    "category": "Fresh meals",
+                    "tags": [
+                      "Fresh food",
+                      "Feeding"
+                    ],
+                    "relevanceScore": 68,
+                    "createdDate": "2026-04-25",
+                    "lastUpdated": "2026-11-20",
+                    "viewCount": 1252
+                  },
+                  {
+                    "id": "KB-089",
+                    "title": "Fresh Meals shipping and delivery",
+                    "content": "Review delivery arrangements for fresh meals.\n\nWhat to expect\nWhen your order arrives\nDelivery notifications\nWhat to expect\nYour Fresh Meals order is carefully packed to help maintain freshness from our facility to your doorstep.\nYou’ll receive updates along the way so you’ll know when your order is on its way and when it arrives.\nHow Fresh Meals is packed\nOrders are packed using:\nInsulated packaging\nDry ice\nTemperature-controlled materials\nThese materials help keep food cold throughout delivery.\nWhen your order arrives\nOnce your order arrives, move it to your freezer as soon as you can so it’s ready whenever mealtime rolls around.\nDepending on weather conditions and where the package is left, your order is designed to stay cold for up to 8 hours after delivery.\nIf food has thawed\nDon’t panic if the food isn’t completely frozen when you open the box.\nIf the food has thawed but remains cold, at 40°F or below, you can refrigerate or refreeze it.\nIf you’re unsure whether food is safe to use, contact Customer Care before serving it to your dog.\nDelivery notifications\nWe’ll send updates when:\nYour order ships\nYour order is out for delivery\nYour order arrives\nThat way you’ll know when it’s time to clear a little space in the freezer.",
+                    "category": "Fresh meals",
+                    "tags": [
+                      "Fresh food",
+                      "Shipping"
+                    ],
+                    "relevanceScore": 86,
+                    "createdDate": "2026-08-30",
+                    "lastUpdated": "2026-11-03",
+                    "viewCount": 1755
+                  },
+                  {
+                    "id": "KB-090",
+                    "title": "Donate to a rescue",
+                    "content": "Find a rescue organization and support its requested supplies.\n\nUse our Donate to a rescue search to find a specific organization or organizations near you and donate items through their wish list.",
+                    "category": "Community support",
+                    "tags": [
+                      "Donations",
+                      "Rescues"
+                    ],
+                    "relevanceScore": 67,
+                    "createdDate": "2026-07-21",
+                    "lastUpdated": "2026-10-17",
+                    "viewCount": 2258
+                  },
+                  {
+                    "id": "KB-091",
+                    "title": "Find pets to adopt",
+                    "content": "Search adoption listings for available animals.\n\nSearch thousands of available pets from shelters and rescues in the retailer's network. Refine your search to find the perfect match and complete the adoption process at your local shelter or rescue.",
+                    "category": "Community support",
+                    "tags": [
+                      "Adoption",
+                      "Rescues"
+                    ],
+                    "relevanceScore": 85,
+                    "createdDate": "2026-08-11",
+                    "lastUpdated": "2026-11-30",
+                    "viewCount": 2761
+                  },
+                  {
+                    "id": "KB-092",
+                    "title": "Donate an eGift card",
+                    "content": "Send an electronic gift directly to an eligible organization.\n\n- Donating an eGift card\n- Viewing past donations\n- Getting a refund for a donated eGift card\nDonating an eGift card\n1. Use our Donate to a rescue search to find a specific organization near you.\n2. Select the eGift card from their wish list.\n3. Select the amount and fill in any personalization details, then add it to your cart and check out.\nViewing past donations\nView the eGift cards donated in your order history. All of your donation orders and personal orders will be listed here.\nGetting a refund for a donated eGift card\nPlease chat with us or call us 24/7 at [phone removed] and we’ll be happy to help.",
+                    "category": "Community support",
+                    "tags": [
+                      "Gift cards",
+                      "Donations"
+                    ],
+                    "relevanceScore": 66,
+                    "createdDate": "2026-07-02",
+                    "lastUpdated": "2026-11-13",
+                    "viewCount": 3264
+                  },
+                  {
+                    "id": "KB-093",
+                    "title": "Information shared in donations",
+                    "content": "The receiving organization does not receive your personal details.\n\nFor privacy and security purposes, we do not share your information with the group you’re donating to.\nIf you wish to make them aware of your donation, we suggest reaching out to the organization directly, using the contact information located on their page.",
+                    "category": "Community support",
+                    "tags": [
+                      "Donations",
+                      "Privacy"
+                    ],
+                    "relevanceScore": 84,
+                    "createdDate": "2026-05-23",
+                    "lastUpdated": "2026-10-27",
+                    "viewCount": 3767
+                  },
+                  {
+                    "id": "KB-094",
+                    "title": "Tax-deductible donations",
+                    "content": "Keep the invoice and consult a tax advisor about claiming the donation.\n\nIf you’d like to claim the donation on your taxes, please save a copy of your order invoice and speak to your tax advisor.",
+                    "category": "Community support",
+                    "tags": [
+                      "Donations",
+                      "Taxes"
+                    ],
+                    "relevanceScore": 65,
+                    "createdDate": "2026-06-13",
+                    "lastUpdated": "2026-12-10",
+                    "viewCount": 369
+                  },
+                  {
+                    "id": "KB-095",
+                    "title": "Donate in the cart",
+                    "content": "Learn how organizations appear as donation options at checkout.\n\nThe organizations featured are randomly selected. At this time, a specific rescue cannot be chosen. If you’d like to support a particular rescue, use our Donate to a rescue search.",
+                    "category": "Community support",
+                    "tags": [
+                      "Donations",
+                      "Checkout"
+                    ],
+                    "relevanceScore": 83,
+                    "createdDate": "2026-05-04",
+                    "lastUpdated": "2026-11-23",
+                    "viewCount": 872
+                  },
+                  {
+                    "id": "KB-096",
+                    "title": "Shelters and rescues network",
+                    "content": "Check eligibility and apply to join the animal welfare partner network.\n\n- Our network\n- Benefits of joining\n- Eligibility\n- How to join\nOur network\nThe retailer’s shelters and rescues network was founded in 2012 to provide support for shelters, rescues, and other qualified animal-centric non-profit organizations across the United States. There is absolutely no cost and no commitment to join our network.\nBenefits of joining\nBy participating in the network, your organization is eligible to create a custom wish list on the retailer to share with supporters for donations, promote your adoptable pets to our customers considering adoption, and earn referral commissions for every new customer who places their first order on the retailer.\nEligibility\nAll qualified animal welfare non-profit 501(c)(3) organizations are eligible. While the retailer is open to partnering with almost all animal welfare organizations, we do reserve the right to refuse any organization that does not meet our requirements.\nHow to join\nLearn more about our shelters and rescues network, including how to join, or contact us at [email removed].",
+                    "category": "Community support",
+                    "tags": [
+                      "Rescues",
+                      "Shelters"
+                    ],
+                    "relevanceScore": 64,
+                    "createdDate": "2026-09-08",
+                    "lastUpdated": "2026-11-06",
+                    "viewCount": 1375
+                  },
+                  {
+                    "id": "KB-097",
+                    "title": "Managing eGift Card donations",
+                    "content": "Manage donated gift balances and review account activity.\n\n- Automatically add donated eGift cards\n- Checking your gift card balance\n- Accidentally deleting an eGift card\nAutomatically add donated eGift cards to gift card balance\nTo have your eGift cards added to your store shelter account automatically:\n1. Navigate to your Shelter account.\n2. Edit the eGift card from the Wish List tab.\nYou’ll still receive an email notification that an eGift card has been donated. The funds will be automatically added to your gift card balance.\nOnce an eGift card has been added to your account, it cannot be transferred to another account.\nChecking your gift card balance\n1. Navigate to your Shelter account.\n2. Select the Gift Cards tab.\nYou’ll see the current available funds, along with a breakdown of any eGift cards used and their subsequent orders.\nTo view all of the eGift cards donated, visit the Donations tab of your shelter account. You can filter donations further to show only eGift cards.\nAt this time, the retailer is unable to facilitate direct monetary donations from your supporters.\nAccidentally deleting an eGift card\nConfirm the donation order number of the eGift card from the Donations tab of your shelter account. Once you have the donation order number, please chat live with us or call us at [phone removed] 24/7 and we’ll be happy to help.",
+                    "category": "Community support",
+                    "tags": [
+                      "Gift cards",
+                      "Donations"
+                    ],
+                    "relevanceScore": 82,
+                    "createdDate": "2026-07-30",
+                    "lastUpdated": "2026-10-20",
+                    "viewCount": 1878
+                  },
+                  {
+                    "id": "KB-098",
+                    "title": "Discounts for non-profits",
+                    "content": "Review available support for nonprofit organizations.\n\nAlthough at this time we are unable to offer any general discounts or pricing, we do try to keep our prices competitive and have free shipping on all orders over $49.\nScheduled delivery is a great way to set up items on repeat deliveries, and there are certain brands that qualify for an additional 5% discount when added to a scheduled delivery.",
+                    "category": "Community support",
+                    "tags": [
+                      "Discounts",
+                      "Nonprofits"
+                    ],
+                    "relevanceScore": 63,
+                    "createdDate": "2026-08-20",
+                    "lastUpdated": "2026-12-03",
+                    "viewCount": 2381
+                  },
+                  {
+                    "id": "KB-099",
+                    "title": "Tax exemption for non-profits",
+                    "content": "Contact support about applying nonprofit tax exemption.\n\nIf you are exempt from sales tax in your state, please contact [email removed] to learn what documentation is required to update your Account.",
+                    "category": "Community support",
+                    "tags": [
+                      "Taxes",
+                      "Nonprofits"
+                    ],
+                    "relevanceScore": 81,
+                    "createdDate": "2026-07-11",
+                    "lastUpdated": "2026-11-16",
+                    "viewCount": 2884
+                  },
+                  {
+                    "id": "KB-100",
+                    "title": "Rescues in the cart",
+                    "content": "Only approved partner organizations can appear at checkout.\n\nOnly approved partners in our Shelters and Rescues Network will be featured. The organizations featured are randomly selected. At this time, a specific rescue cannot be chosen.\nIf you’re not sure if your organization is enrolled, use our Donate to a rescue search or email [email removed].",
+                    "category": "Community support",
+                    "tags": [
+                      "Rescues",
+                      "Checkout"
+                    ],
+                    "relevanceScore": 99,
+                    "createdDate": "2026-06-01",
+                    "lastUpdated": "2026-10-30",
+                    "viewCount": 3387
+                  },
+                  {
+                    "id": "KB-101",
+                    "title": "In-kind donations",
+                    "content": "Apply through the charity partner for donated supplies.\n\nIn addition to the referral contributions from our shelters and rescues network, we’ve partnered with our charity partner to provide partners with donations when needed. To register as a recipient of these donations, please apply through the partner application page.",
+                    "category": "Community support",
+                    "tags": [
+                      "Donations",
+                      "Product information"
+                    ],
+                    "relevanceScore": 80,
+                    "createdDate": "2026-06-22",
+                    "lastUpdated": "2026-12-13",
+                    "viewCount": 3890
+                  },
+                  {
+                    "id": "KB-102",
+                    "title": "Sponsorships for events",
+                    "content": "Event funding is limited to the existing partner referral program.\n\nAt this time, we are unable to provide monetary support outside of what we do within our shelters and rescues network referral program.",
+                    "category": "Community support",
+                    "tags": [
+                      "Sponsorships",
+                      "Events"
+                    ],
+                    "relevanceScore": 98,
+                    "createdDate": "2026-05-13",
+                    "lastUpdated": "2026-11-26",
+                    "viewCount": 492
                   }
                 ]
               }

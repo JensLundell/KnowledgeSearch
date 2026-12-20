@@ -6,8 +6,9 @@ import { defaultOptions, type Article, type SearchOptions } from "../../services
 import type { SearchOptionsVisibility } from "../../services/interfaces/pageConfigurationService";
 import type { IServices } from "../../services/interfaces/services";
 import { useServices } from "../../services/useServices";
+import { readHistory, rememberSearch, type SearchRequest } from "./searchHistory";
+import { hasSearchCriteria } from "./searchOptions";
 
-type SearchRequest = { query: string; options: SearchOptions };
 type SearchResponse = {
   request: SearchRequest;
   articles: Article[];
@@ -15,7 +16,6 @@ type SearchResponse = {
 };
 
 const SEARCH_HISTORY_STORAGE_KEY: string = "knowledge-search-history";
-const MAX_RECENT_SEARCHES: number = 5;
 
 export type KnowledgeSearchOptions = {
   showSearchOptions?: boolean;
@@ -24,6 +24,7 @@ export type KnowledgeSearchOptions = {
 
 export type KnowledgeSearchViewModel = {
   input: string;
+  hasCriteria: boolean;
   query: string;
   options: SearchOptions;
   visibleOptions?: Required<SearchOptionsVisibility>;
@@ -31,7 +32,8 @@ export type KnowledgeSearchViewModel = {
   articles?: Article[];
   error?: string;
   article?: Article;
-  history: string[];
+  history: SearchRequest[];
+  rerunSearch: (entry: SearchRequest) => void;
   setInput: (value: string) => void;
   submitSearch: (value: string) => void;
   setOptions: (options: SearchOptions) => void;
@@ -56,18 +58,10 @@ export function useKnowledgeSearch({
   const [valuesReloadKey, setValuesReloadKey]: [number, Dispatch<SetStateAction<number>>] = useState(0);
   const [article, setArticle]: [Article | undefined, Dispatch<SetStateAction<Article | undefined>>] =
     useState<Article>();
-  const [history, setHistory]: UseStorageReturnValue<string[]> = useLocalStorage<string[]>({
+  const [history, setHistory]: UseStorageReturnValue<SearchRequest[]> = useLocalStorage<SearchRequest[]>({
     key: SEARCH_HISTORY_STORAGE_KEY,
     defaultValue: [],
-    deserialize: (value: string | undefined): string[] => {
-      try {
-        if (value === undefined) return [];
-        const saved: unknown = JSON.parse(value);
-        return Array.isArray(saved) ? saved.filter((item: unknown): item is string => typeof item === "string").slice(0, MAX_RECENT_SEARCHES) : [];
-      } catch {
-        return [];
-      }
-    },
+    deserialize: readHistory,
   });
 
   const showCategory: boolean = showSearchOptions && (searchOptions?.category ?? true);
@@ -84,9 +78,16 @@ export function useKnowledgeSearch({
       sort: showSort ? request.options.sort : defaultOptions.sort,
     },
   }), [request, showCategory, showDateRange, showTags, showSort]);
+  const hasCriteria: boolean = hasSearchCriteria(activeRequest.query, activeRequest.options);
   const currentResponse: SearchResponse | undefined = response?.request === activeRequest ? response : undefined;
 
-  useEffect((): (() => void) => {
+  useEffect((): (() => void) | undefined => {
+    if (!hasCriteria) {
+      setResponse(undefined);
+      setArticle(undefined);
+      return;
+    }
+
     const controller: AbortController = new AbortController();
     articleService.searchArticles(activeRequest.query, activeRequest.options, controller.signal)
       .then((articles: Article[]): void => {
@@ -104,18 +105,24 @@ export function useKnowledgeSearch({
         }
       });
     return (): void => controller.abort();
-  }, [activeRequest, articleService]);
+  }, [activeRequest, articleService, hasCriteria]);
+
+  function changeInput(value: string): void {
+    setInput(value);
+    // Clear a submitted query immediately, but wait for submission before applying new text.
+    if (!value.trim() && request.query) {
+      setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, query: "" }));
+    }
+  }
+
+  function runSearch(entry: SearchRequest): void {
+    setInput(entry.query);
+    setRequest({ ...entry });
+    setHistory((previous: SearchRequest[]): SearchRequest[] => rememberSearch(previous, entry));
+  }
 
   function submitSearch(value: string): void {
-    const query: string = value.trim();
-    setInput(query);
-    setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, query }));
-    if (query) {
-      setHistory((previous: string[]): string[] => [
-        query,
-        ...previous.filter((item: string): boolean => item.toLowerCase() !== query.toLowerCase()),
-      ].slice(0, MAX_RECENT_SEARCHES));
-    }
+    runSearch({ query: value.trim(), options: activeRequest.options });
   }
 
   function setOptions(options: SearchOptions): void {
@@ -133,6 +140,7 @@ export function useKnowledgeSearch({
 
   return {
     input,
+    hasCriteria,
     query: request.query,
     options: activeRequest.options,
     visibleOptions: Object.values(visibleOptions).some(Boolean) ? visibleOptions : undefined,
@@ -141,7 +149,8 @@ export function useKnowledgeSearch({
     error: currentResponse?.error,
     article,
     history,
-    setInput,
+    rerunSearch: runSearch,
+    setInput: changeInput,
     submitSearch,
     setOptions,
     retrySearch,

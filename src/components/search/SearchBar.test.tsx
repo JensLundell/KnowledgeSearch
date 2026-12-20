@@ -2,16 +2,12 @@
 /* Checks that suggestions wait for a pause in typing and that selecting one submits it. */
 
 import { MantineProvider } from "@mantine/core";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type Dispatch, type JSX, type SetStateAction } from "react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import type { IArticleService } from "../../services/interfaces/articleService";
+import { searchInput } from "../../test/searchControls";
 import { SearchBar } from "./SearchBar";
-
-afterEach((): void => {
-  cleanup();
-  vi.useRealTimers();
-});
 
 it("debounces eligible input and submits the chosen suggestion", async (): Promise<void> => {
   vi.useFakeTimers();
@@ -26,7 +22,7 @@ it("debounces eligible input and submits the chosen suggestion", async (): Promi
   }
 
   render(<MantineProvider env="test"><ControlledBar /></MantineProvider>);
-  const input: HTMLElement = screen.getByLabelText("Search articles", { selector: "input" });
+  const input: HTMLElement = searchInput();
   const type: (value: string) => void = (value: string): void => {
     fireEvent.change(input, { target: { value } });
   };

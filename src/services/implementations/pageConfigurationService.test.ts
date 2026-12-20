@@ -1,6 +1,7 @@
 /* Tests page lookup, cancellation, and rejection of missing or invalid configurations. */
 
 import { expect, it, vi } from "vite-plus/test";
+import { mockJsonFetch } from "../../test/serviceMocks";
 import { PageSection, type PageConfiguration } from "../interfaces/pageConfigurationService";
 import { createPageConfigurationService } from "./pageConfigurationService";
 
@@ -10,7 +11,7 @@ const page: PageConfiguration = {
 
 it("requests the configured page and forwards cancellation", async (): Promise<void> => {
   vi.stubEnv("VITE_API_MODE", "local");
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(page)));
+  mockJsonFetch(page);
   const signal: AbortSignal = new AbortController().signal;
   expect(await createPageConfigurationService().loadPageConfiguration(page.id, signal)).toEqual(page);
   expect(fetch).toHaveBeenCalledWith("/api/pages/support.json", expect.objectContaining({ signal }));
@@ -21,7 +22,7 @@ it("requests the encoded page ID under the configured API base URL", async (): P
   const baseUrl: string = "https://example.com/v1";
   vi.stubEnv("VITE_API_MODE", "remote-mock");
   vi.stubEnv("VITE_API_BASE_URL", baseUrl);
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ...page, id: pageId })));
+  mockJsonFetch({ ...page, id: pageId });
   await createPageConfigurationService().loadPageConfiguration(pageId, new AbortController().signal);
   expect(fetch).toHaveBeenCalledWith(`${baseUrl}/pages/customer%20support`, expect.anything());
 });
