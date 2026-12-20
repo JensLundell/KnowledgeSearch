@@ -6,13 +6,16 @@ Feature: Load the Knowledge Search page
     When I open Knowledge Search
     Then the page heading should be "Support Library"
     And the category filter should be visible
-    And I should see the full library
+    And I should see the search prompt without results
     And the header, search bar and recent searches should be absent
     And the tags, date and sort controls should be absent
+    When I choose the "Returns" category
+    Then I should see 6 matching articles
 
   Scenario: Retry an unavailable search without reloading the page
-    Given the first search fails when I open Knowledge Search
+    Given Knowledge Search is set to fail on the first request
+    When I search for "refund"
     Then I should see the error "Search unavailable"
     When I retry the search
-    Then I should see the full library
+    Then the five refund articles should be listed in relevance order
     And the search error should disappear

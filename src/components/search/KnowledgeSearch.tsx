@@ -52,6 +52,11 @@ export function KnowledgeSearch({
     });
   }
 
+  const filtersAvailable: boolean = Boolean(vm.visibleOptions?.category || vm.visibleOptions?.dateRange || vm.visibleOptions?.tags);
+  const prompt: string = showSearchBar
+    ? filtersAvailable ? "Enter a search term or select a filter to find articles." : "Enter a search term to find articles."
+    : filtersAvailable ? "Select a filter to find articles." : "No search criteria selected.";
+
   const hasRightPane: boolean = Boolean(article) || showRecentSearches;
   const idlePaneSizes: SplitterPaneSize[] = showRecentSearches
     ? [RESULTS_WITH_HISTORY_PERCENT, TOTAL_PANE_PERCENT - RESULTS_WITH_HISTORY_PERCENT]
@@ -87,6 +92,7 @@ export function KnowledgeSearch({
         className="results-layout"
         classNames={{ handle: "article-divider" }}
         attributes={{ handle: { "aria-label": "Resize results and article panes" } }}
+        data-idle={!vm.hasCriteria || undefined}
         data-article-open={article ? "" : undefined}
         sizes={article ? articlePaneSizes : idlePaneSizes}
         onSizeChange={setArticlePaneSizes}
@@ -100,16 +106,22 @@ export function KnowledgeSearch({
           max={hasRightPane ? RESULTS_PANE_MAX_PERCENT : TOTAL_PANE_PERCENT}
           className="results-pane"
         >
-          <ArticleResults
-            articles={vm.articles}
-            query={vm.query}
-            error={vm.error}
-            selectedArticleId={article?.id}
-            headingRef={resultsHeading}
-            selectedButtonRef={articleTrigger}
-            onOpen={selectArticle}
-            onRetry={vm.retrySearch}
-          />
+          {vm.hasCriteria ? (
+            <ArticleResults
+              articles={vm.articles}
+              query={vm.query}
+              error={vm.error}
+              selectedArticleId={article?.id}
+              headingRef={resultsHeading}
+              selectedButtonRef={articleTrigger}
+              onOpen={selectArticle}
+              onRetry={vm.retrySearch}
+            />
+          ) : (
+            <Paper withBorder className="empty-results">
+              <Text role="status" size="sm" c="var(--text-muted)">{prompt}</Text>
+            </Paper>
+          )}
         </Splitter.Pane>
         {hasRightPane && (
           <Splitter.Pane

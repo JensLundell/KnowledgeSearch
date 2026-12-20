@@ -7,6 +7,7 @@ import type { SearchOptionsVisibility } from "../../services/interfaces/pageConf
 import type { IServices } from "../../services/interfaces/services";
 import { useServices } from "../../services/useServices";
 import { readHistory, rememberSearch, type SearchRequest } from "./searchHistory";
+import { hasSearchCriteria } from "./searchOptions";
 
 type SearchResponse = {
   request: SearchRequest;
@@ -23,6 +24,7 @@ export type KnowledgeSearchOptions = {
 
 export type KnowledgeSearchViewModel = {
   input: string;
+  hasCriteria: boolean;
   query: string;
   options: SearchOptions;
   visibleOptions?: Required<SearchOptionsVisibility>;
@@ -76,9 +78,16 @@ export function useKnowledgeSearch({
       sort: showSort ? request.options.sort : defaultOptions.sort,
     },
   }), [request, showCategory, showDateRange, showTags, showSort]);
+  const hasCriteria: boolean = hasSearchCriteria(activeRequest.query, activeRequest.options);
   const currentResponse: SearchResponse | undefined = response?.request === activeRequest ? response : undefined;
 
-  useEffect((): (() => void) => {
+  useEffect((): (() => void) | undefined => {
+    if (!hasCriteria) {
+      setResponse(undefined);
+      setArticle(undefined);
+      return;
+    }
+
     const controller: AbortController = new AbortController();
     articleService.searchArticles(activeRequest.query, activeRequest.options, controller.signal)
       .then((articles: Article[]): void => {
@@ -96,7 +105,15 @@ export function useKnowledgeSearch({
         }
       });
     return (): void => controller.abort();
-  }, [activeRequest, articleService]);
+  }, [activeRequest, articleService, hasCriteria]);
+
+  function changeInput(value: string): void {
+    setInput(value);
+    // Clear a submitted query immediately, but wait for submission before applying new text.
+    if (!value.trim() && request.query) {
+      setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, query: "" }));
+    }
+  }
 
   function runSearch(entry: SearchRequest): void {
     setInput(entry.query);
@@ -123,6 +140,7 @@ export function useKnowledgeSearch({
 
   return {
     input,
+    hasCriteria,
     query: request.query,
     options: activeRequest.options,
     visibleOptions: Object.values(visibleOptions).some(Boolean) ? visibleOptions : undefined,
@@ -132,7 +150,7 @@ export function useKnowledgeSearch({
     article,
     history,
     rerunSearch: runSearch,
-    setInput,
+    setInput: changeInput,
     submitSearch,
     setOptions,
     retrySearch,

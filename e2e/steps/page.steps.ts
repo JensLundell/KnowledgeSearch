@@ -51,7 +51,7 @@ Then("the tags, date and sort controls should be absent", async (
   await expect(search.sort).toHaveCount(0);
 });
 
-Given("the first search fails when I open Knowledge Search", async ({ search }: SearchFixtures): Promise<void> => {
+Given("Knowledge Search is set to fail on the first request", async ({ search }: SearchFixtures): Promise<void> => {
   await search.open("/?mockError=1");
 });
 

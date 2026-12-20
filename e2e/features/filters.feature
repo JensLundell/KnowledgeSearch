@@ -13,7 +13,7 @@ Feature: Refine article search results
     Then the selected category should be "Returns"
     When I reset the search options
     Then no category should be selected
-    And I should see the full library
+    And I should see the search prompt without results
 
   Scenario: Require all selected tags within the chosen category
     Given I open Knowledge Search
@@ -25,7 +25,7 @@ Feature: Refine article search results
     Then the matching articles should be
       | Return policy |
     When I reset the search options
-    Then I should see the full library
+    Then I should see the search prompt without results
 
   Scenario: Include both dates when the end date is selected first
     Given today is "2026-11-15"
@@ -40,7 +40,7 @@ Feature: Refine article search results
       | Start a return                    |
       | Transition your dog to Fresh Meals |
     When I clear the date range
-    Then I should see the full library
+    Then I should see the search prompt without results
 
   Scenario: Sort the same category by popularity, date and relevance
     Given I open Knowledge Search
@@ -52,3 +52,7 @@ Feature: Refine article search results
     Then the first article should be "Return policy"
     When I sort by "Relevance"
     Then the first article should be "Get help with a late delivery"
+    When I search for "refund"
+    And I clear the search bar
+    Then I should see 6 matching articles
+    And the selected category should be "Returns"

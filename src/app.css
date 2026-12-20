@@ -198,6 +198,10 @@ body {
   outline-offset: 2px;
 }
 
+.results-layout[data-idle] .history-panel {
+  margin-top: 0;
+}
+
 .results-layout[data-article-open] .history-panel {
   margin-top: 14px;
 }

@@ -31,5 +31,7 @@ it("keeps a submitted filter-only search and ignores an empty default search", (
   const filtered: SearchRequest = { query: "", options: { ...defaultOptions, category: "Returns" } };
   const history: SearchRequest[] = rememberSearch([], filtered);
   expect(history).toEqual([filtered]);
-  expect(rememberSearch(history, { query: "", options: defaultOptions })).toEqual(history);
+  for (const options of [defaultOptions, { ...defaultOptions, sort: SortOrder.Date }, { ...defaultOptions, from: "2026-11-01" }]) {
+    expect(rememberSearch(history, { query: "", options })).toEqual(history);
+  }
 });

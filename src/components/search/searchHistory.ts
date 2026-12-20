@@ -1,7 +1,7 @@
 /* Validates saved searches, migrates text-only history and keeps the five latest distinct requests. */
 
 import { defaultOptions, SortOrder, type SearchOptions } from "../../services/interfaces/articleService";
-import { hasSearchOptions } from "./searchOptions";
+import { hasSearchCriteria } from "./searchOptions";
 
 export type SearchRequest = { query: string; options: SearchOptions };
 
@@ -14,7 +14,7 @@ export function searchKey({ query, options }: SearchRequest): string {
 }
 
 export function rememberSearch(history: SearchRequest[], entry: SearchRequest): SearchRequest[] {
-  if (!entry.query && !hasSearchOptions(entry.options)) return history;
+  if (!hasSearchCriteria(entry.query, entry.options)) return history;
   const key: string = searchKey(entry);
   return [entry, ...history.filter((item: SearchRequest): boolean => searchKey(item) !== key)]
     .slice(0, MAX_RECENT_SEARCHES);

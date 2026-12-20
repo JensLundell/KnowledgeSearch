@@ -3,7 +3,6 @@
 import { expect } from "@playwright/test";
 import type { DataTable } from "playwright-bdd";
 import { Then, When, type Browser, type SearchFixtures } from "../fixtures";
-import { KnowledgeSearchPage } from "../pages/knowledgeSearchPage";
 
 When("I search for {string}", async ({ search }: SearchFixtures, query: string): Promise<void> => {
   await search.search(query);
@@ -23,12 +22,14 @@ Then("the five refund articles should be listed in relevance order", async ({ se
   ]);
 });
 
-Then("the result count should match the library size", async ({ search }: SearchFixtures): Promise<void> => {
-  await expect(search.results.getByRole("status")).toHaveText(`${KnowledgeSearchPage.librarySize} articles`);
+Then("the result count should read {string}", async ({ search }: SearchFixtures, text: string): Promise<void> => {
+  await expect(search.results.getByRole("status")).toHaveText(text);
 });
 
-Then("I should see the full library", async ({ search }: SearchFixtures): Promise<void> => {
-  await expect(search.titles).toHaveCount(KnowledgeSearchPage.librarySize);
+Then("I should see the search prompt without results", async ({ search, page }: SearchFixtures & Browser): Promise<void> => {
+  await expect(page.getByRole("status").filter({ hasText: "to find articles." })).toBeVisible();
+  await expect(search.results).toHaveCount(0);
+  await expect(search.article).toHaveCount(0);
 });
 
 Then("I should see {int} matching articles", async ({ search }: SearchFixtures, count: number): Promise<void> => {
@@ -37,10 +38,6 @@ Then("I should see {int} matching articles", async ({ search }: SearchFixtures, 
 
 Then("the first article should be {string}", async ({ search }: SearchFixtures, title: string): Promise<void> => {
   await expect(search.titles.first()).toHaveText(title);
-});
-
-Then("the last article should be {string}", async ({ search }: SearchFixtures, title: string): Promise<void> => {
-  await expect(search.titles.last()).toHaveText(title);
 });
 
 When("I type {string} in the search bar", async ({ search }: SearchFixtures, value: string): Promise<void> => {

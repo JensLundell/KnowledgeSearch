@@ -26,6 +26,7 @@ function renderSearch(searchArticles: IArticleService["searchArticles"]): void {
 
 async function renderArticleResult(): Promise<HTMLElement> {
   renderSearch(vi.fn().mockResolvedValue([article]));
+  submit("password");
   return screen.findByRole("button", { name: article.title });
 }
 
@@ -43,8 +44,34 @@ function submit(query: string): void {
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
 }
 
+it("skips blank searches and aborts a pending request when the query is cleared", async (): Promise<void> => {
+  const pending: PromiseWithResolvers<Article[]> = Promise.withResolvers<Article[]>();
+  const search: IArticleService["searchArticles"] = vi.fn().mockReturnValue(pending.promise);
+  renderSearch(search);
+  expect(screen.getByText("Enter a search term to find articles.")).toBeDefined();
+  submit("   ");
+  expect(search).not.toHaveBeenCalled();
+
+  submit("password");
+  const signal: AbortSignal = vi.mocked(search).mock.calls[0][2];
+  fireEvent.change(searchInput(), { target: { value: "" } });
+  expect(signal.aborted).toBe(true);
+  await act(async (): Promise<void> => { pending.resolve([article]); });
+  expect(search).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("region", { name: "Search results" })).toBeNull();
+  expect(screen.getByText("Enter a search term to find articles.")).toBeDefined();
+});
+
+it("closes the article when clearing the last criterion and keeps the recent search", async (): Promise<void> => {
+  await openArticle(await renderArticleResult());
+  fireEvent.change(searchInput(), { target: { value: "" } });
+  expect(screen.queryByRole("article")).toBeNull();
+  expect(screen.getByRole("button", { name: "password" })).toBeDefined();
+});
+
 it("shows loading and allows a failed search to retry into an empty result", async (): Promise<void> => {
   renderSearch(vi.fn().mockRejectedValueOnce(new Error("Offline")).mockResolvedValueOnce([]));
+  submit("reset");
   expect(screen.getByRole("region", { name: "Search results" }).getAttribute("aria-busy")).toBe("true");
   await clickRetry();
   await screen.findByRole("heading", { name: "No articles found" });
@@ -79,6 +106,7 @@ it("cancels an obsolete request and ignores its late response", async (): Promis
     .mockReturnValueOnce(old.promise)
     .mockResolvedValueOnce([article]);
   renderSearch(search);
+  submit("password");
   const signal: AbortSignal = vi.mocked(search).mock.calls[0][2];
   submit("reset");
   expect(signal.aborted).toBe(true);

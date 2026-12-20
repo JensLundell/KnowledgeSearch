@@ -28,6 +28,7 @@ Open the **Local** URL printed by Vite. Press **Ctrl+C** in the terminal to stop
 - Use the icon beside Search options to collapse or expand the filters. Filter by category and choose an inclusive date range from the Last updated calendar. Sort by relevance, newest first, or most viewed.
 - Under Tags, choose a suggestion or type a tag and press Enter. Results must match every selected tag.
 - Open an article title to read the full article in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
+- Results appear after submitting a search term or applying a category, tag or complete date range. Clearing the last criterion returns to the initial prompt. Sorting alone does not start a search.
 - Add `?mockError=1` to the local URL to make the first search request fail. Select **Try again** to recover.
 
 Local mode loads 102 entries across 11 categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library-Full.json`. The summary forms the first paragraph of `content` for the search preview. The detail pane also displays the full article and preserves line breaks in instructions. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
@@ -119,7 +120,7 @@ Run `npm.cmd test` on Windows or `npm test` on macOS for a single test run. Use 
 
 ## Browser tests with Playwright
 
-The 15 tests in [e2e](e2e) cover default ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
+The 15 tests in [e2e](e2e) cover the initial prompt, ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
 
 After installing project dependencies, install Chromium once per machine and again when Playwright updates its browser version. Use the following commands from the project root.
 

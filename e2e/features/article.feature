@@ -20,7 +20,8 @@ Feature: Read an article alongside search results
 
   Scenario: Return focus to the results heading when the original result disappears
     Given I open Knowledge Search
-    When I open the article "Return status"
+    When I search for "refund"
+    And I open the article "Return status"
     Then the article should be visible
     When I search for "warranty"
     Then the matching articles should be
