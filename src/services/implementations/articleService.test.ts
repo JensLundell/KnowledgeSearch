@@ -1,6 +1,7 @@
 /* Tests term matching, ranking, combined filters, sort order, and suggestion limits. */
 
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+import { mockJsonFetch } from "../../test/serviceMocks";
 import { defaultOptions, SortOrder, type Article, type SearchOptions } from "../interfaces/articleService";
 import { createArticleService } from "./articleService";
 
@@ -24,10 +25,8 @@ const articles: Article[] = [
 
 beforeEach((): void => {
   vi.useFakeTimers();
-  vi.stubGlobal("fetch", vi.fn(async (): Promise<Response> => Response.json(articles)));
+  mockJsonFetch(articles);
 });
-
-afterEach((): void => { vi.useRealTimers(); });
 
 function search(query: string, options: Partial<SearchOptions> = {}): Promise<Article[]> {
   const results: Promise<Article[]> = createArticleService().searchArticles(

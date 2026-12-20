@@ -1,14 +1,9 @@
 // @vitest-environment jsdom
 /* Verifies that a late response cannot overwrite newer suggestions. */
 
-import { act, cleanup, renderHook, type RenderHookResult } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { act, renderHook, type RenderHookResult } from "@testing-library/react";
+import { expect, it, vi } from "vite-plus/test";
 import { useSearchBar, type SearchBarProps, type SearchBarViewModel } from "./useSearchBar";
-
-afterEach((): void => {
-  cleanup();
-  vi.useRealTimers();
-});
 
 it("keeps the newest suggestions when a cancelled lookup resolves late", async (): Promise<void> => {
   vi.useFakeTimers();

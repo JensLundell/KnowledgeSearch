@@ -1,17 +1,14 @@
 // @vitest-environment jsdom
 /* Tests filter visibility, collapsed controls, and recovery from failed category lookups. */
 
-import { MantineProvider } from "@mantine/core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { fireEvent, screen } from "@testing-library/react";
+import { expect, it, vi } from "vite-plus/test";
 import { defaultOptions, type SearchOptions } from "../../services/interfaces/articleService";
 import type { IListOfValuesService, SearchFilterValues } from "../../services/interfaces/listOfValuesService";
 import type { IServices } from "../../services/interfaces/services";
 import { createServices } from "../../services/serviceFactory";
-import { ServiceProvider } from "../../services/ServiceProvider";
+import { renderWithServices } from "../../test/renderWithServices";
 import { SearchFilters } from "./SearchFilters";
-
-afterEach(cleanup);
 
 function renderCategory(
   listOfValuesService: IListOfValuesService,
@@ -20,17 +17,14 @@ function renderCategory(
 ): void {
   const services: IServices = createServices({ listOfValuesService });
 
-  render(
-    <MantineProvider env="test">
-      <ServiceProvider services={services}>
-        <SearchFilters
-          options={options}
-          valuesReloadKey={0}
-          visibleOptions={{ category: true, dateRange: false, tags: false, sort: false }}
-          onChange={onChange}
-        />
-      </ServiceProvider>
-    </MantineProvider>,
+  renderWithServices(
+    <SearchFilters
+      options={options}
+      valuesReloadKey={0}
+      visibleOptions={{ category: true, dateRange: false, tags: false, sort: false }}
+      onChange={onChange}
+    />,
+    services,
   );
 }
 

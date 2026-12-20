@@ -1,20 +1,19 @@
 // @vitest-environment jsdom
 /* Checks that hiding filters excludes their values from requests while preserving selections. */
 
-import { act, cleanup, renderHook, waitFor, type RenderHookResult } from "@testing-library/react";
+import { act, renderHook, waitFor, type RenderHookResult } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
-import { afterEach, expect, it, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import { defaultOptions, type SearchOptions } from "../../services/interfaces/articleService";
 import type { IServices } from "../../services/interfaces/services";
 import { createServices } from "../../services/serviceFactory";
+import { mockArticleService } from "../../test/serviceMocks";
 import { ServiceProvider } from "../../services/ServiceProvider";
 import { useKnowledgeSearch, type KnowledgeSearchOptions, type KnowledgeSearchViewModel } from "./useKnowledgeSearch";
 
-afterEach(cleanup);
-
 it("excludes hidden filters from requests and restores their values when shown again", async (): Promise<void> => {
   const services: IServices = createServices({
-    articleService: { searchArticles: vi.fn().mockResolvedValue([]), suggestArticles: vi.fn() },
+    articleService: mockArticleService(),
   });
   const hook: RenderHookResult<KnowledgeSearchViewModel, KnowledgeSearchOptions> = renderHook(useKnowledgeSearch, {
     initialProps: {},
