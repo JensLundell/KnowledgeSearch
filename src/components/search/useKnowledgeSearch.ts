@@ -2,7 +2,7 @@
 
 import { useLocalStorage, type UseStorageReturnValue } from "@mantine/hooks";
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { defaultOptions, type Article, type SearchOptions } from "../../services/interfaces/articleService";
+import { defaultOptions, type ArticleResult, type SearchOptions } from "../../services/interfaces/articleService";
 import type { SearchOptionsVisibility } from "../../services/interfaces/pageConfigurationService";
 import type { IServices } from "../../services/interfaces/services";
 import { useServices } from "../../services/useServices";
@@ -11,7 +11,7 @@ import { hasSearchCriteria } from "./searchOptions";
 
 type SearchResponse = {
   request: SearchRequest;
-  articles: Article[];
+  articles: ArticleResult[];
   error?: string;
 };
 
@@ -29,16 +29,16 @@ export type KnowledgeSearchViewModel = {
   options: SearchOptions;
   visibleOptions?: Required<SearchOptionsVisibility>;
   valuesReloadKey: number;
-  articles?: Article[];
+  articles?: ArticleResult[];
   error?: string;
-  article?: Article;
+  article?: ArticleResult;
   history: SearchRequest[];
   rerunSearch: (entry: SearchRequest) => void;
   setInput: (value: string) => void;
   submitSearch: (value: string) => void;
   setOptions: (options: SearchOptions) => void;
   retrySearch: () => void;
-  selectArticle: (article: Article | undefined) => void;
+  selectArticle: (article: ArticleResult | undefined) => void;
   loadSuggestions: (query: string, signal: AbortSignal) => Promise<string[]>;
 };
 
@@ -56,8 +56,8 @@ export function useKnowledgeSearch({
   const [response, setResponse]: [SearchResponse | undefined, Dispatch<SetStateAction<SearchResponse | undefined>>] =
     useState<SearchResponse>();
   const [valuesReloadKey, setValuesReloadKey]: [number, Dispatch<SetStateAction<number>>] = useState(0);
-  const [article, setArticle]: [Article | undefined, Dispatch<SetStateAction<Article | undefined>>] =
-    useState<Article>();
+  const [article, setArticle]: [ArticleResult | undefined, Dispatch<SetStateAction<ArticleResult | undefined>>] =
+    useState<ArticleResult>();
   const [history, setHistory]: UseStorageReturnValue<SearchRequest[]> = useLocalStorage<SearchRequest[]>({
     key: SEARCH_HISTORY_STORAGE_KEY,
     defaultValue: [],
@@ -90,7 +90,7 @@ export function useKnowledgeSearch({
 
     const controller: AbortController = new AbortController();
     articleService.searchArticles(activeRequest.query, activeRequest.options, controller.signal)
-      .then((articles: Article[]): void => {
+      .then((articles: ArticleResult[]): void => {
         if (!controller.signal.aborted) {
           setResponse({ request: activeRequest, articles });
         }

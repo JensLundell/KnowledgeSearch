@@ -1,5 +1,6 @@
 /* Shares pending category and tag requests and caches validated choices until expiry. */
 
+import { isStringList } from "./responseValidation";
 import { createMockEndpoints, type MockEndpoints } from "./mockEndpoints";
 import type { IListOfValuesService, SearchFilterValues } from "../interfaces/listOfValuesService";
 
@@ -11,10 +12,6 @@ type PendingRequest = {
 
 const DEFAULT_CACHE_SECONDS: number = 300;
 const MILLISECONDS_PER_SECOND: number = 1000;
-
-function isStringList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((entry: unknown): boolean => typeof entry === "string");
-}
 
 function isSearchFilterValues(value: unknown): value is SearchFilterValues {
   return typeof value === "object" && value !== null &&

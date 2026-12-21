@@ -2,8 +2,8 @@
 
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { mockJsonFetch } from "../../test/serviceMocks";
-import { defaultOptions, SortOrder, type Article, type SearchOptions } from "../interfaces/articleService";
-import { createArticleService } from "./articleService";
+import { defaultOptions, SortOrder, type Article, type ArticleResult, type SearchOptions } from "../interfaces/articleService";
+import { createServices } from "../serviceFactory";
 
 const base: Article = {
   id: "title",
@@ -24,12 +24,13 @@ const articles: Article[] = [
 ];
 
 beforeEach((): void => {
+  vi.stubEnv("VITE_API_MODE", "local");
   vi.useFakeTimers();
   mockJsonFetch(articles);
 });
 
-function search(query: string, options: Partial<SearchOptions> = {}): Promise<Article[]> {
-  const results: Promise<Article[]> = createArticleService().searchArticles(
+function search(query: string, options: Partial<SearchOptions> = {}): Promise<ArticleResult[]> {
+  const results: Promise<ArticleResult[]> = createServices().articleService.searchArticles(
     query, { ...defaultOptions, ...options }, new AbortController().signal,
   );
   vi.runAllTimers();
@@ -37,8 +38,8 @@ function search(query: string, options: Partial<SearchOptions> = {}): Promise<Ar
 }
 
 it("requires every term and ranks title matches above tags and body text", async (): Promise<void> => {
-  const results: Article[] = await search("  ReFuNd  ");
-  expect(results.map(({ id, relevanceScore }: Article): [string, number] => [id, relevanceScore]))
+  const results: ArticleResult[] = await search("  ReFuNd  ");
+  expect(results.map(({ id, relevanceScore }: ArticleResult): [string, number] => [id, relevanceScore]))
     .toEqual([["title", 95], ["tag", 70], ["body", 45]]);
   expect(await search("refund card")).toMatchObject([{ id: "tag" }]);
   expect(await search("refund missing")).toEqual([]);
@@ -64,7 +65,7 @@ it("limits suggestions to the five highest-ranked matching titles", async (): Pr
     ...base, id: String(score), title: `Guide ${score}`, relevanceScore: score,
   }));
   vi.mocked(fetch).mockResolvedValueOnce(Response.json([...guides, { ...base, title: "Unrelated" }]));
-  const suggestions: Promise<string[]> = createArticleService().suggestArticles("guide", new AbortController().signal);
+  const suggestions: Promise<string[]> = createServices().articleService.suggestArticles("guide", new AbortController().signal);
   vi.runAllTimers();
   expect(await suggestions).toEqual(["Guide 60", "Guide 50", "Guide 40", "Guide 30", "Guide 20"]);
 });

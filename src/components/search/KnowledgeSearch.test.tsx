@@ -89,6 +89,26 @@ it("opens the full article from its preview and returns focus when closed", asyn
   await waitFor((): void => { expect(document.activeElement).toBe(trigger); });
 });
 
+it("loads a preview on demand, retries a failed read and aborts it on close", async (): Promise<void> => {
+  const pending: PromiseWithResolvers<string> = Promise.withResolvers<string>();
+  const loadContent: (signal: AbortSignal) => Promise<string> = vi.fn()
+    .mockRejectedValueOnce(new Error("Unavailable"))
+    .mockReturnValueOnce(pending.promise);
+  const { content, ...metadata }: Article = article;
+  renderSearch(vi.fn().mockResolvedValue([{ ...metadata, preview: "Matched text", loadContent }]));
+  submit("password");
+  await screen.findByText("Matched text");
+  expect(loadContent).not.toHaveBeenCalled();
+  const detail: HTMLElement = await openArticle(screen.getByRole("button", { name: article.title }));
+  await clickRetry();
+  const signal: AbortSignal = vi.mocked(loadContent).mock.calls[1][0];
+  expect(signal.aborted).toBe(false);
+  closeArticle(detail);
+  expect(signal.aborted).toBe(true);
+  await act(async (): Promise<void> => { pending.resolve(content); });
+  expect(screen.queryByRole("article")).toBeNull();
+});
+
 it("returns focus to the current result when a search replaces the original button", async (): Promise<void> => {
   const original: HTMLElement = await renderArticleResult();
   const detail: HTMLElement = await openArticle(original);

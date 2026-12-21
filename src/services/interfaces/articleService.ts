@@ -1,4 +1,4 @@
-/* Defines article data, search options and defaults, and the search and suggestion methods. */
+/* Defines complete articles, on-demand search results, filters and the article service contract. */
 
 export type Article = {
   id: string;
@@ -11,6 +11,13 @@ export type Article = {
   lastUpdated: string;
   viewCount: number;
 };
+
+export type ArticlePreview = Omit<Article, "content"> & {
+  preview: string;
+  loadContent: (signal: AbortSignal) => Promise<string>;
+};
+
+export type ArticleResult = Article | ArticlePreview;
 
 export enum SortOrder {
   Relevance = "relevance",
@@ -35,6 +42,6 @@ export const defaultOptions: SearchOptions = {
 };
 
 export interface IArticleService {
-  searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<Article[]>;
+  searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<ArticleResult[]>;
   suggestArticles(query: string, signal: AbortSignal): Promise<string[]>;
 }
