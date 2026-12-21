@@ -1,5 +1,6 @@
 /* Loads and validates mock articles, ranks and filters matches, and suggests article titles. */
 
+import { filterArticles, matchingArticles, sortResults } from "../articleRanking";
 import { createMockEndpoints, type MockEndpoints } from "./mockEndpoints";
 import { SortOrder, type Article, type IArticleService, type SearchOptions } from "../interfaces/articleService";
 
@@ -8,17 +9,6 @@ const MOCK_ERROR_ENABLED: string = "1";
 const MOCK_SEARCH_LATENCY_MS: number = 360;
 const MOCK_SUGGESTION_LATENCY_MS: number = 90;
 const MAX_SUGGESTIONS: number = 5;
-
-const SEARCH_TERM_WEIGHT: { title: number; keywords: number; body: number; noMatch: number } = {
-  title: 3,
-  keywords: 2,
-  body: 1,
-  noMatch: 0,
-};
-
-const MAX_RELEVANCE_SCORE: number = 100;
-const QUERY_RELEVANCE_SHARE: number = 0.75;
-const BASE_RELEVANCE_SHARE: number = 1 - QUERY_RELEVANCE_SHARE;
 
 function isArticleDate(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value));
@@ -76,40 +66,6 @@ async function loadArticles(url: string, signal: AbortSignal, latency: number): 
   return fetchArticles(url, signal);
 }
 
-function matchingArticles(articles: Article[], query: string): Article[] {
-  const terms: string[] = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return articles;
-
-  return articles.flatMap((article: Article): Article[] => {
-    const title: string = article.title.toLowerCase();
-    const keywords: string = [article.category, ...article.tags].join(" ").toLowerCase();
-    const body: string = article.content.toLowerCase();
-    const weights: number[] = terms.map((term: string): number => {
-      if (title.includes(term)) return SEARCH_TERM_WEIGHT.title;
-      if (keywords.includes(term)) return SEARCH_TERM_WEIGHT.keywords;
-      if (body.includes(term)) return SEARCH_TERM_WEIGHT.body;
-      return SEARCH_TERM_WEIGHT.noMatch;
-    });
-    if (weights.includes(SEARCH_TERM_WEIGHT.noMatch)) return [];
-
-    const totalMatchWeight: number = weights.reduce((total: number, weight: number): number => total + weight, 0);
-    const matchStrength: number = totalMatchWeight / (terms.length * SEARCH_TERM_WEIGHT.title);
-    const relevanceScore: number = Math.round(
-      MAX_RELEVANCE_SCORE * (
-        matchStrength * QUERY_RELEVANCE_SHARE +
-        (article.relevanceScore / MAX_RELEVANCE_SCORE) * BASE_RELEVANCE_SHARE
-      ),
-    );
-    return [{ ...article, relevanceScore }];
-  });
-}
-
-const sortResults: Record<SortOrder, (a: Article, b: Article) => number> = {
-  [SortOrder.Relevance]: (a: Article, b: Article): number => b.relevanceScore - a.relevanceScore,
-  [SortOrder.Date]: (a: Article, b: Article): number => b.lastUpdated.localeCompare(a.lastUpdated),
-  [SortOrder.Popularity]: (a: Article, b: Article): number => b.viewCount - a.viewCount,
-};
-
 export function createArticleService(endpoints: MockEndpoints = createMockEndpoints()): IArticleService {
   // A reproducible, one-time failure for exercising the retry flow.
   let failNextSearch: boolean =
@@ -123,15 +79,9 @@ export function createArticleService(endpoints: MockEndpoints = createMockEndpoi
       throw new Error("The mock search service is temporarily unavailable.");
     }
 
-    const { from, to, tags }: SearchOptions = options;
-    const selectedTags: string[] = tags.map((tag: string): string => tag.trim().toLowerCase());
-    return matchingArticles(articles, query)
-      .filter(({ category, lastUpdated, tags: articleTags }: Article): boolean =>
-        (!options.category || category === options.category) &&
-        selectedTags.every((tag: string): boolean => articleTags.some((articleTag: string): boolean => articleTag.toLowerCase() === tag)) &&
-        (!from || !to || (lastUpdated >= from && lastUpdated <= to)),
-      )
-      .sort(sortResults[options.sort]);
+    // The browser waits for both dates, while the API also supports one-sided ranges.
+    const filters: SearchOptions = options.from && options.to ? options : { ...options, from: "", to: "" };
+    return filterArticles(matchingArticles(articles, query), filters).sort(sortResults[options.sort]);
   }
 
   async function suggestArticles(query: string, signal: AbortSignal): Promise<string[]> {
