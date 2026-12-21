@@ -37,11 +37,45 @@ By default, the category and tag choices come from `GET /api/list-of-values.json
 
 The app's `listOfValuesService` shares these choices across components in the same tab for five minutes. The next lookup after expiration fetches fresh values. Reloading the page clears the in-memory cache. To change the duration, set `VITE_LIST_OF_VALUES_CACHE_SECONDS=300` in `.env.local` and restart Vite or rebuild for production. Set it to `0` to disable caching.
 
-## Run the standalone list of values API
+## Run the demo API locally
 
-Run `npm.cmd run dev:api` on Windows or `npm run dev:api` on macOS. Open [the local endpoint](http://127.0.0.1:4381/api/v1/list-of-values) to see the categories and tags from `public/api/list-of-values.json`. The first run downloads the CLI tools. This command uses a local Vercel configuration and a pinned CLI to avoid native builder symlink errors on Windows. It requires no Vercel login.
+Run `npm.cmd run dev:api` on Windows or `npm run dev:api` on macOS. The first run downloads the pinned CLI tools. No Vercel login is necessary. Use [the page configuration](http://127.0.0.1:4381/api/v1/pages/knowledge-search) or [suggestions for refund](http://127.0.0.1:4381/api/v1/suggestions?query=refund) to check the server. Open [the app in backend mode](http://127.0.0.1:4381/?apiMode=backend) to search through the API. The normal `npm run dev` command starts only Vite.
 
-The public demo function at `GET /api/v1/list-of-values` serves mock data without authentication. It does not implement the production access controls in the OpenAPI proposal. The React app still uses its configured mock source. Use `npm run dev` for the usual frontend-only server.
+All paths below are relative to `http://127.0.0.1:4381/api/v1`. See [the API reference](public/api-docs/Knowledge-Search-OpenAPI.md) for request and response examples.
+
+| Method | Path | Demo behavior |
+| --- | --- | --- |
+| GET | `/pages/knowledge-search`, `/list-of-values` | Read the existing page configuration and filter choices. |
+| GET | `/suggestions?query=refund&limit=3` | Return ranked titles without recording a search. |
+| POST | `/search` | Submit a query with optional filters, sort and page size. Continue with just `cursor` and a new key. |
+| GET | `/articles/{articleId}` | Read published content. Supply the original `searchId` and any `interactionId` when opening a result. |
+| POST | `/articles` | Create a draft. Follow the returned `Location` to read it. |
+| PUT, DELETE | `/articles/{articleId}` | Save a draft or retire an article using `If-Match` with the ETag from `GET ?view=latest`. |
+| POST | `/analytics/events` | Submit a batch of actions for delivered revisions. Repeated event IDs count once. |
+| GET | `/analytics/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` | Report this session's searches and actions over at most 31 inclusive UTC days. The demo agent is `agent_42`. |
+
+### Try a search in PowerShell
+
+Keep the same cookie session across requests. Search and article creation require a fresh UUID in `Idempotency-Key` for each operation. Reuse the key only when retrying the same request.
+
+```powershell
+$api = 'http://127.0.0.1:4381/api/v1'
+$key = @{ 'Idempotency-Key' = [guid]::NewGuid().ToString() }
+$body = @{ query = 'refund'; pageSize = 2 } | ConvertTo-Json
+# Windows PowerShell 5.1 otherwise sends an Expect header the local CLI rejects.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+  [System.Net.ServicePointManager]::FindServicePoint([uri]$api).Expect100Continue = $false
+}
+$result = Invoke-RestMethod "$api/search" -Method Post -ContentType 'application/json' -Headers $key -Body $body -SessionVariable demo
+$result.articles
+Invoke-RestMethod "$api/articles/$($result.articles[0].id)?searchId=$($result.searchId)" -WebSession $demo
+```
+
+### Demo limits
+
+Use sample data only. The API uses the public JSON library and shared keyword ranking. It does not authenticate callers, verify CRM access, enforce production quotas or implement the proposed Oracle services. It uses an anonymous `kb_demo` cookie to isolate temporary edits, cursors, retries and analytics. Drafts never publish, and retirement affects only that session.
+
+The server stores demo state in a temporary SQLite file on the current machine or Vercel instance. Another instance or a cold start can lose that state. Search snapshots expire after five minutes. Events are processed synchronously. A production deployment needs shared durable storage, authorization and the other controls described in the API proposal.
 
 ## Configure a search page
 
@@ -55,26 +89,35 @@ To configure a second page, add another JSON file in `public/api/pages/` with an
 
 ## Switch mock data sources
 
-Set `VITE_API_MODE` in `.env.local` at the project root and restart Vite. Local mode is the default and ignores the hosted URL. Change the mode to `remote-mock` to use Swagger Studio. Local builds also pick up these settings.
+Append `?apiMode=` and a mode name to the app URL. The app reads the parameter when it loads. Remove it to restore the configured default. Unknown values are ignored.
+
+| Mode | Local demo link (`npm run dev:api`) | Search behavior |
+| --- | --- | --- |
+| Local JSON | [`?apiMode=local`](http://127.0.0.1:4381/?apiMode=local) | The browser searches the bundled article library. |
+| Vercel demo API | [`?apiMode=backend`](http://127.0.0.1:4381/?apiMode=backend) | The server ranks and filters the same library. The app follows result cursors and requests full text when you open an article. |
+| Swagger Studio | [`?apiMode=remote-mock`](http://127.0.0.1:4381/?apiMode=remote-mock) | The browser searches the articles returned by Swagger, which can differ from local data. Requires `VITE_API_BASE_URL`. |
+
+The same parameters work on a Vercel deployment that includes the demo API. The URL selects a mode only. It cannot supply the server address.
+
+To change the default, set `VITE_API_MODE` in `.env.local` and restart Vite, or set it before building on Vercel. The default is `local`. Set the public Swagger URL at build time to enable the hosted option. Keep credentials out of browser configuration.
 
 ```dotenv
 VITE_API_MODE=local
 VITE_API_BASE_URL=https://virtserver.swaggerhub.com/self-877-201/knowledge-search-api/1.0.0
 ```
 
-| Data | local | remote-mock |
-| --- | --- | --- |
-| Page settings | `/api/pages/{pageId}.json` | `/pages/{pageId}` |
-| Categories and tags | `/api/list-of-values.json` | `/list-of-values` |
-| Search and suggestions | `/api/articles.json` | `/api/articles.json` |
-
-Local paths use the Vite app base. Hosted paths use `VITE_API_BASE_URL`. Keep credentials out of browser configuration. Both modes search, filter, and rank articles in the browser. Hosted mode uses only the articles in the Swagger response. The hosted dataset can differ from the local library. Updating the local files does not change Swagger Studio.
+| Data | local (app base) | remote-mock (`VITE_API_BASE_URL`) | backend (same origin) |
+| --- | --- | --- | --- |
+| Page settings | `/api/pages/{pageId}.json` | `/pages/{pageId}` | `/api/v1/pages/{pageId}` |
+| Categories and tags | `/api/list-of-values.json` | `/list-of-values` | `/api/v1/list-of-values` |
+| Search and suggestions | `/api/articles.json` | `/api/articles.json` | `POST /api/v1/search`, `GET /api/v1/suggestions` |
+| Full article | Included in JSON | Included in JSON | `GET /api/v1/articles/{id}?searchId=…` |
 
 ## API documentation
 
 Open `/api-docs/index.html` on the Vite server to view Swagger UI or [download the OpenAPI JSON](public/api-docs/Knowledge-Search-OpenAPI.json). Swagger UI loads from a CDN.
 
-**Local demo** documents the three JSON files the app fetches. The other operations describe the proposed production API under `/api/v1`.
+**Local demo** documents the three JSON files used in local mode. Backend mode uses the demo implementation of the proposed `/api/v1` read and search operations.
 
 | UI operation | Local demo | Proposed production API |
 | --- | --- | --- |
@@ -93,6 +136,7 @@ Each stateful search view has a custom hook beside it. The hook returns a typed 
 | Hook | Responsibilities |
 | --- | --- |
 | `useConfiguredSearchPage` | Load page configuration, retry errors and apply visibility overrides |
+| `useArticleContent` | Display inline text or load the selected preview, cancel stale requests and support retry |
 | `useKnowledgeSearch` | Submit searches, cancel obsolete requests, apply visible filters, track history and select articles |
 | `useSearchFilters` | Load category and tag choices, update filters, reset values and toggle the panel |
 | `useSearchBar` | Debounce suggestions, discard obsolete responses and submit the input |
@@ -101,7 +145,7 @@ Use `renderHook` to test these behaviors without rendering the page. See [useKno
 
 ## Services and unit tests
 
-`src/main.tsx` calls `createServices()` once and passes the result to `ServiceProvider`. Components use `useServices()` to access the services from the nearest provider. The interfaces live in `src/services/interfaces` and the factory supplies the selected mock endpoints to the shared implementations in `src/services/implementations`.
+`src/main.tsx` calls `createServices()` once and passes the result to `ServiceProvider`. Components use `useServices()` to access the services from the nearest provider. The interfaces live in `src/services/interfaces` and the factory selects the article implementation and the page and filter endpoints in `src/services/implementations`.
 
 Call `createServices()` once per test to isolate caches and simulated errors. Override only the dependency you need, for example when rendering `SearchFilters` with a fixed category list.
 
@@ -120,7 +164,7 @@ Pass the result through `<ServiceProvider services={services}>` around the compo
 
 ## Running tests and viewing coverage
 
-Tests live beside the services and components they exercise. They use mocked responses and services, so they run offline. Fake timers cover debounced suggestions, simulated search latency and cache expiration.
+Browser-side unit tests live beside the services and components they exercise. The [API tests](server/knowledge.test.ts) use an isolated temporary database. They use mocked responses and services, so they run offline. Fake timers cover debounced suggestions, simulated search latency and cache expiration.
 
 Run `npm.cmd test` on Windows or `npm test` on macOS for a single test run. Use `npm.cmd run test:coverage` or `npm run test:coverage` to generate the coverage summary. Open `coverage/index.html` in a browser to inspect individual files. Git ignores the generated report.
 

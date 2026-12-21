@@ -3,7 +3,7 @@
 import { Alert, Badge, Button, Group, Paper, Progress, Skeleton, Stack, Text, Title, UnstyledButton } from "@mantine/core";
 import { memo, useId } from "react";
 import type { JSX, NamedExoticComponent, Ref } from "react";
-import type { Article } from "../../services/interfaces/articleService";
+import type { ArticleResult } from "../../services/interfaces/articleService";
 import { ARTICLE_PARAGRAPH_SEPARATOR, formatDate, formatViewCount } from "../article/articleFormatting";
 import { Icon } from "../shared/Icon";
 
@@ -11,7 +11,7 @@ const RESULTS_LOADING_ROWS: number[] = [1, 2, 3];
 
 export const ARTICLE_DETAIL_ID: string = "selected-article";
 
-export function ArticleTags({ article }: { article: Article }): JSX.Element {
+export function ArticleTags({ article }: { article: ArticleResult }): JSX.Element {
   return (
     <Group gap={6}>
       <Badge variant="light" color="blue" radius="sm" className="article-tag">{article.category}</Badge>
@@ -23,14 +23,14 @@ export function ArticleTags({ article }: { article: Article }): JSX.Element {
 }
 
 type ArticleResultsProps = {
-  articles?: Article[];
+  articles?: ArticleResult[];
   query: string;
   error?: string;
   headingRef?: Ref<HTMLHeadingElement>;
   onRetry: () => void;
   selectedArticleId?: string;
   selectedButtonRef?: Ref<HTMLButtonElement>;
-  onOpen: (article: Article) => void;
+  onOpen: (article: ArticleResult) => void;
 };
 
 export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(function ArticleResults({
@@ -81,7 +81,7 @@ export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(fu
       {articles && count > 0 && (
         <Paper withBorder className="result-list">
           <ul>
-            {articles.map((article: Article): JSX.Element => (
+            {articles.map((article: ArticleResult): JSX.Element => (
               <li key={article.id} className="result-row" data-selected={article.id === selectedArticleId ? "" : undefined}>
                 <span className="article-icon"><Icon name="file" size={21} /></span>
                 <div className="result-body">
@@ -96,7 +96,9 @@ export const ArticleResults: NamedExoticComponent<ArticleResultsProps> = memo(fu
                       {article.title}
                     </UnstyledButton>
                   </Title>
-                  <Text size="sm" className="result-preview" lineClamp={2}>{article.content.split(ARTICLE_PARAGRAPH_SEPARATOR, 1)[0]}</Text>
+                  <Text size="sm" className="result-preview" lineClamp={2}>
+                    {"preview" in article ? article.preview : article.content.split(ARTICLE_PARAGRAPH_SEPARATOR, 1)[0]}
+                  </Text>
                   <ArticleTags article={article} />
                   <Group gap={15} mt={11} className="result-meta">
                     <span><Icon name="calendar" size={14} /> Updated {formatDate(article.lastUpdated)}</span>

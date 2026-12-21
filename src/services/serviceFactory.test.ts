@@ -1,7 +1,7 @@
 /* Checks mock routing and isolation of caches and simulated failures between service sets. */
 
 import { expect, it, vi } from "vite-plus/test";
-import { defaultOptions, type Article } from "./interfaces/articleService";
+import { defaultOptions, type ArticleResult } from "./interfaces/articleService";
 import type { IServices } from "./interfaces/services";
 import { createServices } from "./serviceFactory";
 import { mockJsonFetch } from "../test/serviceMocks";
@@ -12,8 +12,8 @@ function createServicePair(): ServicePair {
   return { first: createServices(), second: createServices(), signal: new AbortController().signal };
 }
 
-function search(services: IServices, signal: AbortSignal): Promise<Article[]> {
-  const result: Promise<Article[]> = services.articleService.searchArticles("", defaultOptions, signal);
+function search(services: IServices, signal: AbortSignal): Promise<ArticleResult[]> {
+  const result: Promise<ArticleResult[]> = services.articleService.searchArticles("", defaultOptions, signal);
   vi.runAllTimers();
   return result;
 }
@@ -65,6 +65,28 @@ it("uses the selected article source for both search and suggestions", async ():
     expect(fetch).toHaveBeenLastCalledWith(expectedUrl, expect.anything());
   }
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it("uses only recognized URL overrides and otherwise keeps the configured default", async (): Promise<void> => {
+  const hosted: string = "https://example.com/mock/list-of-values";
+  const local: string = "/api/list-of-values.json";
+  const backend: string = "/api/v1/list-of-values";
+  vi.stubEnv("VITE_API_BASE_URL", "https://example.com/mock/");
+  mockJsonFetch({ categories: [], tags: [] });
+  const cases: [string, string, string][] = [
+    ["local", "?other=1&apiMode=backend", backend],
+    ["backend", "?apiMode=local", local],
+    ["local", "?apiMode=remote-mock", hosted],
+    ["remote-mock", "?apiMode=https://example.org", hosted],
+    ["backend", "", backend],
+    ["", "", local],
+  ];
+  for (const [mode, search, expected] of cases) {
+    vi.stubEnv("VITE_API_MODE", mode);
+    vi.stubGlobal("location", { search });
+    await createServices().listOfValuesService.getSearchValues(new AbortController().signal);
+    expect(fetch).toHaveBeenLastCalledWith(expected, expect.anything());
+  }
 });
 
 it("rejects unknown modes and missing hosted URLs", (): void => {

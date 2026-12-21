@@ -7,14 +7,27 @@ import type { IServices } from "./services/interfaces/services";
 import { createServices } from "./services/serviceFactory";
 import { ServiceProvider } from "./services/ServiceProvider";
 
-const services: IServices = createServices();
+function createApplication(): React.JSX.Element {
+  let services: IServices;
+  try {
+    services = createServices();
+  } catch (error: unknown) {
+    return (
+      <main className="workspace">
+        <p role="alert">{error instanceof Error ? error.message : "Search configuration unavailable."}</p>
+        <a href="?apiMode=local">Use local articles</a>
+      </main>
+    );
+  }
+  return (
+    <ServiceProvider services={services}>
+      <App />
+    </ServiceProvider>
+  );
+}
 
 const rootElement: HTMLElement = document.getElementById("root") as HTMLElement;
 
 ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <ServiceProvider services={services}>
-      <App />
-    </ServiceProvider>
-  </React.StrictMode>
+  <React.StrictMode>{createApplication()}</React.StrictMode>
 );
