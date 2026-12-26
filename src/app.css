@@ -47,12 +47,22 @@ body {
 
 .utility-icons {
   flex: none;
+  gap: clamp(0.35rem, 2.4vw, 1rem);
   color: var(--text-muted);
 }
 
 .utility-icons > span {
   display: grid;
   place-items: center;
+}
+
+.utility-icons > button {
+  margin-inline: calc(-1 * var(--mantine-spacing-xs) / 2);
+}
+
+.api-mode-menu [aria-checked="true"] {
+  background: var(--mantine-color-blue-0);
+  color: var(--mantine-color-blue-9);
 }
 
 .workspace {
@@ -422,7 +432,6 @@ body {
 }
 
 @media (max-width: 450px) {
-  .utility-icons { gap: 11px; }
   .search-button { min-width: 0; padding-inline: 14px; }
   .filter-panel { padding-inline: 12px; }
   .filter-grid { gap: 10px; }

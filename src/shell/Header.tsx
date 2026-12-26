@@ -1,7 +1,8 @@
-/* Displays the company branding and placeholder toolbar controls shared across pages. */
+/* Displays branding, API settings and utility icons shared across pages. */
 
 import { Group } from "@mantine/core";
 import type { JSX } from "react";
+import { ApiModeMenu } from "./ApiModeMenu";
 import { Icon } from "../components/shared/Icon";
 
 export function Header(): JSX.Element {
@@ -12,10 +13,11 @@ export function Header(): JSX.Element {
           <img className="brand-icon" src="/favicon.svg" alt="" />
           <img className="brand-wordmark" src="/knowledge-wordmark.svg" alt="Knowledge Inc." />
         </Group>
-        <Group gap={17} wrap="nowrap" className="utility-icons">
+        <Group wrap="nowrap" className="utility-icons">
           <span role="img" aria-label="Search"><Icon name="search" /></span>
           <span role="img" aria-label="Notifications"><Icon name="bell" /></span>
           <span role="img" aria-label="Help"><Icon name="help" /></span>
+          <ApiModeMenu />
           <span role="img" aria-label="Profile"><Icon name="profile" size={24} /></span>
         </Group>
       </Group>

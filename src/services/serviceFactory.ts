@@ -11,7 +11,7 @@ export function createServices(overrides: Partial<IServices> = {}): IServices {
   const endpoints: MockEndpoints = createMockEndpoints();
   return {
     articleService: overrides.articleService ?? ("backendRoot" in endpoints
-      ? createBackendArticleService(endpoints.backendRoot)
+      ? createBackendArticleService(endpoints)
       : createArticleService(endpoints.articles)),
     listOfValuesService: overrides.listOfValuesService ?? createListOfValuesService(endpoints),
     pageConfigurationService: overrides.pageConfigurationService ?? createPageConfigurationService(endpoints),

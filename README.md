@@ -75,7 +75,7 @@ Invoke-RestMethod "$api/articles/$($result.articles[0].id)?searchId=$($result.se
 
 Use sample data only. The API uses the public JSON library and shared keyword ranking. It does not authenticate callers, verify CRM access, enforce production quotas or implement the proposed Oracle services. It uses an anonymous `kb_demo` cookie to isolate temporary edits, cursors, retries and analytics. Drafts never publish, and retirement affects only that session.
 
-The server stores demo state in a temporary SQLite file on the current machine or Vercel instance. Another instance or a cold start can lose that state. Search snapshots expire after five minutes. Events are processed synchronously. A production deployment needs shared durable storage, authorization and the other controls described in the API proposal.
+In `backend` mode the server stores demo state in a temporary SQLite file on the current machine or Vercel instance. Another instance or a cold start can lose that state. Search snapshots expire after five minutes. Events are processed synchronously. A production deployment needs shared durable storage, authorization and the other controls described in the API proposal.
 
 ## Configure a search page
 
@@ -87,14 +87,17 @@ By default, the app fetches `GET /api/pages/knowledge-search.json` on startup. E
 
 To configure a second page, add another JSON file in `public/api/pages/` with an `id` that matches its filename. Pass that ID as the `pageId` prop to `App`.
 
-## Switch mock data sources
+## Switch data sources
 
-Append `?apiMode=` and a mode name to the app URL. The app reads the parameter when it loads. Remove it to restore the configured default. Unknown values are ignored.
+Open the gear in the header and choose an **API mode**. The checkmark shows the active source. Changing modes reloads the page and updates the URL so you can bookmark it.
+
+You can also append `?apiMode=` and a mode name to the app URL. The app reads the parameter when it loads. Remove it to restore the configured default. Unknown values are ignored.
 
 | Mode | Local demo link (`npm run dev:api`) | Search behavior |
 | --- | --- | --- |
 | Local JSON | [`?apiMode=local`](http://127.0.0.1:4381/?apiMode=local) | The browser searches the bundled article library. |
 | Vercel demo API | [`?apiMode=backend`](http://127.0.0.1:4381/?apiMode=backend) | The server ranks and filters the same library. The app follows result cursors and requests full text when you open an article. |
+| Oracle 26ai | [`?apiMode=oracle`](http://127.0.0.1:4381/?apiMode=oracle) | Search the published demo library using Oracle Text and vector similarity. See [Oracle setup](#oracle-26ai-search). |
 | Swagger Studio | [`?apiMode=remote-mock`](http://127.0.0.1:4381/?apiMode=remote-mock) | The browser searches the articles returned by Swagger, which can differ from local data. Requires `VITE_API_BASE_URL`. |
 
 The same parameters work on a Vercel deployment that includes the demo API. The URL selects a mode only. It cannot supply the server address.
@@ -112,6 +115,40 @@ VITE_API_BASE_URL=https://virtserver.swaggerhub.com/self-877-201/knowledge-searc
 | Categories and tags | `/api/list-of-values.json` | `/list-of-values` | `/api/v1/list-of-values` |
 | Search and suggestions | `/api/articles.json` | `/api/articles.json` | `POST /api/v1/search`, `GET /api/v1/suggestions` |
 | Full article | Included in JSON | Included in JSON | `GET /api/v1/articles/{id}?searchId=…` |
+
+## Oracle 26ai search
+
+Use [Oracle mode](http://127.0.0.1:4381/?apiMode=oracle) with `npm.cmd run dev:api` on Windows or `npm run dev:api` on macOS. The UI still gets its layout from `/api/v1/pages/knowledge-search`. Only the Vercel function contacts Oracle REST Data Services (ORDS).
+
+### One-time database setup
+
+1. Use the owner of the populated `KB_*` tables and `KB_SEARCH_PASSAGES` view. The demo requires the `ALL_MINILM_L12_V2` model, the Oracle Text index on `KB_PASSAGES.SEARCH_TEXT` and the published `demo` tenant. Do not rerun the library loader on a populated schema.
+2. If the module is absent, run [oracle-search.sql](database/oracle-search.sql) as a script in Oracle Database Actions. This creates the `kb.search.v1` module, `kb.search.read` privilege and `kb.search.reader` role. Confirm an unauthenticated POST to `kb-search/v1/query` returns HTTP 401 or 403.
+3. If the reader client is absent, replace the sample support email with your own contact address and run [oracle-client.sql](database/oracle-client.sql) once. Save its two output lines directly to the Git-ignored `.env.local`. Keep script output private. The app needs no database password or wallet.
+4. Set the following **server-only** variables locally and in the Vercel project settings for each target environment. Restart the dev server or redeploy after changing them. Never prefix these names with `VITE_`.
+
+```dotenv
+ORACLE_ORDS_URL=https://your-host.oraclecloudapps.com/ords/your-schema/
+ORACLE_CLIENT_ID=<reader-client-id>
+ORACLE_CLIENT_SECRET=<reader-client-secret>
+```
+
+The base URL ends at the schema alias, before `oauth/token` or `kb-search/v1/query`. The function reuses a short-lived OAuth token and retries once on a rejected token. Missing settings or an invalid Oracle response return HTTP 503. There is no fallback to local data.
+
+### Verify the connection
+
+Search for **My parcel never arrived**, open **Lost package**, then try the **Returns** category and **Refunds** tag. The Network panel should show same-origin `/api/oracle/` requests. Check the article body loads only after selection.
+
+| Vercel endpoint | Behavior |
+| --- | --- |
+| `GET /api/oracle/list-of-values` | Read the demo categories and tags. |
+| `GET /api/oracle/suggestions?query=refund` | Return up to five matching published titles without embedding each keystroke. |
+| `POST /api/oracle/search` | Send `query` and optional `options`. Return the best passage per matching article in a single response for this small library. |
+| `GET /api/oracle/articles/{id}` | Return the published article ID and full text. |
+
+The demo combines cosine similarity with a keyword bonus of up to 0.15. A keyword match or similarity of at least 0.32 makes a passage eligible. Empty text browses by filters. Category, all selected tags and inclusive dates apply before ranking. The server can also order matches by date or view count.
+
+The Oracle routes are read-only and stateless. The search ID is a correlation ID. Cursor snapshots, analytics and edits remain in the separate demo API. The public Vercel routes expose published demo data to site visitors. Before serving private data, add end-user authentication, authorization, tenant isolation and request limits.
 
 ## API documentation
 

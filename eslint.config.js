@@ -62,7 +62,7 @@ const explicitAnnotations = {
 
 export default [
   {
-    files: ["server/**/*.ts", "api/**/*.ts", "src/**/*.{ts,tsx}", "vite.config.ts", "e2e/**/*.ts", "playwright.config.ts"],
+    files: ["scripts/**/*.ts", "server/**/*.ts", "api/**/*.ts", "src/**/*.{ts,tsx}", "vite.config.ts", "e2e/**/*.ts", "playwright.config.ts"],
     languageOptions: { parser },
     plugins: {
       local: { rules: { "explicit-annotations": explicitAnnotations } },
