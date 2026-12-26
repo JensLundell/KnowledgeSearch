@@ -1,9 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/oracle/:resource(search|suggestions|articles|list-of-values)/:id*", "destination": "/api/oracle" },
     { "source": "/api/v1/:resource(search|suggestions|articles|pages|analytics)/:id*", "destination": "/api/knowledge" }
   ],
   "functions": {
+    "api/oracle.ts": { "installCommand": "" },
     "api/knowledge.ts": { "installCommand": "" },
     "api/v1/list-of-values.ts": {
       "installCommand": ""

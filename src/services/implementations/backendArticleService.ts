@@ -1,5 +1,6 @@
 /* Calls the same-origin search API, joins cursor pages and fetches full text only when opened. */
 
+import type { BackendEndpoints } from "./mockEndpoints";
 import type { ArticlePreview, IArticleService, SearchOptions } from "../interfaces/articleService";
 import { hasArticleMetadata, isStringList } from "./responseValidation";
 
@@ -9,7 +10,7 @@ const JSON_TYPE: string = "application/json";
 
 type Hit = Omit<ArticlePreview, "loadContent">;
 type SearchPage = { searchId: string; articles: Hit[]; nextCursor: string | null };
-type SearchBody = { query: string; options: Partial<SearchOptions>; pageSize: number } | { cursor: string };
+type SearchBody = { query: string; options: Partial<SearchOptions>; pageSize?: number } | { cursor: string };
 
 function isHit(value: unknown): value is Hit {
   return hasArticleMetadata(value) && "preview" in value && typeof value.preview === "string";
@@ -39,7 +40,7 @@ async function request(url: string, signal: AbortSignal, body?: SearchBody): Pro
   return data;
 }
 
-export function createBackendArticleService(root: string): IArticleService {
+export function createBackendArticleService({ backendRoot: root, paginated }: BackendEndpoints): IArticleService {
   async function loadContent(id: string, searchId: string, signal: AbortSignal): Promise<string> {
     const params: URLSearchParams = new URLSearchParams({ searchId });
     const data: unknown = await request(`${root}/articles/${encodeURIComponent(id)}?${params}`, signal);
@@ -59,7 +60,7 @@ export function createBackendArticleService(root: string): IArticleService {
       filters.to = to;
     }
 
-    let body: SearchBody = { query, options: filters, pageSize: PAGE_SIZE };
+    let body: SearchBody = { query, options: filters, pageSize: paginated ? PAGE_SIZE : undefined };
     const results: ArticlePreview[] = [];
     const cursors: Set<string> = new Set();
     let searchId: string | undefined;

@@ -28,12 +28,15 @@ export function ConfiguredSearchPage(props: ConfiguredSearchPageProps): JSX.Elem
 
   if (vm.status === "error") {
     return (
-      <main className="workspace">
-        <Alert color="red" title="Search page unavailable" role="alert">
-          <Text size="sm">The page configuration could not be loaded.</Text>
-          <Button mt="sm" size="xs" variant="light" color="red" onClick={vm.retry}>Try again</Button>
-        </Alert>
-      </main>
+      <>
+        {props.showHeader !== false && <Header />}
+        <main className="workspace">
+          <Alert color="red" title="Search page unavailable" role="alert">
+            <Text size="sm">The page configuration could not be loaded.</Text>
+            <Button mt="sm" size="xs" variant="light" color="red" onClick={vm.retry}>Try again</Button>
+          </Alert>
+        </main>
+      </>
     );
   }
 

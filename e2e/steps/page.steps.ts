@@ -1,10 +1,36 @@
-/* Sets up navigation and page configuration and checks search failure recovery. */
+/* Checks page configuration, API mode switching and recovery from failed requests. */
 
 import { expect, type Route } from "@playwright/test";
 import { Given, Then, When, type Browser, type SearchFixtures } from "../fixtures";
 
 Given("I open Knowledge Search", async ({ search }: SearchFixtures): Promise<void> => {
   await search.open();
+});
+
+Given("I open the site with an unavailable demo API", async ({ page, search }: Browser & SearchFixtures): Promise<void> => {
+  await page.route("**/api/v1/pages/knowledge-search", async (route: Route): Promise<void> => {
+    await route.abort();
+  });
+  await search.open("/?other=1&apiMode=backend#example");
+  await expect(page.getByRole("alert")).toContainText("Search page unavailable");
+});
+
+When("I open API settings", async ({ page }: Browser): Promise<void> => {
+  await page.getByRole("button", { name: "API settings" }).click();
+});
+
+Then("only {string} should be checked among the four modes", async ({ page }: Browser, name: string): Promise<void> => {
+  await expect(page.getByRole("menuitemradio")).toHaveCount(4);
+  await expect(page.getByRole("menuitemradio", { checked: true })).toHaveCount(1);
+  await expect(page.getByRole("menuitemradio", { checked: true })).toContainText(name);
+});
+
+When("I select {string} in API settings", async ({ page }: Browser, name: string): Promise<void> => {
+  await page.getByRole("menuitemradio", { name }).click();
+});
+
+Then("the URL should use local mode and keep the other parameters", async ({ page }: Browser): Promise<void> => {
+  await expect(page).toHaveURL("/?other=1&apiMode=local#example");
 });
 
 When("I reload the page", async ({ page }: Browser): Promise<void> => {

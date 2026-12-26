@@ -76,6 +76,8 @@ it("uses only recognized URL overrides and otherwise keeps the configured defaul
   const cases: [string, string, string][] = [
     ["local", "?other=1&apiMode=backend", backend],
     ["backend", "?apiMode=local", local],
+    ["local", "?apiMode=oracle", "/api/oracle/list-of-values"],
+    ["oracle", "", "/api/oracle/list-of-values"],
     ["local", "?apiMode=remote-mock", hosted],
     ["remote-mock", "?apiMode=https://example.org", hosted],
     ["backend", "", backend],

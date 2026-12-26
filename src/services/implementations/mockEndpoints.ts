@@ -1,26 +1,20 @@
-/* Resolves a page-level mode override and the trusted endpoints for each data source. */
+/* Maps the active API mode to trusted page, lookup and article endpoints. */
 
+import { ApiMode, selectedMode, swaggerBaseUrl } from "../apiMode";
+
+export type BackendEndpoints = { backendRoot: string; paginated: boolean };
 export type MockEndpoints = {
   filterValues: string;
   page: (pageId: string) => string;
-} & ({ articles: string } | { backendRoot: string });
+} & ({ articles: string } | BackendEndpoints);
 
-const LOCAL_MODE: string = "local";
-const HOSTED_MODE: string = "remote-mock";
-const BACKEND_MODE: string = "backend";
-const MODE_PARAMETER: string = "apiMode";
 const ARTICLES_PATH: string = "api/articles.json";
 const BACKEND_ROOT: string = "/api/v1";
-
-function selectedMode(): string {
-  const override: string | null = new URLSearchParams(globalThis.location?.search).get(MODE_PARAMETER);
-  if (override === LOCAL_MODE || override === HOSTED_MODE || override === BACKEND_MODE) return override;
-  return import.meta.env.VITE_API_MODE?.trim() || LOCAL_MODE;
-}
+const ORACLE_ROOT: string = "/api/oracle";
 
 export function createMockEndpoints(): MockEndpoints {
-  const mode: string = selectedMode();
-  if (mode === LOCAL_MODE) {
+  const mode: ApiMode = selectedMode();
+  if (mode === ApiMode.Local) {
     const root: string = import.meta.env.BASE_URL;
     return {
       articles: root + ARTICLES_PATH,
@@ -29,15 +23,20 @@ export function createMockEndpoints(): MockEndpoints {
     };
   }
 
-  if (mode !== HOSTED_MODE && mode !== BACKEND_MODE) {
-    throw new Error(`Unsupported VITE_API_MODE. Choose ${LOCAL_MODE}, ${HOSTED_MODE} or ${BACKEND_MODE}.`);
+  if (mode === ApiMode.Backend || mode === ApiMode.Oracle) {
+    const backendRoot: string = mode === ApiMode.Oracle ? ORACLE_ROOT : BACKEND_ROOT;
+    return {
+      backendRoot,
+      paginated: mode === ApiMode.Backend,
+      filterValues: backendRoot + "/list-of-values",
+      page: (pageId: string): string => BACKEND_ROOT + "/pages/" + encodeURIComponent(pageId),
+    };
   }
-  const baseUrl: string | undefined = mode === BACKEND_MODE
-    ? BACKEND_ROOT
-    : import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
-  if (!baseUrl) throw new Error(`VITE_API_BASE_URL is required in ${HOSTED_MODE} mode.`);
+
+  const baseUrl: string | undefined = swaggerBaseUrl();
+  if (!baseUrl) throw new Error(`VITE_API_BASE_URL is required in ${ApiMode.Swagger} mode.`);
   return {
-    ...(mode === BACKEND_MODE ? { backendRoot: baseUrl } : { articles: baseUrl + "/" + ARTICLES_PATH }),
+    articles: baseUrl + "/" + ARTICLES_PATH,
     filterValues: baseUrl + "/list-of-values",
     page: (pageId: string): string => baseUrl + "/pages/" + encodeURIComponent(pageId),
   };
