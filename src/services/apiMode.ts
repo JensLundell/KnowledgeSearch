@@ -5,6 +5,7 @@ export enum ApiMode {
   Backend = "backend",
   Swagger = "remote-mock",
   Oracle = "oracle",
+  Postgres = "postgres",
 }
 
 const modes: ApiMode[] = Object.values(ApiMode);

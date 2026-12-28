@@ -11,6 +11,7 @@ const labels: Record<ApiMode, ModeLabel> = {
   [ApiMode.Backend]: { name: "Vercel demo API", description: "Search the sample library on the server." },
   [ApiMode.Swagger]: { name: "Swagger Studio mock", description: "Use sample responses from Swagger Studio." },
   [ApiMode.Oracle]: { name: "Oracle 26ai", description: "Combine keyword and vector search." },
+  [ApiMode.Postgres]: { name: "PostgreSQL (Neon)", description: "Search with full text and pgvector." },
 };
 
 export function ApiModeMenu(): JSX.Element {

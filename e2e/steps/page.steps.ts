@@ -19,8 +19,8 @@ When("I open API settings", async ({ page }: Browser): Promise<void> => {
   await page.getByRole("button", { name: "API settings" }).click();
 });
 
-Then("only {string} should be checked among the four modes", async ({ page }: Browser, name: string): Promise<void> => {
-  await expect(page.getByRole("menuitemradio")).toHaveCount(4);
+Then("only {string} should be checked among the five modes", async ({ page }: Browser, name: string): Promise<void> => {
+  await expect(page.getByRole("menuitemradio")).toHaveCount(5);
   await expect(page.getByRole("menuitemradio", { checked: true })).toHaveCount(1);
   await expect(page.getByRole("menuitemradio", { checked: true })).toContainText(name);
 });

@@ -88,6 +88,9 @@ web_modules/
 .cache
 .parcel-cache
 
+# Downloaded MiniLM assets for the PostgreSQL function
+/server/models/
+
 # Next.js build output
 .next
 out

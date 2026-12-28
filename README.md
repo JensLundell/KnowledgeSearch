@@ -98,6 +98,7 @@ You can also append `?apiMode=` and a mode name to the app URL. The app reads th
 | Local JSON | [`?apiMode=local`](http://127.0.0.1:4381/?apiMode=local) | The browser searches the bundled article library. |
 | Vercel demo API | [`?apiMode=backend`](http://127.0.0.1:4381/?apiMode=backend) | The server ranks and filters the same library. The app follows result cursors and requests full text when you open an article. |
 | Oracle 26ai | [`?apiMode=oracle`](http://127.0.0.1:4381/?apiMode=oracle) | Search the published demo library using Oracle Text and vector similarity. See [Oracle setup](#oracle-26ai-search). |
+| PostgreSQL (Neon) | [`?apiMode=postgres`](http://127.0.0.1:4381/?apiMode=postgres) | Combine PostgreSQL full-text matching with pgvector similarity. See [PostgreSQL setup](#postgresql-search). |
 | Swagger Studio | [`?apiMode=remote-mock`](http://127.0.0.1:4381/?apiMode=remote-mock) | The browser searches the articles returned by Swagger, which can differ from local data. Requires `VITE_API_BASE_URL`. |
 
 The same parameters work on a Vercel deployment that includes the demo API. The URL selects a mode only. It cannot supply the server address.
@@ -115,6 +116,32 @@ VITE_API_BASE_URL=https://virtserver.swaggerhub.com/self-877-201/knowledge-searc
 | Categories and tags | `/api/list-of-values.json` | `/list-of-values` | `/api/v1/list-of-values` |
 | Search and suggestions | `/api/articles.json` | `/api/articles.json` | `POST /api/v1/search`, `GET /api/v1/suggestions` |
 | Full article | Included in JSON | Included in JSON | `GET /api/v1/articles/{id}?searchId=…` |
+
+## Backend article repositories
+
+The Oracle and PostgreSQL routes each inject an [IArticleRepository](server/repositories/interfaces/articleRepository.ts) into the same [search gateway](server/searchGateway.ts). The gateway validates requests and applies the requested sort. Each repository returns typed search hits, suggestions, article details and filter values. It returns `null` for a missing article.
+
+The [repository factory](server/repositories/repositoryFactory.ts) accepts `"oracle"`, `"postgres"` or `"mock"`. Tests can replace individual methods without configuring a database. For example, this gateway returns a fixed list of suggestions and empty results for other queries.
+
+```ts
+const repository: IArticleRepository = createArticleRepository("mock", {
+  suggestArticles: async (): Promise<string[]> => ["Lost package"],
+});
+const gateway: ReturnType<typeof createSearchGateway> = createSearchGateway("/api/test/", repository);
+```
+
+See the [gateway tests](server/repositories/repositoryFactory.test.ts) for complete examples. The mock is for backend tests. The browser's local JSON mode and the stateful `/api/v1` demo keep their existing behavior.
+
+## PostgreSQL search
+
+1. Create a Neon database and put its pooled connection string in `DATABASE_URL` in the Git-ignored `.env.local`. For the initial import, set `DATABASE_URL_UNPOOLED` to the direct connection string for the same database. Keep both server-side and never use a `VITE_` prefix.
+2. Run `npm.cmd run db:seed:postgres` once (macOS uses `npm run db:seed:postgres`). The importer enables pgvector, creates the [knowledge_search schema](database/postgres-search.sql) and loads the local JSON library in one transaction. An existing schema is left untouched. Changes to the JSON file do not automatically update Neon.
+3. Run `npm.cmd run dev:api` and select **PostgreSQL (Neon)** from the gear menu or open [PostgreSQL mode](http://127.0.0.1:4381/?apiMode=postgres). Try **My parcel never arrived** and open **Lost package**.
+4. On Vercel, set the pooled `DATABASE_URL` before building and deploy against the seeded database. The app only needs permission to use the schema and read the two tables. Prefer a dedicated read-only role. Keep the direct owner connection for setup only.
+
+The first import, local API startup or configured Vercel build downloads a pinned [MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L12-v2) into the ignored `server/models` folder. The server uses it to produce 384-dimensional vectors for passages and search terms. No queries go to Hugging Face. Suggestions and filter-only searches skip inference. The small demo library uses exact cosine distance and a keyword bonus, returning the best passage per article.
+
+The read-only routes mirror the Oracle routes below under `/api/postgres/`. Layout still comes from `/api/v1/pages/knowledge-search`. Only load public demo content. If the database or model is unavailable, the API reports HTTP 503.
 
 ## Oracle 26ai search
 
