@@ -10,7 +10,10 @@ export type MockEndpoints = {
 
 const ARTICLES_PATH: string = "api/articles.json";
 const BACKEND_ROOT: string = "/api/v1";
-const ORACLE_ROOT: string = "/api/oracle";
+const DATABASE_ROOTS: Record<ApiMode.Oracle | ApiMode.Postgres, string> = {
+  [ApiMode.Oracle]: "/api/oracle",
+  [ApiMode.Postgres]: "/api/postgres",
+};
 
 export function createMockEndpoints(): MockEndpoints {
   const mode: ApiMode = selectedMode();
@@ -23,8 +26,8 @@ export function createMockEndpoints(): MockEndpoints {
     };
   }
 
-  if (mode === ApiMode.Backend || mode === ApiMode.Oracle) {
-    const backendRoot: string = mode === ApiMode.Oracle ? ORACLE_ROOT : BACKEND_ROOT;
+  if (mode !== ApiMode.Swagger) {
+    const backendRoot: string = mode === ApiMode.Backend ? BACKEND_ROOT : DATABASE_ROOTS[mode];
     return {
       backendRoot,
       paginated: mode === ApiMode.Backend,

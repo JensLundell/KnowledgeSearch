@@ -12,7 +12,7 @@ type Token = { value: string; expires: number };
 type OracleOperation = "values" | "article" | "suggest" | "search";
 export type OracleReader = (operation: OracleOperation, input?: object, signal?: AbortSignal) => Promise<unknown>;
 
-export function oracleUnavailable(): Problem {
+function oracleUnavailable(): Problem {
   return new Problem(503, "Oracle search is unavailable. Check the server configuration or try again later.");
 }
 
@@ -74,7 +74,7 @@ export function createOracleReader(): OracleReader {
         if (current === access) current = undefined;
         return send(false);
       }
-      if (response.status === 404 && operation === "article") throw new Problem(404, "Article unavailable.");
+      if (response.status === 404 && operation === "article") return undefined;
       if (!response.ok) throw oracleUnavailable();
       return response.json();
     }

@@ -2,9 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/api/oracle/:resource(search|suggestions|articles|list-of-values)/:id*", "destination": "/api/oracle" },
+    { "source": "/api/postgres/:resource(search|suggestions|articles|list-of-values)/:id*", "destination": "/api/postgres" },
     { "source": "/api/v1/:resource(search|suggestions|articles|pages|analytics)/:id*", "destination": "/api/knowledge" }
   ],
   "functions": {
+    "api/postgres.ts": {
+      "installCommand": "",
+      "includeFiles": "{server/models/**,node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}}"
+    },
     "api/oracle.ts": { "installCommand": "" },
     "api/knowledge.ts": { "installCommand": "" },
     "api/v1/list-of-values.ts": {
