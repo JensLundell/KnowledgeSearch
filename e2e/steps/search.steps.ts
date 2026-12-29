@@ -8,6 +8,16 @@ When("I search for {string}", async ({ search }: SearchFixtures, query: string):
   await search.search(query);
 });
 
+When("I go to the next results page", async ({ search }: SearchFixtures): Promise<void> => {
+  await search.results.getByRole("button", { name: "Go to next page" }).first().click();
+});
+
+Then("I should see results page {int} of {int}", async (
+  { search }: SearchFixtures, current: number, total: number,
+): Promise<void> => {
+  await expect(search.results.getByRole("list", { name: `Results page ${current} of ${total}` })).toBeVisible();
+});
+
 Then("the search text should be {string}", async ({ search }: SearchFixtures, query: string): Promise<void> => {
   await expect(search.query).toHaveValue(query);
 });
@@ -16,10 +26,11 @@ Then("the matching articles should be", async ({ search }: SearchFixtures, title
   await expect(search.titles).toHaveText(titles.raw().flat());
 });
 
-Then("the five refund articles should be listed in relevance order", async ({ search }: SearchFixtures): Promise<void> => {
-  await expect(search.titles).toHaveText([
-    "Donate or discard refunded items", "Return policy", "Return status", "Lost package", "Donate an eGift card",
-  ]);
+Then("the top refund articles should be listed in relevance order", async ({ search }: SearchFixtures): Promise<void> => {
+  const expected: string[] = ["Donate or discard refunded items", "Return policy", "Return status", "Lost package"];
+  for (const [position, title] of expected.entries()) {
+    await expect(search.titles.nth(position)).toHaveText(title);
+  }
 });
 
 Then("the result count should read {string}", async ({ search }: SearchFixtures, text: string): Promise<void> => {

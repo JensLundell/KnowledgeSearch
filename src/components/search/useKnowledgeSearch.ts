@@ -2,16 +2,16 @@
 
 import { useLocalStorage, type UseStorageReturnValue } from "@mantine/hooks";
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { defaultOptions, type ArticleResult, type SearchOptions } from "../../services/interfaces/articleService";
+import { FIRST_PAGE, type ArticlePage, defaultOptions, type ArticleResult, type SearchOptions } from "../../services/interfaces/articleService";
 import type { SearchOptionsVisibility } from "../../services/interfaces/pageConfigurationService";
 import type { IServices } from "../../services/interfaces/services";
 import { useServices } from "../../services/useServices";
 import { readHistory, rememberSearch, type SearchRequest } from "./searchHistory";
 import { hasSearchCriteria } from "./searchOptions";
 
-type SearchResponse = {
-  request: SearchRequest;
-  articles: ArticleResult[];
+type PageRequest = SearchRequest & { page?: number };
+type SearchResponse = ArticlePage & {
+  request: PageRequest;
   error?: string;
 };
 
@@ -30,6 +30,9 @@ export type KnowledgeSearchViewModel = {
   visibleOptions?: Required<SearchOptionsVisibility>;
   valuesReloadKey: number;
   articles?: ArticleResult[];
+  total: number;
+  page: number;
+  changePage: (page: number) => void;
   error?: string;
   article?: ArticleResult;
   history: SearchRequest[];
@@ -51,7 +54,7 @@ export function useKnowledgeSearch({
     [articleService],
   );
   const [input, setInput]: [string, Dispatch<SetStateAction<string>>] = useState("");
-  const [request, setRequest]: [SearchRequest, Dispatch<SetStateAction<SearchRequest>>] =
+  const [request, setRequest]: [PageRequest, Dispatch<SetStateAction<PageRequest>>] =
     useState({ query: "", options: defaultOptions });
   const [response, setResponse]: [SearchResponse | undefined, Dispatch<SetStateAction<SearchResponse | undefined>>] =
     useState<SearchResponse>();
@@ -68,7 +71,8 @@ export function useKnowledgeSearch({
   const showDateRange: boolean = showSearchOptions && (searchOptions?.dateRange ?? true);
   const showTags: boolean = showSearchOptions && (searchOptions?.tags ?? true);
   const showSort: boolean = showSearchOptions && (searchOptions?.sort ?? true);
-  const activeRequest: SearchRequest = useMemo((): SearchRequest => ({
+  const activeRequest: PageRequest = useMemo((): PageRequest => ({
+    page: request.page ?? FIRST_PAGE,
     query: request.query,
     options: {
       category: showCategory ? request.options.category : defaultOptions.category,
@@ -89,17 +93,17 @@ export function useKnowledgeSearch({
     }
 
     const controller: AbortController = new AbortController();
-    articleService.searchArticles(activeRequest.query, activeRequest.options, controller.signal)
-      .then((articles: ArticleResult[]): void => {
+    articleService.searchArticles(activeRequest.query, activeRequest.options, controller.signal, activeRequest.page)
+      .then((result: ArticlePage): void => {
         if (!controller.signal.aborted) {
-          setResponse({ request: activeRequest, articles });
+          setResponse({ request: activeRequest, ...result });
         }
       })
       .catch((): void => {
         if (!controller.signal.aborted) {
           setResponse({
             request: activeRequest,
-            articles: [],
+            articles: [], total: 0,
             error: "The search could not be completed. Please try again.",
           });
         }
@@ -111,7 +115,7 @@ export function useKnowledgeSearch({
     setInput(value);
     // Clear a submitted query immediately, but wait for submission before applying new text.
     if (!value.trim() && request.query) {
-      setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, query: "" }));
+      setRequest((previous: SearchRequest): SearchRequest => ({ options: previous.options, query: "" }));
     }
   }
 
@@ -126,7 +130,12 @@ export function useKnowledgeSearch({
   }
 
   function setOptions(options: SearchOptions): void {
-    setRequest((previous: SearchRequest): SearchRequest => ({ ...previous, options }));
+    setRequest((previous: SearchRequest): SearchRequest => ({ query: previous.query, options }));
+  }
+
+  function changePage(page: number): void {
+    setArticle(undefined);
+    setRequest({ ...request, page });
   }
 
   const retrySearch: () => void = useCallback((): void => {
@@ -145,6 +154,9 @@ export function useKnowledgeSearch({
     options: activeRequest.options,
     visibleOptions: Object.values(visibleOptions).some(Boolean) ? visibleOptions : undefined,
     valuesReloadKey,
+    page: activeRequest.page ?? FIRST_PAGE,
+    total: currentResponse?.total ?? 0,
+    changePage,
     articles: currentResponse?.articles,
     error: currentResponse?.error,
     article,

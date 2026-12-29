@@ -1,4 +1,4 @@
-/* Displays the full article and its metadata and moves focus to the title when opened. */
+/* Displays the stored article or reading guide and focuses the title when opened. */
 
 import { Alert, Button, CloseButton, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useEffect, useRef } from "react";

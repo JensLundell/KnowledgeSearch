@@ -1,7 +1,7 @@
 /* Checks mock routing and isolation of caches and simulated failures between service sets. */
 
 import { expect, it, vi } from "vite-plus/test";
-import { defaultOptions, type ArticleResult } from "./interfaces/articleService";
+import { defaultOptions, type ArticlePage, type ArticleResult } from "./interfaces/articleService";
 import type { IServices } from "./interfaces/services";
 import { createServices } from "./serviceFactory";
 import { mockJsonFetch } from "../test/serviceMocks";
@@ -13,9 +13,9 @@ function createServicePair(): ServicePair {
 }
 
 function search(services: IServices, signal: AbortSignal): Promise<ArticleResult[]> {
-  const result: Promise<ArticleResult[]> = services.articleService.searchArticles("", defaultOptions, signal);
+  const result: Promise<ArticlePage> = services.articleService.searchArticles("", defaultOptions, signal);
   vi.runAllTimers();
-  return result;
+  return result.then((page: ArticlePage): ArticleResult[] => page.articles);
 }
 
 it("shares lookups within a service set and isolates the cache between sets", async (): Promise<void> => {
@@ -54,6 +54,7 @@ it("uses the selected article source for both search and suggestions", async ():
 
   for (const mode of ["local", "remote-mock"]) {
     vi.stubEnv("VITE_API_MODE", mode);
+    vi.mocked(fetch).mockClear();
     const services: IServices = createServices();
     const root: string = mode === "local" ? import.meta.env.BASE_URL : baseUrl + "/";
     const expectedUrl: string = root + "api/articles.json";
@@ -62,9 +63,10 @@ it("uses the selected article source for both search and suggestions", async ():
     const suggestions: Promise<string[]> = services.articleService.suggestArticles("refund", signal);
     vi.runAllTimers();
     await suggestions;
+    const expectedFetches: number = mode === "local" ? 1 : 2;
+    expect(fetch).toHaveBeenCalledTimes(expectedFetches);
     expect(fetch).toHaveBeenLastCalledWith(expectedUrl, expect.anything());
   }
-  expect(fetch).toHaveBeenCalledTimes(4);
 });
 
 it("uses only recognized URL overrides and otherwise keeps the configured default", async (): Promise<void> => {

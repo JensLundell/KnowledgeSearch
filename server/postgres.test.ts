@@ -18,7 +18,7 @@ function request(path: string, body?: object): Promise<Response> {
 
 beforeEach((): void => {
   vi.stubEnv("DATABASE_URL", "test-connection");
-  query.mockReset().mockResolvedValue([]);
+  query.mockReset().mockResolvedValue([{ articles: [], total: 0 }]);
   vi.mocked(embed).mockReset().mockResolvedValue([0, 1]);
 });
 
@@ -39,6 +39,7 @@ it("skips embedding for suggestions, filters and article lookups", async (): Pro
   query.mockResolvedValueOnce([{ title: "Lost package" }]);
   expect(await (await request("suggestions?query=lost")).json()).toEqual(["Lost package"]);
   expect((await request("search", { query: "", options: { category: "Delivery" } })).status).toBe(200);
+  query.mockResolvedValueOnce([]);
   expect((await request("articles/KB-999")).status).toBe(404);
   expect(embed).not.toHaveBeenCalled();
 });

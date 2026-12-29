@@ -3,7 +3,7 @@
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import handler from "../api/oracle";
 import { createServices } from "../src/services/serviceFactory";
-import { defaultOptions, SortOrder, type ArticleResult } from "../src/services/interfaces/articleService";
+import { defaultOptions, SortOrder, type ArticlePage, type ArticleResult } from "../src/services/interfaces/articleService";
 import type { IServices } from "../src/services/interfaces/services";
 import { createOracleReader, type OracleReader } from "./oracleClient";
 
@@ -93,7 +93,7 @@ it("uses the Oracle route from React for lookups, suggestions, filters, ranking 
   const signal: AbortSignal = new AbortController().signal;
   expect((await services.listOfValuesService.getSearchValues(signal)).tags).toEqual(["Order tracking"]);
   expect(await services.articleService.suggestArticles("lost", signal)).toEqual(["Lost package"]);
-  const results: ArticleResult[] = await services.articleService.searchArticles("parcel never arrived", {
+  const { articles: results }: ArticlePage = await services.articleService.searchArticles("parcel never arrived", {
     ...defaultOptions, category: "Delivery", tags: ["Order tracking"], sort: SortOrder.Popularity,
   }, signal);
   expect(results.map((row: ArticleResult): string => row.id)).toEqual(["KB-079", "KB-022"]);

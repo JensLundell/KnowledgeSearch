@@ -1,16 +1,15 @@
-/* Calls the same-origin search API, joins cursor pages and fetches full text only when opened. */
+/* Calls the same-origin search API, requests one numbered page and fetches full text only when opened. */
 
 import type { BackendEndpoints } from "./mockEndpoints";
-import type { ArticlePreview, IArticleService, SearchOptions } from "../interfaces/articleService";
+import { FIRST_PAGE, PAGE_SIZE, type ArticlePage, type ArticlePreview, type IArticleService, type SearchOptions } from "../interfaces/articleService";
 import { hasArticleMetadata, isStringList } from "./responseValidation";
 
-const PAGE_SIZE: number = 50;
 const MAX_SUGGESTION_LENGTH: number = 100;
 const JSON_TYPE: string = "application/json";
 
 type Hit = Omit<ArticlePreview, "loadContent">;
-type SearchPage = { searchId: string; articles: Hit[]; nextCursor: string | null };
-type SearchBody = { query: string; options: Partial<SearchOptions>; pageSize?: number } | { cursor: string };
+type SearchPage = ArticlePage<Hit> & { searchId: string };
+type SearchBody = { query: string; options: Partial<SearchOptions>; pageSize: number; page: number };
 
 function isHit(value: unknown): value is Hit {
   return hasArticleMetadata(value) && "preview" in value && typeof value.preview === "string";
@@ -20,8 +19,8 @@ function isPage(value: unknown): value is SearchPage {
   if (!value || typeof value !== "object") return false;
   const page: Partial<SearchPage> = value;
   return typeof page.searchId === "string" && Boolean(page.searchId) &&
-    Array.isArray(page.articles) && page.articles.every(isHit) &&
-    (page.nextCursor === null || (typeof page.nextCursor === "string" && Boolean(page.nextCursor)));
+    Array.isArray(page.articles) && page.articles.length <= PAGE_SIZE && page.articles.every(isHit) &&
+    typeof page.total === "number" && Number.isSafeInteger(page.total) && page.total >= page.articles.length;
 }
 
 async function request(url: string, signal: AbortSignal, body?: SearchBody): Promise<unknown> {
@@ -40,7 +39,7 @@ async function request(url: string, signal: AbortSignal, body?: SearchBody): Pro
   return data;
 }
 
-export function createBackendArticleService({ backendRoot: root, paginated }: BackendEndpoints): IArticleService {
+export function createBackendArticleService({ backendRoot: root }: BackendEndpoints): IArticleService {
   async function loadContent(id: string, searchId: string, signal: AbortSignal): Promise<string> {
     const params: URLSearchParams = new URLSearchParams({ searchId });
     const data: unknown = await request(`${root}/articles/${encodeURIComponent(id)}?${params}`, signal);
@@ -51,7 +50,7 @@ export function createBackendArticleService({ backendRoot: root, paginated }: Ba
     return data.content;
   }
 
-  async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<ArticlePreview[]> {
+  async function searchArticles(query: string, options: SearchOptions, signal: AbortSignal, page: number = FIRST_PAGE): Promise<ArticlePage> {
     const { category, tags, sort, from, to }: SearchOptions = options;
     const filters: Partial<SearchOptions> = { tags, sort };
     if (category) filters.category = category;
@@ -60,28 +59,15 @@ export function createBackendArticleService({ backendRoot: root, paginated }: Ba
       filters.to = to;
     }
 
-    let body: SearchBody = { query, options: filters, pageSize: paginated ? PAGE_SIZE : undefined };
-    const results: ArticlePreview[] = [];
-    const cursors: Set<string> = new Set();
-    let searchId: string | undefined;
-    // The results pane displays the entire ordered list, including matches beyond the first page.
-    while (true) {
-      const page: unknown = await request(root + "/search", signal, body);
-      if (!isPage(page) || (searchId && page.searchId !== searchId)) throw new Error("Invalid search response.");
-      const origin: string = page.searchId;
-      searchId = origin;
-      for (const hit of page.articles) {
-        const id: string = hit.id;
-        results.push({
-          ...hit,
-          loadContent: (detailSignal: AbortSignal): Promise<string> => loadContent(id, origin, detailSignal),
-        });
-      }
-      if (page.nextCursor === null) return results;
-      if (cursors.has(page.nextCursor)) throw new Error("Repeated search cursor.");
-      cursors.add(page.nextCursor);
-      body = { cursor: page.nextCursor };
-    }
+    const data: unknown = await request(root + "/search", signal, { query, options: filters, page, pageSize: PAGE_SIZE });
+    if (!isPage(data)) throw new Error("Invalid search response.");
+    return {
+      total: data.total,
+      articles: data.articles.map((hit: Hit): ArticlePreview => ({
+        ...hit,
+        loadContent: (detailSignal: AbortSignal): Promise<string> => loadContent(hit.id, data.searchId, detailSignal),
+      })),
+    };
   }
 
   async function suggestArticles(query: string, signal: AbortSignal): Promise<string[]> {

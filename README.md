@@ -27,11 +27,19 @@ Open the **Local** URL printed by Vite. Press **Ctrl+C** in the terminal to stop
 - Type `delivery` and pause to see debounced suggestions. Select one, or press Search to submit your own query.
 - Use the icon beside Search options to collapse or expand the filters. Filter by category and choose an inclusive date range from the Last updated calendar. Sort by relevance, newest first, or most viewed.
 - Under Tags, choose a suggestion or type a tag and press Enter. Results must match every selected tag.
-- Open an article title to read the full article in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
+- Open an article title to read its stored content in the right pane. Drag the divider to resize it. On narrow screens the article appears below the results. The last five distinct searches are saved in your browser.
 - Results appear after submitting a search term or applying a category, tag or complete date range. Clearing the last criterion returns to the initial prompt. Sorting alone does not start a search.
 - Add `?mockError=1` to the local URL to make the first search request fail. Select **Try again** to recover.
 
-Local mode loads 102 entries across 11 categories from `GET /api/articles.json`. Each entry keeps the ID, title, and category from `Support-Library-Full.json`. The summary forms the first paragraph of `content` for the search preview. The detail pane also displays the full article and preserves line breaks in instructions. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
+Local mode and the Vercel demo API share 9,832 entries across 54 categories. These include 102 support articles, 3,033 educational entries, 4,686 entries tagged **Pet care library**, 754 buying guides and 1,257 product FAQs. Some entries show outlines or topic previews. Shopping dates reflect the snapshot date. Views and relevance scores are simulated. The data is for demonstration and has not been clinically reviewed.
+
+The demo omits publisher identifiers and original links. Search uses additional keywords from the original text for 9,730 entries marked `hasFullTextIndex`. Try **Beagle horseback** or **orthopedic beds washable**. Matches outside the visible preview show **Matched in full article**.
+
+The first local text search or suggestion that includes indexed articles loads `public/api/article-terms.json` (about 8.2 MB with gzip). Each article ID maps to its sorted, unique words. Matching ignores case and requires every search term, in any order. The index keeps no word positions, so it cannot provide exact phrase matches or source excerpts. Refresh the corresponding word list when changing an indexed article. Filter-only searches skip the index. The Vercel demo reads the same file on the server. Swagger, Oracle and PostgreSQL use their own datasets.
+
+Local mode reuses the loaded article library for the life of the page. Reload the page after editing the JSON. Searches show up to 20 results per page with controls above and below the list. Local and Swagger modes page in the browser. Backend, Oracle and PostgreSQL modes request just the selected page from Vercel using one-based `page` and `pageSize`. The count includes all matching articles.
+
+The summary forms the first paragraph of `content` for the search preview. The detail pane displays the stored support article or education summary and preserves line breaks in instructions. The topic tags, dates, view counts, and relevance scores are mock data for filtering and sorting. Edit `public/api/articles.json` to change the mock data. The browser handles search, ranking, filters, and simulated latency.
 
 By default, the category and tag choices come from `GET /api/list-of-values.json`. Edit `public/api/list-of-values.json` to change the choices.
 
@@ -96,7 +104,7 @@ You can also append `?apiMode=` and a mode name to the app URL. The app reads th
 | Mode | Local demo link (`npm run dev:api`) | Search behavior |
 | --- | --- | --- |
 | Local JSON | [`?apiMode=local`](http://127.0.0.1:4381/?apiMode=local) | The browser searches the bundled article library. |
-| Vercel demo API | [`?apiMode=backend`](http://127.0.0.1:4381/?apiMode=backend) | The server ranks and filters the same library. The app follows result cursors and requests full text when you open an article. |
+| Vercel demo API | [`?apiMode=backend`](http://127.0.0.1:4381/?apiMode=backend) | The server ranks and filters the same library. The app requests numbered pages and loads full text when you open an article. |
 | Oracle 26ai | [`?apiMode=oracle`](http://127.0.0.1:4381/?apiMode=oracle) | Search the published demo library using Oracle Text and vector similarity. See [Oracle setup](#oracle-26ai-search). |
 | PostgreSQL (Neon) | [`?apiMode=postgres`](http://127.0.0.1:4381/?apiMode=postgres) | Combine PostgreSQL full-text matching with pgvector similarity. See [PostgreSQL setup](#postgresql-search). |
 | Swagger Studio | [`?apiMode=remote-mock`](http://127.0.0.1:4381/?apiMode=remote-mock) | The browser searches the articles returned by Swagger, which can differ from local data. Requires `VITE_API_BASE_URL`. |
@@ -114,12 +122,12 @@ VITE_API_BASE_URL=https://virtserver.swaggerhub.com/self-877-201/knowledge-searc
 | --- | --- | --- | --- |
 | Page settings | `/api/pages/{pageId}.json` | `/pages/{pageId}` | `/api/v1/pages/{pageId}` |
 | Categories and tags | `/api/list-of-values.json` | `/list-of-values` | `/api/v1/list-of-values` |
-| Search and suggestions | `/api/articles.json` | `/api/articles.json` | `POST /api/v1/search`, `GET /api/v1/suggestions` |
+| Search and suggestions | `/api/articles.json` and `/api/article-terms.json` | `/api/articles.json` | `POST /api/v1/search`, `GET /api/v1/suggestions` |
 | Full article | Included in JSON | Included in JSON | `GET /api/v1/articles/{id}?searchId=…` |
 
 ## Backend article repositories
 
-The Oracle and PostgreSQL routes each inject an [IArticleRepository](server/repositories/interfaces/articleRepository.ts) into the same [search gateway](server/searchGateway.ts). The gateway validates requests and applies the requested sort. Each repository returns typed search hits, suggestions, article details and filter values. It returns `null` for a missing article.
+The Oracle and PostgreSQL routes each inject an [IArticleRepository](server/repositories/interfaces/articleRepository.ts) into the same [search gateway](server/searchGateway.ts). The gateway validates requests and passes the sort and page boundaries to the repository. PostgreSQL orders and limits matches in SQL. The Oracle repository sorts and pages the complete ORDS response on the Vercel server. Each repository returns typed search hits, suggestions, article details and filter values. It returns `null` for a missing article.
 
 The [repository factory](server/repositories/repositoryFactory.ts) accepts `"oracle"`, `"postgres"` or `"mock"`. Tests can replace individual methods without configuring a database. For example, this gateway returns a fixed list of suggestions and empty results for other queries.
 
@@ -181,13 +189,13 @@ The Oracle routes are read-only and stateless. The search ID is a correlation ID
 
 Open `/api-docs/index.html` on the Vite server to view Swagger UI or [download the OpenAPI JSON](public/api-docs/Knowledge-Search-OpenAPI.json). Swagger UI loads from a CDN.
 
-**Local demo** documents the three JSON files used in local mode. Backend mode uses the demo implementation of the proposed `/api/v1` read and search operations.
+**Local demo** documents the four JSON files used in local mode. Backend mode uses the demo implementation of the proposed `/api/v1` read and search operations.
 
 | UI operation | Local demo | Proposed production API |
 | --- | --- | --- |
 | Page configuration | `GET /api/pages/{pageId}.json` | `GET /pages/{pageId}` |
 | Category and tag choices | `GET /api/list-of-values.json` | `GET /list-of-values` |
-| Search | Filter and rank `GET /api/articles.json` in the browser | `POST /search` returns a page of previews and scores |
+| Search | Rank the article library and full-text index in the browser | `POST /search` returns a page of previews and scores |
 | Suggestions | Rank titles from the same article file | `GET /suggestions` returns up to five titles |
 | Article details | Read the selected article’s content from memory | `GET /articles/{articleId}` returns the full article |
 
@@ -234,7 +242,7 @@ Run `npm.cmd test` on Windows or `npm test` on macOS for a single test run. Use 
 
 ## Browser tests with Playwright
 
-The 15 tests in [e2e](e2e) cover the initial prompt, ranking, multi-term search, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
+The browser tests in [e2e](e2e) cover the initial prompt, ranking, full-article and multi-term searches, keyboard suggestions, empty results, history, filters, sorting, the article splitter, focus, phone layout, page configuration and retry. The [page object](e2e/pages/knowledgeSearchPage.ts) shares locators and actions across tests.
 
 After installing project dependencies, install Chromium once per machine and again when Playwright updates its browser version. Use the following commands from the project root.
 
@@ -290,4 +298,4 @@ ESLint requires explicit types on variables, function parameters, and return val
 - **Article organization** — Support rich text article content, hierarchical categories, multiple categories per article, and configurable custom fields.
 - **Search and navigation** — Let users select multiple categories in a search and open an article directly by ID or deep link.
 - **Test Automation Expansion** — Add many more unit and automation tests. Add PSR, accessibility, and memory leak tests. Make sure all tests run continously in CI/CD.
-- **Production readiness** — server-side search, sorting, and pagination, along with authentication, role-based access, and monitoring.
+- **Production readiness** — database-level pagination for Oracle, authentication, role-based access, and monitoring.

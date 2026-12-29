@@ -4,6 +4,10 @@ import { existsSync, mkdtempSync, rmdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, expect, it, vi } from "vite-plus/test";
 import handler from "../api/knowledge";
+import library from "../public/api/articles.json" with { type: "json" };
+import terms from "../public/api/article-terms.json" with { type: "json" };
+import { matchingArticles, type ArticleTerms } from "../src/services/articleRanking";
+import type { Article } from "../src/services/interfaces/articleService";
 import { minute } from "./demoStore";
 import { schema } from "./http";
 
@@ -56,6 +60,68 @@ class Client {
   }
 }
 
+it("limits result tags and keeps external URLs out of search and detail responses", async (): Promise<void> => {
+  const client: Client = new Client();
+  const browse: SearchPage = await client.submit({ query: "" });
+  const maxAvailableTags: number = 100;
+  expect(browse.availableTags).toHaveLength(maxAvailableTags);
+  expect(browse.availableTags).toEqual([...browse.availableTags].sort());
+
+  const page: SearchPage = await client.submit({ query: "Beagle", options: { category: "Dog breeds" } });
+  const beagle: SearchPage["articles"][number] | undefined = page.articles.find(
+    ({ title }: SearchPage["articles"][number]): boolean => title === "Beagle breed guide",
+  );
+  expect(beagle).toMatchObject({ hasFullTextIndex: true });
+  expect(beagle).not.toHaveProperty("sourceUrl");
+  const detail: Response = await client.send("articles/" + beagle!.id + "?searchId=" + page.searchId);
+  expect(detail.status).toBe(200);
+  expect(await detail.json()).not.toHaveProperty("sourceUrl");
+});
+
+it("checks every indexed article and can match words beyond its stored guide", (): void => {
+  const index: ArticleTerms = terms;
+  const indexed: Article[] = library.filter((article: Article): boolean => Boolean(article.hasFullTextIndex));
+  expect(Object.keys(index).sort()).toEqual(indexed.map(({ id }: Article): string => id).sort());
+
+  const missing: string[] = [];
+  for (const article of indexed) {
+    const stored: string = [article.title, article.category, ...article.tags, article.content].join(" ").toLowerCase();
+    const word: string | undefined = index[article.id].split(" ").find((term: string): boolean => !stored.includes(term));
+    if (!word || !matchingArticles([article], word, index)[0]?.matchedInSource) missing.push(article.id);
+  }
+  expect(missing).toEqual([]);
+});
+
+it("finds a term from Beagle history that is absent from the stored guide", async (): Promise<void> => {
+  const client: Client = new Client();
+  const query: string = "Beagle horseback";
+  const page: SearchPage = await client.submit({ query, options: { category: "Dog breeds" } });
+  const hit: SearchPage["articles"][number] = page.articles[0];
+  expect(hit).toMatchObject({ title: "Beagle breed guide", matchedInSource: true });
+  const detail: Response = await client.send("articles/" + hit.id);
+  expect(detail.status).toBe(200);
+  expect((await detail.text()).toLowerCase()).not.toContain("horseback");
+  const params: URLSearchParams = new URLSearchParams({ query });
+  expect(await (await client.send("suggestions?" + params)).json()).toContain(hit.title);
+});
+
+it("filters full-text matches by the pet care tag", async (): Promise<void> => {
+  const client: Client = new Client();
+  const page: SearchPage = await client.submit({ query: "Beagle begueule", options: { tags: ["Pet care library"] } });
+  expect(page.articles).toMatchObject([{
+    title: "Beagle breed profile", hasFullTextIndex: true, matchedInSource: true,
+  }]);
+});
+
+it("searches indexed shopping answers within the FAQ category", async (): Promise<void> => {
+  const client: Client = new Client();
+  const page: SearchPage = await client.submit({ query: "orthopedic beds washable", options: { category: "Product FAQs" } });
+  expect(page.articles).toContainEqual(expect.objectContaining({
+    title: "What is the best way to clean orthopedic dog beds?",
+    matchedInSource: true,
+  }));
+});
+
 it("serves the configured page and limits suggestions", async (): Promise<void> => {
   const client: Client = new Client();
   expect(await (await client.send("pages/knowledge-search")).json()).toMatchObject({ id: "knowledge-search" });
@@ -87,7 +153,7 @@ it("validates request bodies and applies optional inclusive bounds, filters and 
   expect((await client.send("search", "POST", { query: "" })).status).toBe(400);
   for (const input of [
     { query: "", options: { tags: ["Refunds", " refunds"] } },
-    { query: "a", pageSize: 51 }, { query: "", cursor: "abc" }, { query: "", tenantId: "foreign" },
+    { query: "a", page: 0 }, { query: "a", page: 1.5 }, { query: "a", pageSize: 51 }, { query: "", cursor: "abc" }, { query: "", tenantId: "foreign" },
   ]) {
     expect((await client.send("search", "POST", input, headers)).status).toBe(422);
   }
@@ -105,11 +171,17 @@ it("replays a search once, scopes cursors to the session and expires the snapsho
   const client: Client = new Client();
   const key: string = crypto.randomUUID();
   const first: SearchPage = await client.submit({ query: "refund", pageSize: 1 }, key);
-  expect(first.total).toBe(5);
+  expect(first.total).toBeGreaterThan(first.articles.length);
   expect(await client.submit({ pageSize: 1, query: "refund" }, key)).toEqual(first);
   expect((await client.send("search", "POST", { query: "other" }, { "Idempotency-Key": key })).status).toBe(409);
   const next: object = { cursor: first.nextCursor };
   const second: SearchPage = await client.submit(next);
+  const direct: SearchPage = await client.submit({ query: "refund", page: 2, pageSize: 1 });
+  expect(direct.articles).toEqual(second.articles);
+  expect(direct.total).toBe(first.total);
+  const context: string = "?searchId=" + direct.searchId;
+  expect((await client.send("articles/" + first.articles[0].id + context)).status).toBe(404);
+  expect((await client.send("articles/" + direct.articles[0].id + context)).status).toBe(200);
   expect(second.searchId).toBe(first.searchId);
   expect(second.articles[0].id).not.toBe(first.articles[0].id);
   expect(second.availableTags).toEqual(first.availableTags);
@@ -147,7 +219,7 @@ it("checks revision validators, preserves published content and retires only wit
   expect((await client.send(path, "DELETE", undefined, { "If-Match": updated.headers.get("etag")! })).status).toBe(204);
   expect((await client.send(path)).status).toBe(404);
   expect((await new Client().send(path)).status).toBe(200);
-  expect((await client.submit({ query: "refund" })).total).toBe(4);
+  expect((await client.submit({ query: "refund" })).total).toBe(first.total - 1);
   expect((await client.send("search", "POST", { cursor: first.nextCursor }, { "Idempotency-Key": crypto.randomUUID() })).status).toBe(410);
 });
 
