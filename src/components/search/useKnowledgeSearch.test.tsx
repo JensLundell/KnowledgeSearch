@@ -25,7 +25,7 @@ it("excludes hidden filters from requests and restores their values when shown a
   act((): void => hook.result.current.setOptions(options));
   hook.rerender({ searchOptions: { category: false } });
   expect(services.articleService.searchArticles).toHaveBeenLastCalledWith(
-    "", { ...options, category: "" }, expect.any(AbortSignal),
+    "", { ...options, category: "" }, expect.any(AbortSignal), 1,
   );
 
   hook.rerender({ showSearchOptions: false });
@@ -34,5 +34,5 @@ it("excludes hidden filters from requests and restores their values when shown a
 
   hook.rerender({});
   await waitFor((): void => { expect(hook.result.current.articles).toEqual([]); });
-  expect(services.articleService.searchArticles).toHaveBeenLastCalledWith("", options, expect.any(AbortSignal));
+  expect(services.articleService.searchArticles).toHaveBeenLastCalledWith("", options, expect.any(AbortSignal), 1);
 });

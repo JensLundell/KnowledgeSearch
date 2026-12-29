@@ -1,19 +1,20 @@
 /* Ranks published articles, returns previews and holds a stable result order across cursor pages and retries. */
 
 import { isDeepStrictEqual } from "node:util";
+import articleTerms from "../public/api/article-terms.json" with { type: "json" };
 import type { Article, SearchOptions } from "../src/services/interfaces/articleService";
-import { defaultOptions } from "../src/services/interfaces/articleService.js";
+import { FIRST_PAGE, defaultOptions } from "../src/services/interfaces/articleService.js";
 import { filterArticles, matchingArticles, sortResults } from "../src/services/articleRanking.js";
 import { publishedArticles, publishedVersion } from "./articles.js";
 import { snapshotLifetime, type DemoStore } from "./demoStore.js";
 import { checkDates, idempotencyKey, Problem, queryFields, requireId, schema } from "./http.js";
 
-type NewSearch = { query: string; options?: Partial<SearchOptions>; pageSize?: number; interactionId?: string };
+type NewSearch = { query: string; options?: Partial<SearchOptions>; page?: number; pageSize?: number; interactionId?: string };
 type SearchBody = NewSearch | { cursor: string };
 type Position = { searchId: string; offset: number };
 type PageReceipt = Position & { body: SearchBody; nextCursor: string | null };
 type Hit = Omit<Article, "content"> & { preview: string; version: number };
-type Score = { id: string; score: number };
+type Score = { id: string; score: number; matchedInSource?: boolean };
 export type SearchRecord = {
   id: string;
   submitted: number;
@@ -21,19 +22,21 @@ export type SearchRecord = {
   hasText: boolean;
   interactionId?: string;
   hits: Score[];
-  returned: number;
+  firstOffset: number;
+  endOffset: number;
   pageSize: number;
 };
 const validateSearch: (value: unknown) => SearchBody = schema("SearchRequest");
 const defaultPageSize: number = 10;
 const maxPreview: number = 360;
 const maxSuggestions: number = 5;
+const maxAvailableTags: number = 100;
 const minSuggestionLength: number = 2;
 const maxSuggestionLength: number = 100;
 
 function rank(articles: Article[], query: string, options: SearchOptions): Article[] {
   const compare: (a: Article, b: Article) => number = sortResults[options.sort];
-  return filterArticles(matchingArticles(articles, query), options)
+  return matchingArticles(filterArticles(articles, options), query, articleTerms)
     .sort((a: Article, b: Article): number => compare(a, b) || a.id.localeCompare(b.id));
 }
 
@@ -75,14 +78,18 @@ function startSearch(store: DemoStore, body: NewSearch, library: Article[]): Pos
   const tags: string[] = options.tags.map((tag: string): string => tag.trim().toLowerCase());
   if (tags.includes("") || new Set(tags).size !== tags.length) throw new Problem(422, "Provide distinct nonblank tags.");
   const searchId: string = "srch_" + crypto.randomUUID();
+  const pageSize: number = body.pageSize ?? defaultPageSize;
+  const firstOffset: number = ((body.page ?? FIRST_PAGE) - FIRST_PAGE) * pageSize;
   const record: SearchRecord = {
     id: searchId, submitted: store.now, lastPage: store.now, hasText: Boolean(body.query.trim()), interactionId: body.interactionId,
-    pageSize: body.pageSize ?? defaultPageSize, returned: 0,
-    hits: rank(library, body.query, options).map((article: Article): Score => ({ id: article.id, score: article.relevanceScore })),
+    pageSize, firstOffset, endOffset: 0,
+    hits: rank(library, body.query, options).map(
+      ({ id, relevanceScore, matchedInSource }: Article): Score => ({ id, score: relevanceScore, matchedInSource }),
+    ),
   };
   store.put("search", searchId, record);
   store.put("terms", searchId, body.query, snapshotLifetime);
-  return { searchId, offset: 0 };
+  return { searchId, offset: firstOffset };
 }
 
 function resume(store: DemoStore, cursor: string): Position {
@@ -109,15 +116,16 @@ export function search(store: DemoStore, request: Request, data: unknown): Respo
 
   const total: number = record.hits.length;
   const end: number = Math.min(total, offset + record.pageSize);
-  const articles: Hit[] = record.hits.slice(offset, end).map(({ id, score }: Score): Hit => {
+  const articles: Hit[] = record.hits.slice(offset, end).map(({ id, score, matchedInSource }: Score): Hit => {
     const { content, ...article }: Article = index.get(id)!;
-    return { ...article, version: publishedVersion, relevanceScore: score, preview: preview(content, query) };
+    return { ...article, version: publishedVersion, relevanceScore: score, matchedInSource, preview: preview(content, query) };
   });
-  const availableTags: string[] = [...new Set(record.hits.flatMap((hit: Score): string[] => index.get(hit.id)!.tags))].sort();
+  const availableTags: string[] = [...new Set(record.hits.flatMap((hit: Score): string[] => index.get(hit.id)!.tags))]
+    .sort().slice(0, maxAvailableTags);
   const nextCursor: string | null = retry ? retry.nextCursor : end < total ? "cursor_" + crypto.randomUUID() : null;
   if (!retry) {
     if (nextCursor) store.put("cursor", nextCursor, { searchId, offset: end });
-    record.returned = Math.max(end, record.returned);
+    record.endOffset = Math.max(end, record.endOffset);
     record.lastPage = store.now;
     store.put("search", searchId, record);
     store.put("searchKey", key, { body, searchId, offset, nextCursor }, record.submitted + snapshotLifetime - store.now);

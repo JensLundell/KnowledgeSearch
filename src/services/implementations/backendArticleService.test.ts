@@ -1,7 +1,7 @@
 /* Verifies the browser's backend wire format, pagination, deferred article reads and cancellation. */
 
 import { expect, it, vi } from "vite-plus/test";
-import { defaultOptions, type ArticlePreview, type ArticleResult, type IArticleService, type SearchOptions, SortOrder } from "../interfaces/articleService";
+import { defaultOptions, type ArticlePage, type ArticlePreview, type ArticleResult, type IArticleService, type SearchOptions, SortOrder } from "../interfaces/articleService";
 import { createServices } from "../serviceFactory";
 
 const hit: Omit<ArticlePreview, "loadContent"> = {
@@ -14,16 +14,18 @@ function backend(): IArticleService {
   return createServices().articleService;
 }
 
-it("preserves server order, posts only the cursor for subsequent pages and loads a selected article", async (): Promise<void> => {
+it("requests only the selected page and loads a selected article", async (): Promise<void> => {
   const service: IArticleService = backend();
   const signal: AbortSignal = new AbortController().signal;
   vi.stubGlobal("fetch", vi.fn()
-    .mockResolvedValueOnce(Response.json({ searchId: "s1", articles: [hit], nextCursor: "next" }))
-    .mockResolvedValueOnce(Response.json({ searchId: "s1", articles: [{ ...hit, id: "KB-2" }], nextCursor: null }))
+    .mockResolvedValueOnce(Response.json({ searchId: "s1", total: 21, articles: [hit], nextCursor: "next" }))
+    .mockResolvedValueOnce(Response.json({ searchId: "s1", total: 21, articles: [{ ...hit, id: "KB-2" }], nextCursor: null }))
     .mockResolvedValueOnce(Response.json({ id: "KB-2", content: "Full instructions" })));
 
-  const results: ArticleResult[] = await service.searchArticles("refund", { ...defaultOptions, from: "2026-01-01" }, signal);
-  expect(results.map((row: ArticleResult): string => row.id)).toEqual(["KB-1", "KB-2"]);
+  const first: ArticlePage = await service.searchArticles("refund", { ...defaultOptions, from: "2026-01-01" }, signal);
+  expect(first).toMatchObject({ total: 21, articles: [{ id: "KB-1" }] });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const second: ArticlePage = await service.searchArticles("refund", defaultOptions, signal, 2);
   expect(fetch).toHaveBeenCalledTimes(2);
   const keys: Set<string> = new Set();
   const bodies: unknown[] = [];
@@ -39,9 +41,10 @@ it("preserves server order, posts only the cursor for subsequent pages and loads
   }
   expect(keys.size).toBe(2);
   expect(bodies).toEqual([
-    { query: "refund", options: { tags: [], sort: "relevance" }, pageSize: 50 }, { cursor: "next" },
+    { query: "refund", options: { tags: [], sort: "relevance" }, page: 1, pageSize: 20 },
+    { query: "refund", options: { tags: [], sort: "relevance" }, page: 2, pageSize: 20 },
   ]);
-  const selected: ArticleResult = results[1];
+  const selected: ArticleResult = second.articles[0];
   if (!("loadContent" in selected)) throw new Error("Expected a preview");
   await expect(selected.loadContent(signal)).resolves.toBe("Full instructions");
   expect(fetch).toHaveBeenLastCalledWith("/api/v1/articles/KB-2?searchId=s1", expect.objectContaining({ signal }));
@@ -52,7 +55,7 @@ it("sends complete filters and encodes suggestion queries", async (): Promise<vo
   const signal: AbortSignal = new AbortController().signal;
   vi.stubGlobal("fetch", vi.fn()
     .mockResolvedValueOnce(Response.json(["Orders"]))
-    .mockResolvedValueOnce(Response.json({ searchId: "s2", articles: [], nextCursor: null })));
+    .mockResolvedValueOnce(Response.json({ searchId: "s2", total: 0, articles: [], nextCursor: null })));
   await expect(service.suggestArticles("A & B", signal)).resolves.toEqual(["Orders"]);
   expect(fetch).toHaveBeenCalledWith("/api/v1/suggestions?query=A+%26+B", expect.objectContaining({ signal }));
   const options: SearchOptions = {
@@ -62,17 +65,17 @@ it("sends complete filters and encodes suggestion queries", async (): Promise<vo
   expect(JSON.parse(String(vi.mocked(fetch).mock.calls[1][1]?.body))).toMatchObject({ query: "", options });
 });
 
-it("stops on cancellation, invalid results and repeated cursors", async (): Promise<void> => {
+it("stops on cancellation, invalid results and oversized pages", async (): Promise<void> => {
   const service: IArticleService = backend();
   const controller: AbortController = new AbortController();
   vi.stubGlobal("fetch", vi.fn()
-    .mockResolvedValueOnce(Response.json({ searchId: "s1", articles: [{}], nextCursor: null }))
-    .mockImplementation(async (): Promise<Response> => Response.json({ searchId: "s1", articles: [hit], nextCursor: "again" })));
-  const search: () => Promise<ArticleResult[]> = (): Promise<ArticleResult[]> =>
+    .mockResolvedValueOnce(Response.json({ searchId: "s1", total: 21, articles: [{}], nextCursor: null }))
+    .mockImplementation(async (): Promise<Response> => Response.json({ searchId: "s1", total: 21, articles: Array(21).fill(hit), nextCursor: null })));
+  const search: () => Promise<ArticlePage> = (): Promise<ArticlePage> =>
     service.searchArticles("refund", defaultOptions, controller.signal);
   await expect(search()).rejects.toThrow("Invalid search");
-  await expect(search()).rejects.toThrow("Repeated search cursor");
+  await expect(search()).rejects.toThrow("Invalid search");
   controller.abort();
   await expect(search()).rejects.toMatchObject({ name: "AbortError" });
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

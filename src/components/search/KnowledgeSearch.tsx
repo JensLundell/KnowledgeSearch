@@ -109,6 +109,9 @@ export function KnowledgeSearch({
           {vm.hasCriteria ? (
             <ArticleResults
               articles={vm.articles}
+              page={vm.page}
+              total={vm.total}
+              onPageChange={vm.changePage}
               query={vm.query}
               error={vm.error}
               selectedArticleId={article?.id}

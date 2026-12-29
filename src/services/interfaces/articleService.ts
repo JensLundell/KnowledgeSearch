@@ -4,6 +4,8 @@ export type Article = {
   id: string;
   title: string;
   content: string;
+  hasFullTextIndex?: boolean;
+  matchedInSource?: boolean;
   category: string;
   tags: string[];
   relevanceScore: number;
@@ -41,7 +43,11 @@ export const defaultOptions: SearchOptions = {
   sort: SortOrder.Relevance,
 };
 
+export const PAGE_SIZE: number = 20;
+export const FIRST_PAGE: number = 1;
+export type ArticlePage<T = ArticleResult> = { articles: T[]; total: number };
+
 export interface IArticleService {
-  searchArticles(query: string, options: SearchOptions, signal: AbortSignal): Promise<ArticleResult[]>;
+  searchArticles(query: string, options: SearchOptions, signal: AbortSignal, page?: number): Promise<ArticlePage>;
   suggestArticles(query: string, signal: AbortSignal): Promise<string[]>;
 }

@@ -1,6 +1,6 @@
 /* Opens and resizes articles and checks focus restoration and phone layout. */
 
-import { expect } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 import { Given, Then, When, type Browser, type SearchFixtures } from "../fixtures";
 
 Given("I am using a phone with a {int} by {int} pixel screen", async (
@@ -75,4 +75,14 @@ Then("the divider should be hidden", async ({ search }: SearchFixtures): Promise
 Then("the page should fit without horizontal scrolling", async ({ page }: Browser): Promise<void> => {
   const fits: boolean = await page.evaluate((): boolean => document.documentElement.scrollWidth <= window.innerWidth);
   expect(fits).toBe(true);
+});
+
+Then("{string} should be marked as a full article match", async ({ search }: SearchFixtures, title: string): Promise<void> => {
+  const row: Locator = search.results.getByRole("listitem").filter({ hasText: title });
+  await expect(row).toContainText("Matched in full article");
+});
+
+Then("the article should have no external links", async ({ search }: SearchFixtures): Promise<void> => {
+  await expect(search.article.getByRole("heading")).toBeVisible();
+  await expect(search.article.getByRole("link")).toHaveCount(0);
 });

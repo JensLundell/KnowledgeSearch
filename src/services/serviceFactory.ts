@@ -12,7 +12,7 @@ export function createServices(overrides: Partial<IServices> = {}): IServices {
   return {
     articleService: overrides.articleService ?? ("backendRoot" in endpoints
       ? createBackendArticleService(endpoints)
-      : createArticleService(endpoints.articles)),
+      : createArticleService(endpoints)),
     listOfValuesService: overrides.listOfValuesService ?? createListOfValuesService(endpoints),
     pageConfigurationService: overrides.pageConfigurationService ?? createPageConfigurationService(endpoints),
   };

@@ -74,12 +74,12 @@ export function articleRequest(
     if (searchId !== null) {
       const search: SearchRecord | undefined = store.get<SearchRecord>("search", requireId(searchId));
       if (!search || store.now - search.lastPage > mappingLifetime || search.interactionId !== (interaction ?? undefined) ||
-          !search.hits.slice(0, search.returned).some((hit: { id: string }): boolean => hit.id === id)) {
+          !search.hits.slice(search.firstOffset, search.endOffset).some((hit: { id: string }): boolean => hit.id === id)) {
         throw new Problem(404, "Article unavailable for this search.");
       }
       store.put("delivery", searchId + ":" + id, published.version, mappingLifetime);
     }
-    return Response.json({ ...published, viewCount: source.viewCount });
+    return Response.json({ ...published, viewCount: source.viewCount, hasFullTextIndex: source.hasFullTextIndex });
   }
   const latest: Revision | undefined = store.get<Revision>("draft", id) ?? published;
   if (!latest) throw new Problem(404, "Article unavailable.");

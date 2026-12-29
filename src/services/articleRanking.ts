@@ -2,34 +2,46 @@
 
 import type { Article, SearchOptions, SortOrder } from "./interfaces/articleService";
 
-const SEARCH_TERM_WEIGHT: { title: number; keywords: number; body: number; noMatch: number } = {
+const SEARCH_TERM_WEIGHT: { title: number; keywords: number; body: number } = {
   title: 3,
   keywords: 2,
   body: 1,
-  noMatch: 0,
 };
 
 const MAX_RELEVANCE_SCORE: number = 100;
 const QUERY_RELEVANCE_SHARE: number = 0.75;
 const BASE_RELEVANCE_SHARE: number = 1 - QUERY_RELEVANCE_SHARE;
 
-export function matchingArticles(articles: Article[], query: string): Article[] {
-  const terms: string[] = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+// Each value contains the unique words in an indexed article, sorted without positions or counts.
+export type ArticleTerms = Readonly<Record<string, string>>;
+
+function normalize(text: string): string {
+  return text.normalize("NFKC").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2010\u2011]/g, "-");
+}
+
+export function matchingArticles(articles: Article[], query: string, index?: ArticleTerms): Article[] {
+  const terms: string[] = normalize(query).trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return articles;
 
   return articles.flatMap((article: Article): Article[] => {
-    const title: string = article.title.toLowerCase();
-    const keywords: string = [article.category, ...article.tags].join(" ").toLowerCase();
-    const body: string = article.content.toLowerCase();
-    const weights: number[] = terms.map((term: string): number => {
-      if (title.includes(term)) return SEARCH_TERM_WEIGHT.title;
-      if (keywords.includes(term)) return SEARCH_TERM_WEIGHT.keywords;
-      if (body.includes(term)) return SEARCH_TERM_WEIGHT.body;
-      return SEARCH_TERM_WEIGHT.noMatch;
-    });
-    if (weights.includes(SEARCH_TERM_WEIGHT.noMatch)) return [];
+    const title: string = normalize(article.title);
+    const keywords: string = normalize([article.category, ...article.tags].join(" "));
+    const body: string = normalize(article.content);
+    const source: string | undefined = article.hasFullTextIndex ? index?.[article.id] : undefined;
+    let matchedInSource: boolean = false;
+    let totalMatchWeight: number = 0;
+    for (const term of terms) {
+      if (title.includes(term)) totalMatchWeight += SEARCH_TERM_WEIGHT.title;
+      else if (keywords.includes(term)) totalMatchWeight += SEARCH_TERM_WEIGHT.keywords;
+      else if (body.includes(term)) totalMatchWeight += SEARCH_TERM_WEIGHT.body;
+      else if (source?.includes(term)) {
+        matchedInSource = true;
+        totalMatchWeight += SEARCH_TERM_WEIGHT.body;
+      } else {
+        return [];
+      }
+    }
 
-    const totalMatchWeight: number = weights.reduce((total: number, weight: number): number => total + weight, 0);
     const matchStrength: number = totalMatchWeight / (terms.length * SEARCH_TERM_WEIGHT.title);
     const relevanceScore: number = Math.round(
       MAX_RELEVANCE_SCORE * (
@@ -37,7 +49,7 @@ export function matchingArticles(articles: Article[], query: string): Article[] 
         (article.relevanceScore / MAX_RELEVANCE_SCORE) * BASE_RELEVANCE_SHARE
       ),
     );
-    return [{ ...article, relevanceScore }];
+    return [{ ...article, relevanceScore, matchedInSource: matchedInSource || undefined }];
   });
 }
 

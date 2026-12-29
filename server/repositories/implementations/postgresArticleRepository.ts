@@ -1,9 +1,10 @@
 /* Query Neon for article data and rank each article by its best full-text and vector match. */
 
+import { SortOrder } from "../../../src/services/interfaces/articleService.js";
 import { createPostgresClient, type PostgresClient } from "../../postgresClient.js";
 import { articleDetail, searchHits, searchValues, suggestions } from "../articleResponses.js";
 import type {
-  ArticleDetail, IArticleRepository, SearchFilters, SearchFilterValues, SearchHit,
+  ArticleDetail, IArticleRepository, SearchFilters, SearchFilterValues, SearchPage,
 } from "../interfaces/articleRepository.js";
 
 type Row = Record<string, unknown>;
@@ -38,7 +39,7 @@ export function createPostgresArticleRepository(): IArticleRepository {
     return suggestions(matches.map((row: Row): unknown => row.title));
   }
 
-  async function searchArticles(query: string, options: SearchFilters, signal: AbortSignal): Promise<SearchHit[]> {
+  async function searchArticles(query: string, options: SearchFilters, signal: AbortSignal): Promise<SearchPage> {
     const { sql, cancellation }: PostgresClient = createPostgresClient(signal);
     let vector: string | null = null;
     if (query) {
@@ -47,7 +48,7 @@ export function createPostgresArticleRepository(): IArticleRepository {
       vector = JSON.stringify(await embed(query));
       cancellation.throwIfAborted();
     }
-    // Scan the small demo corpus exactly. Blank queries keep the original editorial scores.
+    // Count distinct matching articles before limiting, even when the requested page is empty.
     const rows: Row[] = await sql`
       WITH question AS (
         SELECT plainto_tsquery('english', ${query}) AS keywords, ${vector}::vector AS embedding
@@ -67,15 +68,23 @@ export function createPostgresArticleRepository(): IArticleRepository {
         SELECT DISTINCT ON (id) id, score, passage_text FROM scored
         WHERE ${!query}::boolean OR keyword_match OR score >= ${similarityThreshold}
         ORDER BY id, score DESC, passage_no
+      ), page_hits AS (
+        SELECT a.id, a.version, a.title, a.category, a.tags, a.view_count AS "viewCount",
+          to_char(a.created_date, 'YYYY-MM-DD') AS "createdDate",
+          to_char(a.last_updated, 'YYYY-MM-DD') AS "lastUpdated",
+          round(100 * greatest(0, least(1, b.score)))::integer AS "relevanceScore",
+          left(b.passage_text, ${previewLength}) AS preview
+        FROM best b JOIN knowledge_search.articles a USING (id)
+        ORDER BY CASE WHEN ${options.sort === SortOrder.Popularity} THEN a.view_count END DESC,
+                 CASE WHEN ${options.sort === SortOrder.Date} THEN a.last_updated END DESC,
+                 CASE WHEN ${!options.sort || options.sort === SortOrder.Relevance} THEN b.score END DESC, a.id
+        LIMIT ${options.limit} OFFSET ${options.offset}
       )
-      SELECT a.id, a.version, a.title, a.category, a.tags, a.view_count AS "viewCount",
-        to_char(a.created_date, 'YYYY-MM-DD') AS "createdDate",
-        to_char(a.last_updated, 'YYYY-MM-DD') AS "lastUpdated",
-        round(100 * greatest(0, least(1, b.score)))::integer AS "relevanceScore",
-        left(b.passage_text, ${previewLength}) AS preview
-      FROM best b JOIN knowledge_search.articles a USING (id)
-      ORDER BY b.score DESC, a.id`;
-    return searchHits(rows);
+      SELECT (SELECT count(*)::integer FROM best) AS total,
+             coalesce(json_agg(page_hits), '[]'::json) AS articles FROM page_hits`;
+    const [page]: Row[] = rows;
+    if (!page || typeof page.total !== "number") throw new Error("Invalid result count.");
+    return { articles: searchHits(page.articles), total: page.total };
   }
 
   return { searchArticles, suggestArticles, getArticle, getSearchValues };

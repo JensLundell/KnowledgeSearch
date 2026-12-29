@@ -30,16 +30,14 @@ Feature: Refine article search results
   Scenario: Include both dates when the end date is selected first
     Given today is "2026-11-15"
     And I open Knowledge Search
-    When I select "21 November 2026" then "18 November 2026" as the update dates
+    When I choose the "Returns" category
+    And I select "19 November 2026" then "17 November 2026" as the update dates
     Then the matching articles should be
-      | The clinic network overview       |
-      | Add or edit payment methods       |
-      | Discounted prices                 |
-      | Manage a Pet Coverage plan        |
-      | Notification preferences          |
-      | Start a return                    |
-      | Transition your dog to Fresh Meals |
+      | Donate or discard refunded items |
+      | Start a return                   |
     When I clear the date range
+    Then I should see 6 matching articles
+    When I reset the search options
     Then I should see the search prompt without results
 
   Scenario: Sort the same category by popularity, date and relevance

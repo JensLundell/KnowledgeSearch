@@ -4,7 +4,7 @@ import { vi } from "vite-plus/test";
 import type { IArticleService } from "../services/interfaces/articleService";
 
 export function mockArticleService(
-  searchArticles: IArticleService["searchArticles"] = vi.fn().mockResolvedValue([]),
+  searchArticles: IArticleService["searchArticles"] = vi.fn().mockResolvedValue({ articles: [], total: 0 }),
 ): IArticleService {
   return { searchArticles, suggestArticles: vi.fn().mockResolvedValue([]) };
 }

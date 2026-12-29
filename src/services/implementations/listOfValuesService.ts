@@ -1,14 +1,9 @@
 /* Shares pending category and tag requests and caches validated choices until expiry. */
 
+import { shareRequest } from "./sharedRequest";
 import { isStringList } from "./responseValidation";
 import { createMockEndpoints, type MockEndpoints } from "./mockEndpoints";
 import type { IListOfValuesService, SearchFilterValues } from "../interfaces/listOfValuesService";
-
-type PendingRequest = {
-  controller: AbortController;
-  promise: Promise<SearchFilterValues>;
-  callers: number;
-};
 
 const DEFAULT_CACHE_SECONDS: number = 300;
 const MILLISECONDS_PER_SECOND: number = 1000;
@@ -25,7 +20,7 @@ export function createListOfValuesService(endpoints: MockEndpoints = createMockE
     Number.isFinite(configuredSeconds) && configuredSeconds >= 0 ? configuredSeconds : DEFAULT_CACHE_SECONDS
   );
   let cached: { values: SearchFilterValues; expiresAt: number } | undefined;
-  let pending: PendingRequest | undefined;
+  const load: (signal: AbortSignal) => Promise<SearchFilterValues> = shareRequest(fetchSearchValues);
 
   async function fetchSearchValues(signal: AbortSignal): Promise<SearchFilterValues> {
     const response: Response = await fetch(endpoints.filterValues, {
@@ -48,39 +43,10 @@ export function createListOfValuesService(endpoints: MockEndpoints = createMockE
     return data;
   }
 
-  function startRequest(): PendingRequest {
-    const controller: AbortController = new AbortController();
-    const promise: Promise<SearchFilterValues> = fetchSearchValues(controller.signal).finally((): void => {
-      if (pending?.controller === controller) pending = undefined;
-    });
-    return { controller, promise, callers: 0 };
-  }
-
   async function getSearchValues(signal: AbortSignal): Promise<SearchFilterValues> {
     signal.throwIfAborted();
     if (cached && Date.now() < cached.expiresAt) return structuredClone(cached.values);
-
-    pending ??= startRequest();
-    const request: PendingRequest = pending;
-    request.callers += 1;
-    try {
-      const values: SearchFilterValues = await new Promise<SearchFilterValues>((
-        resolve: (values: SearchFilterValues) => void,
-        reject: (reason: unknown) => void,
-      ): void => {
-        const abort: () => void = (): void => reject(signal.reason);
-        signal.addEventListener("abort", abort, { once: true });
-        request.promise.finally((): void => signal.removeEventListener("abort", abort)).then(resolve, reject);
-      });
-      return structuredClone(values);
-    } finally {
-      // A component can unmount while another still needs the same request.
-      request.callers -= 1;
-      if (request.callers === 0 && pending === request) {
-        pending = undefined;
-        request.controller.abort();
-      }
-    }
+    return structuredClone(await load(signal));
   }
 
   return { getSearchValues };

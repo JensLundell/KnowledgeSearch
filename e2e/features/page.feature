@@ -26,5 +26,5 @@ Feature: Load the Knowledge Search page
     When I search for "refund"
     Then I should see the error "Search unavailable"
     When I retry the search
-    Then the five refund articles should be listed in relevance order
+    Then the top refund articles should be listed in relevance order
     And the search error should disappear

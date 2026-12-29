@@ -1,12 +1,12 @@
-/* Handle request validation, ordering and HTTP responses for any read-only article repository. */
+/* Handle request validation, paging parameters and HTTP responses for any read-only article repository. */
 
 import { checkDates, Problem, queryFields, readBody, requireId, schema } from "./http.js";
-import { SortOrder, type SearchOptions } from "../src/services/interfaces/articleService.js";
+import { FIRST_PAGE, PAGE_SIZE, type SearchOptions } from "../src/services/interfaces/articleService.js";
 import type {
-  ArticleDetail, IArticleRepository, SearchFilters, SearchHit,
+  ArticleDetail, IArticleRepository, SearchFilters, SearchPage,
 } from "./repositories/interfaces/articleRepository.js";
 
-type Search = { query: string; options?: Partial<SearchOptions>; pageSize?: number; interactionId?: string };
+type Search = { query: string; options?: Partial<SearchOptions>; page?: number; pageSize?: number; interactionId?: string };
 const parseSearch: (data: unknown) => Search = schema("NewSearch");
 const minSuggestionLength: number = 2;
 const maxSuggestionLength: number = 100;
@@ -17,23 +17,18 @@ type Gateway = { fetch: (request: Request) => Promise<Response> };
 export function createSearchGateway(prefix: string, repository: IArticleRepository): Gateway {
   async function search(request: Request, requestId: string): Promise<Response> {
     const body: Search = parseSearch(await readBody(request, "search"));
-    if (body.pageSize !== undefined || body.interactionId !== undefined) {
-      throw new Problem(422, "Demo search accepts query and options only.");
+    if (body.interactionId !== undefined) {
+      throw new Problem(422, "Database search does not support interaction IDs.");
     }
     const { query, options = {} }: Search = body;
     checkDates(options.from ?? "", options.to ?? "", "/options/from");
     const tags: string[] = (options.tags ?? []).map((tag: string): string => tag.trim().toLowerCase());
     if (tags.includes("") || new Set(tags).size !== tags.length) throw new Problem(422, "Provide distinct nonblank tags.");
-    const { sort, ...filters }: Partial<SearchOptions> = options;
-    const criteria: SearchFilters = { ...filters, tags };
-    let articles: SearchHit[] = await repository.searchArticles(query.trim(), criteria, request.signal);
-    // Preserve the database's unrounded similarity ordering for relevance.
-    if (sort === SortOrder.Popularity) {
-      articles = articles.toSorted((a: SearchHit, b: SearchHit): number => b.viewCount - a.viewCount || a.id.localeCompare(b.id));
-    } else if (sort === SortOrder.Date) {
-      articles = articles.toSorted((a: SearchHit, b: SearchHit): number => b.lastUpdated.localeCompare(a.lastUpdated) || a.id.localeCompare(b.id));
-    }
-    return Response.json({ searchId: requestId, articles, total: articles.length, nextCursor: null });
+    const limit: number = body.pageSize ?? PAGE_SIZE;
+    const offset: number = ((body.page ?? FIRST_PAGE) - FIRST_PAGE) * limit;
+    const criteria: SearchFilters = { ...options, tags, limit, offset };
+    const page: SearchPage = await repository.searchArticles(query.trim(), criteria, request.signal);
+    return Response.json({ searchId: requestId, ...page, nextCursor: null });
   }
 
   async function dispatch(request: Request, requestId: string): Promise<Response> {

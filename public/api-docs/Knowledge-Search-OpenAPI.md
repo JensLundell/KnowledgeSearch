@@ -8,15 +8,16 @@ The [OpenAPI specification](Knowledge-Search-OpenAPI.json) covers the Part 2 Rea
 
 ## Local demo
 
-The React app reads three static JSON files without authentication. The browser handles search, suggestions and article selection.
+The React app reads four static JSON files without authentication. The browser handles search, suggestions and article selection.
 
 | Local request | What the browser does | Production equivalent |
 | --- | --- | --- |
 | GET `/api/pages/{pageId}.json` | Loads the visible sections and filters for `knowledge-search` at startup | GET `/pages/{pageId}` |
 | GET `/api/list-of-values.json` | Populates category and tag choices independently of the search results | GET `/list-of-values` |
-| GET `/api/articles.json` | Searches 102 full support articles, suggests titles and displays the selected article from memory | GET `/suggestions`, POST `/search` and GET `/articles/{articleId}` |
+| GET `/api/articles.json` | Searches 9,832 entries across support, pet care, buying guides and product FAQs, suggests titles and displays the selected article from memory | GET `/suggestions`, POST `/search` and GET `/articles/{articleId}` |
+| GET `/api/article-terms.json` | Loads the unique words from each indexed article for text searches and suggestions | The server indexes article content |
 
-Every whitespace-separated term must match somewhere in the title, category, tags or content, ignoring case. The browser saves the last five distinct searches. To test error recovery, append `?mockError=1` to the demo URL and select **Try again** after the first search fails.
+Every whitespace-separated term must match somewhere in the title, category, tags, stored content or indexed source text, ignoring case. A result with `matchedInSource: true` needs the original text for at least one term. The index supports unordered keywords and keeps no word positions. The browser saves the last five distinct searches. To test error recovery, append `?mockError=1` to the demo URL and select **Try again** after the first search fails.
 
 ## Proposed production API
 
@@ -72,7 +73,7 @@ For a customer interaction, send `interactionId`. The server verifies the agentâ
 }
 ```
 
-When `searchOptions` is visible, `filters` determines which controls appear. If category or tags are enabled, `GET /list-of-values` supplies the authorized choices. These lists stay independent of the current query. The `availableTags` in a search response describe just the matching articles.
+When `searchOptions` is visible, `filters` determines which controls appear. If category or tags are enabled, `GET /list-of-values` supplies the authorized choices. These lists stay independent of the current query. The `availableTags` in a search response list the first 100 distinct tags alphabetically across all matching articles.
 
 ### Suggest titles
 
@@ -153,6 +154,7 @@ Idempotency-Key: da1775fa-83d1-4163-bac8-a9d52a8e8483
 | `options.tags` | Match every selected tag after trimming and ignoring case. Supply up to 20 distinct tags. An empty array applies no tag filter. |
 | `options.from` and `options.to` | Inclusive UTC dates on `lastUpdated`. The API accepts either bound. The UI sends both only after the agent completes the range. `dateRange` controls visibility only. |
 | `options.sort` | `relevance` (default), `date` or `popularity` sorts by descending score, last update or view count respectively. Ascending article ID breaks ties. |
+| `page` | Optional one-based page number for direct navigation. Repeat the query and filters with a new key. Each numbered request creates its own snapshot. |
 | `pageSize` | 1â€“50 hits per page, default 10. `total` counts distinct authorized articles before paging. |
 
 ### Retrieve the next page
@@ -165,7 +167,7 @@ For a result with more pages, send only the previous `nextCursor` as `cursor` in
 }
 ```
 
-All pages share the original `searchId` and five-minute snapshot. The cursor binds the caller, tenant, interaction, search options and last sort position to that snapshot. The server rechecks publication and access on every page. Restart on `410` if the snapshot expires, a result revision changes or access changes.
+Cursor pages share the original `searchId` and five-minute snapshot. The cursor binds the caller, tenant, interaction, search options and last sort position to that snapshot. The server rechecks publication and access on every page. Restart on `410` if the snapshot expires, a result revision changes or access changes.
 
 Stop at `nextCursor: null`. A search with no matches succeeds with `200 OK`, `articles: []`, `availableTags: []` and `total: 0`.
 

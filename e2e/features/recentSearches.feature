@@ -47,5 +47,5 @@ Feature: Recent searches
       | tax      |
       | refund   |
     When I repeat the unfiltered search for "refund"
-    Then the five refund articles should be listed in relevance order
+    Then the top refund articles should be listed in relevance order
     And the most recent search should be "refund" without filters

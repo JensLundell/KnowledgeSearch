@@ -3,7 +3,7 @@
   "info": {
     "title": "Knowledge Search API",
     "version": "1.0.0",
-    "description": "Director, Engineering | Coding Assessment | Part 3 | Jens Lundell\n\nThe proposed production API uses `/api/v1`. Within v1, clients should tolerate additional response fields. Breaking changes require a new major path. The `version` on each article tracks its revision independently.\n\nThe three **Local demo** requests serve static JSON to the Part 2 React app. The production policies below apply to the other operations.\n\n### Authentication and authorization\n\nSend `Authorization: Bearer <access_token>` over HTTPS after enterprise sign-in. Validate the OAuth 2.0 access token signature, issuer, audience and expiry. Derive the tenant and caller from verified claims and server-side membership. Reject identity overrides. Enforce both operation permissions and resource access on every request, including retries and cursor pages.\n\n| Role | Permissions |\n| --- | --- |\n| Agent | `knowledge.read`, `analytics.write` |\n| Author | Agent permissions plus `articles.write` |\n| Manager | Author permissions plus `articles.delete` when granted |\n| Analyst | `analytics.read` within the authorized reporting scope |\n\nPermissions are additive. Apply article, field and entitlement policies before ranking, snippets, counts, facets and article delivery. Apply the same restrictions to caches and pooled database sessions.\n\n### Request limits and errors\n\nSend UTF-8 JSON. The maximum request body is 16 KiB for search, 256 KiB for event batches and 1 MiB for article writes. Reject unknown request fields. Date bounds are inclusive UTC calendar dates.\n\nErrors use RFC 9457 `application/problem+json`. Match the `requestId` to `X-Request-Id` when diagnosing a failure. Malformed JSON, missing idempotency keys, and invalid parameter encoding return 400. Invalid field values and combinations return 422. A missing or invalid token returns 401, insufficient operation permission returns 403 and missing or inaccessible resources return 404.\n\n### Rate limits and retries\n\nThe gateway applies token buckets per tenant, caller and operation alongside shared tenant limits. Burst capacity is one quarter of the per-minute rate, rounded up. Each operation lists its caller rate. These initial limits require load testing.\n\n| Tenant bucket | Requests per minute |\n| --- | ---: |\n| Suggestions | 180,000 |\n| Search | 60,000 |\n| Article reads, page configuration and filter choices | 60,000 |\n| All article writes | 3,000 |\n| Event batches | 60,000 |\n| Reports | 600 |\n\nOn 429 or 503, wait at least the `Retry-After` delay in seconds. Use bounded exponential backoff with jitter. Preserve the idempotency key or event IDs when retrying. If an article edit or retirement has an uncertain outcome, read the latest revision before attempting another write.\n\n### Idempotency and pagination\n\nSupply an `Idempotency-Key` UUID for each new search, continuation page and article creation. Reserve the key atomically with the request hash per tenant, caller and operation. Replays with identical input reuse the result after access checks. Concurrent or mismatched requests return 409. Retain creation keys for 24 hours. Search keys expire with the original five-minute snapshot.\n\nSend `query` and an optional `pageSize` (default 10, maximum 50) on the first search. For each subsequent page, send only the previous `nextCursor` as `cursor` with a fresh key. Stop at `nextCursor: null`. On 410, discard the cursor and restart the search with a new key.\n\nAvoid logging raw search bodies or suggestion URLs. Retain only sanitized terms under the tenant retention policy."
+    "description": "Director, Engineering | Coding Assessment | Part 3 | Jens Lundell\n\nThe proposed production API uses `/api/v1`. Within v1, clients should tolerate additional response fields. Breaking changes require a new major path. The `version` on each article tracks its revision independently.\n\nThe four **Local demo** requests serve static JSON to the Part 2 React app. The production policies below apply to the other operations.\n\n### Authentication and authorization\n\nSend `Authorization: Bearer <access_token>` over HTTPS after enterprise sign-in. Validate the OAuth 2.0 access token signature, issuer, audience and expiry. Derive the tenant and caller from verified claims and server-side membership. Reject identity overrides. Enforce both operation permissions and resource access on every request, including retries and cursor pages.\n\n| Role | Permissions |\n| --- | --- |\n| Agent | `knowledge.read`, `analytics.write` |\n| Author | Agent permissions plus `articles.write` |\n| Manager | Author permissions plus `articles.delete` when granted |\n| Analyst | `analytics.read` within the authorized reporting scope |\n\nPermissions are additive. Apply article, field and entitlement policies before ranking, snippets, counts, facets and article delivery. Apply the same restrictions to caches and pooled database sessions.\n\n### Request limits and errors\n\nSend UTF-8 JSON. The maximum request body is 16 KiB for search, 256 KiB for event batches and 1 MiB for article writes. Reject unknown request fields. Date bounds are inclusive UTC calendar dates.\n\nErrors use RFC 9457 `application/problem+json`. Match the `requestId` to `X-Request-Id` when diagnosing a failure. Malformed JSON, missing idempotency keys, and invalid parameter encoding return 400. Invalid field values and combinations return 422. A missing or invalid token returns 401, insufficient operation permission returns 403 and missing or inaccessible resources return 404.\n\n### Rate limits and retries\n\nThe gateway applies token buckets per tenant, caller and operation alongside shared tenant limits. Burst capacity is one quarter of the per-minute rate, rounded up. Each operation lists its caller rate. These initial limits require load testing.\n\n| Tenant bucket | Requests per minute |\n| --- | ---: |\n| Suggestions | 180,000 |\n| Search | 60,000 |\n| Article reads, page configuration and filter choices | 60,000 |\n| All article writes | 3,000 |\n| Event batches | 60,000 |\n| Reports | 600 |\n\nOn 429 or 503, wait at least the `Retry-After` delay in seconds. Use bounded exponential backoff with jitter. Preserve the idempotency key or event IDs when retrying. If an article edit or retirement has an uncertain outcome, read the latest revision before attempting another write.\n\n### Idempotency and pagination\n\nSupply an `Idempotency-Key` UUID for each new search, continuation page and article creation. Reserve the key atomically with the request hash per tenant, caller and operation. Replays with identical input reuse the result after access checks. Concurrent or mismatched requests return 409. Retain creation keys for 24 hours. Search keys expire with the original five-minute snapshot.\n\nSend `query` and an optional `pageSize` (default 10, maximum 50) on the first search. For direct navigation, repeat the search with a one-based `page` to start a new snapshot. To continue a snapshot, send only the previous `nextCursor` as `cursor` with a fresh key. Stop at `nextCursor: null`. On 410, discard the cursor and restart the search with a new key.\n\nAvoid logging raw search bodies or suggestion URLs. Retain only sanitized terms under the tenant retention policy."
   },
   "servers": [
     {
@@ -1395,6 +1395,42 @@
         }
       }
     },
+    "/api/article-terms.json": {
+      "get": {
+        "tags": [
+          "Local demo"
+        ],
+        "operationId": "mockFetchArticleTerms",
+        "summary": "Load the full-text keyword index",
+        "description": "The local browser loads this index once for text searches and suggestions. Each indexed article ID maps to a space-separated set of normalized words sorted alphabetically. The Vercel demo searches the same index on the server.",
+        "servers": [
+          {
+            "url": "../",
+            "description": "App base URL relative to this specification"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Searchable words by article ID, without word positions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "example": {
+                  "KB-188": "beagle blunder horseback"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/articles.json": {
       "get": {
         "tags": [
@@ -1402,7 +1438,7 @@
         ],
         "operationId": "mockFetchArticles",
         "summary": "Load the sample articles",
-        "description": "The browser fetches the full array for both searchArticles and suggestArticles. It matches every whitespace-separated term across title, category, tags and content, ignoring case. Suggestions start at two trimmed characters and return up to five titles. Search filters by exact category, every selected tag and a complete inclusive date range. Results sort by relevance, lastUpdated or viewCount in descending order.",
+        "description": "The browser fetches the full array for both searchArticles and suggestArticles. It matches every whitespace-separated term across title, category, tags, stored content and indexed source text, ignoring case. Suggestions start at two trimmed characters and return up to five titles. Search filters by exact category, every selected tag and a complete inclusive date range. Results sort by relevance, lastUpdated or viewCount in descending order.",
         "servers": [
           {
             "url": "../",
@@ -2934,6 +2970,12 @@
           "options": {
             "$ref": "#/components/schemas/SearchOptions"
           },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "One-based page for direct navigation. Repeat the query and filters to start a fresh search at this page."
+          },
           "pageSize": {
             "type": "integer",
             "minimum": 1,
@@ -3039,6 +3081,14 @@
             "minimum": 0,
             "maximum": 100,
             "description": "Relevance percentage for the query, or the base score when browsing without text."
+          },
+          "matchedInSource": {
+            "type": "boolean",
+            "description": "True when at least one query term matched only the full text of a indexed article."
+          },
+          "hasFullTextIndex": {
+            "type": "boolean",
+            "description": "Additional searchable terms are available for this article ID."
           }
         },
         "description": "List item with a preview. Open the article by ID to fetch its full content. The relevance score belongs to the search result."
@@ -3220,6 +3270,10 @@
             "minLength": 1,
             "maxLength": 200000,
             "description": "Plain text. A blank title, category, content or tag is invalid."
+          },
+          "hasFullTextIndex": {
+            "type": "boolean",
+            "description": "Additional searchable terms are available for this article ID."
           }
         }
       },
@@ -3546,9 +3600,13 @@
           },
           "viewCount": {
             "type": "number"
+          },
+          "hasFullTextIndex": {
+            "type": "boolean",
+            "description": "Additional searchable terms are available for this article ID."
           }
         },
-        "description": "The React Article type combines list and detail data. The UI uses the first paragraph of content as the preview and shows the full text without another request."
+        "description": "The React Article type combines list and detail data. The UI previews the first paragraph and displays the stored support article or education summary from memory."
       },
       "PublishedArticle": {
         "description": "Default reader view. The published revision includes its current view count.",
